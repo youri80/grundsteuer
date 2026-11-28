@@ -352,7 +352,6 @@ public class GrundsteuerDbContext : DbContext
             e.ToTable("ElsterZertifikate");
             e.HasKey(x => x.Id);
             e.Property(x => x.PfxVerschluesselt).IsRequired();
-            e.Property(x => x.PinVerschluesselt).IsRequired();
             e.Property(x => x.Subject).HasMaxLength(500);
             e.Property(x => x.Aussteller).HasMaxLength(500);
             e.Property(x => x.Fingerprint).HasMaxLength(64);

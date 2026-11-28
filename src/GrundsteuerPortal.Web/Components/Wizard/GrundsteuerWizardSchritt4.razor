@@ -232,7 +232,12 @@ else
 <MudPaper Class="pa-4 mt-4 uebermittlungs-karte" Elevation="0">
     <MudGrid Spacing="2" Class="align-center">
         <MudItem xs="12" md="7">
-            <MudText Typo="Typo.subtitle1">Erklärung verbindlich übermitteln</MudText>
+            <MudTextField T="string" @bind-Value="_pin" Label="PIN des ELSTER-Zertifikats"
+                          Variant="Variant.Outlined" Margin="Margin.Dense"
+                          InputType="InputType.Password" Immediate="true"
+                          HelperText="Wird nicht gespeichert – nur für diese Übermittlung verwendet."
+                          aria-label="PIN des ELSTER-Zertifikats" />
+            <MudText Typo="Typo.subtitle1" Class="mt-3">Erklärung verbindlich übermitteln</MudText>
             <MudText Typo="Typo.body2" Class="text-secondary">
                 Nach der Übermittlung ist keine inhaltliche Änderung mehr möglich –
                 Korrekturen erfordern eine berichtigte Erklärung.

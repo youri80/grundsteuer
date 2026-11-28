@@ -93,9 +93,10 @@ public interface IGrundsteuerRepository
     Task<bool> LoescheZertifikatAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Entschlüsseltes Zertifikat für die Übermittlung (kurzlebig, nie persistiert im Klartext).
+    /// Entschlüsselter PFX-Inhalt für einen Übermittlungsaufruf. Die PIN gehört bewusst nicht
+    /// dazu: sie wird nie gespeichert und kommt bei jeder Übermittlung vom Anwender.
     /// </summary>
-    Task<Core.Api.ElsterZertifikatDto?> GetZertifikatGeheimnisAsync(CancellationToken ct = default);
+    Task<byte[]?> GetZertifikatPfxAsync(CancellationToken ct = default);
 }
 
 /// <summary>Ein zu protokollierender ELSTER-Übermittlungsversuch.</summary>

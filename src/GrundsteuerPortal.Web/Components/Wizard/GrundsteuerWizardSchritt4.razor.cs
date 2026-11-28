@@ -12,11 +12,12 @@ namespace GrundsteuerPortal.Web.Components.Wizard;
 public partial class GrundsteuerWizardSchritt4 : ComponentBase, IDisposable
 {
     /// <summary>Die eigentliche Übermittlung führt die Wizard-Seite aus (dort sitzt Dialog und Navigation).</summary>
-    [Parameter] public EventCallback OnUebermitteln { get; set; }
+    [Parameter] public EventCallback<string> OnUebermitteln { get; set; }
 
     [Inject] private GrundsteuerFormularSitzung Sitzung { get; set; } = default!;
 
     private bool _bestaetigtErforderlich;
+    private string _pin = string.Empty;
 
     protected override void OnInitialized() => Sitzung.Geaendert += NeuRendern;
 
@@ -35,7 +36,8 @@ public partial class GrundsteuerWizardSchritt4 : ComponentBase, IDisposable
     {
         if (Sitzung.Beschaeftigt) return true;
 
-        // Ohne Bestätigung nicht senden; bereits übermittelt ebenfalls nicht.
+        // Ohne PIN kann nicht signiert werden; ohne Bestätigung nicht senden.
+        if (string.IsNullOrWhiteSpace(_pin)) return true;
         if (!_bestaetigtErforderlich) return true;
         if (Sitzung.Meldung.Status is MeldungStatus.Uebermittelt or MeldungStatus.InPruefung
             or MeldungStatus.Festgestellt) return true;
@@ -46,7 +48,10 @@ public partial class GrundsteuerWizardSchritt4 : ComponentBase, IDisposable
     private async Task UebermittelnAsync()
     {
         if (UebermittlungGesperrt()) return;
-        await OnUebermitteln.InvokeAsync();
+        await OnUebermitteln.InvokeAsync(_pin);
+
+        // PIN nach dem Absenden nicht im Komponenten-Zustand behalten.
+        _pin = string.Empty;
     }
 
     /// <summary>Zeigt nur die letzten vier Stellen der IdNr - die vollständige Nummer muss nicht auf dem Bildschirm stehen.</summary>

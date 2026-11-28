@@ -36,6 +36,11 @@ internal static class SchemaNachzug
         await StelleSpalteSicherAsync(db, "Meldungen", "WirtschaftseinheitId", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "MeldendePersonId", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "MeldendePersonName", "TEXT", ct);
+
+        // Die PIN wird bewusst nicht mehr persistiert. Eine Datenbank, die noch mit der
+        // früheren Fassung angelegt wurde, trägt die Spalte aber weiter - sie würde neue
+        // INSERTs mit NOT NULL scheitern lassen, deshalb gezielt entfernen.
+        await EntferneSpalteAsync(db, "ElsterZertifikate", "PinVerschluesselt", ct);
     }
 
     private static async Task<bool> TabelleExistiertAsync(GrundsteuerDbContext db, string tabelle,
@@ -78,6 +83,28 @@ internal static class SchemaNachzug
                 $"ALTER TABLE \"{tabelle}\" ADD COLUMN \"{spalte}\" {typ} NULL", ct);
 #pragma warning restore EF1002
         }
+    }
+
+    /// <summary>
+    /// Entfernt eine Spalte, sofern sie existiert (idempotent). SQLite unterstützt
+    /// <c>DROP COLUMN</c> seit 3.35; die eingesetzte Bibliothek ist deutlich neuer.
+    /// </summary>
+    private static async Task EntferneSpalteAsync(GrundsteuerDbContext db, string tabelle,
+        string spalte, CancellationToken ct)
+    {
+        if (!await TabelleExistiertAsync(db, tabelle, ct)) return;
+
+        var vorhanden = await db.Database.SqlQueryRaw<string>(
+                "SELECT name AS Value FROM pragma_table_info({0})", tabelle)
+            .AnyAsync(n => n == spalte, ct);
+
+        if (!vorhanden) return;
+
+        // Bezeichner aus fester interner Whitelist (Aufrufer übergeben Literale).
+#pragma warning disable EF1002
+        await db.Database.ExecuteSqlRawAsync(
+            $"ALTER TABLE \"{tabelle}\" DROP COLUMN \"{spalte}\"", ct);
+#pragma warning restore EF1002
     }
 
     /// <summary>Zieht aus dem GenerateCreateScript nur die CREATE-Statements, die zur Tabelle gehören.</summary>

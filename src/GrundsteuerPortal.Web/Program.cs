@@ -108,7 +108,9 @@ else
 }
 
 // Die Fassade, die die UI verwendet: lokale Ablage + optionale ELSTER-WebAPI.
-builder.Services.AddScoped<IGrundsteuerApiService>(sp =>
+// Als konkreter Typ registriert, weil die Formularsitzung die PIN-Variante (SubmitMitPinAsync)
+// braucht; das Interface bleibt für alle übrigen Verbraucher.
+builder.Services.AddScoped<GrundsteuerService>(sp =>
 {
     var repo = sp.GetRequiredService<IGrundsteuerRepository>();
     var logger = sp.GetRequiredService<ILogger<GrundsteuerService>>();
@@ -116,6 +118,8 @@ builder.Services.AddScoped<IGrundsteuerApiService>(sp =>
 
     return new GrundsteuerService(repo, logger, elster);
 });
+
+builder.Services.AddScoped<IGrundsteuerApiService>(sp => sp.GetRequiredService<GrundsteuerService>());
 
 // ---------------------------------------------------------------------------------------------
 // Anwendungszustand (Formularsitzung): scoped = ein Satz je Blazor-Circuit (je Browser-Tab).

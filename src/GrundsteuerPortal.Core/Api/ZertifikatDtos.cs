@@ -25,9 +25,6 @@ public sealed class ZertifikatInfoDto
     /// <summary>Enthält das Zertifikat den privaten Schlüssel? (Nur dann ist eine Übermittlung möglich.)</summary>
     public bool HatPrivatenSchluessel { get; set; }
 
-    /// <summary>Ist eine PIN hinterlegt, sodass ohne erneute Eingabe übermittelt werden kann?</summary>
-    public bool PinHinterlegt { get; set; }
-
     /// <summary>Zeitpunkt der Hinterlegung (UTC).</summary>
     public DateTime? HinterlegtAm { get; set; }
 
@@ -49,8 +46,9 @@ public sealed class ZertifikatUploadDto
 }
 
 /// <summary>
-/// Das entschlüsselte Zertifikat für die Übermittlung an die ELSTER-WebAPI. Wird nur kurzzeitig
-/// im Speicher gehalten und nie an die Oberfläche oder in ein Log geschrieben.
+/// Das entschlüsselte Zertifikat <b>für einen einzelnen Übermittlungsaufruf</b>. Die PIN kommt vom
+/// Anwender (nicht aus der Datenbank) und wird nur im Speicher gehalten; das Objekt wird nach dem
+/// Aufruf verworfen.
 /// </summary>
 public sealed class ElsterZertifikatDto
 {

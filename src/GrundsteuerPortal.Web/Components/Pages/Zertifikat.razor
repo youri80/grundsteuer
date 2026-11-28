@@ -57,8 +57,8 @@
                 <MudText Typo="Typo.body2">@(_info.Aussteller ?? "—")</MudText>
             </MudItem>
             <MudItem xs="12" md="4">
-                <MudText Typo="Typo.caption" Class="text-secondary">PIN hinterlegt</MudText>
-                <MudText Typo="Typo.body2">@(_info.PinHinterlegt ? "ja" : "nein")</MudText>
+                <MudText Typo="Typo.caption" Class="text-secondary">PIN</MudText>
+                <MudText Typo="Typo.body2">wird nicht gespeichert</MudText>
             </MudItem>
             <MudItem xs="12">
                 <MudText Typo="Typo.caption" Class="text-secondary">Fingerabdruck (SHA-1)</MudText>
@@ -81,8 +81,8 @@
         </MudText>
         <MudText Typo="Typo.body2" Class="text-secondary mb-4">
             Wählen Sie die Exportdatei Ihres ELSTER-Zertifikats (.pfx oder .p12). Sie muss den
-            privaten Schlüssel enthalten. Die Datei und die PIN werden ausschließlich verschlüsselt
-            gespeichert und nie im Klartext ausgegeben.
+            privaten Schlüssel enthalten. Die Datei wird verschlüsselt gespeichert; die PIN wird
+            <strong>nicht</strong> gespeichert und bei jeder Übermittlung erneut abgefragt.
         </MudText>
 
         <MudGrid Spacing="3">
@@ -98,7 +98,7 @@
             <MudItem xs="12" md="6">
                 <MudTextField @bind-Value="_pin" Label="PIN" Variant="Variant.Outlined" Margin="Margin.Dense"
                               InputType="InputType.Password" Immediate="true"
-                              HelperText="PIN der Zertifikatsdatei; wird verschlüsselt gespeichert." />
+                              HelperText="Wird nur zur Prüfung verwendet und nicht gespeichert." />
             </MudItem>
         </MudGrid>
 

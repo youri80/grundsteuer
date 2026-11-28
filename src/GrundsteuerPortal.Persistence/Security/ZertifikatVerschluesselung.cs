@@ -70,14 +70,6 @@ public static class ZertifikatVerschluesselung
         return klartext;
     }
 
-    /// <summary>Verschlüsselt die PIN (UTF-8) und liefert das Chiffrat.</summary>
-    public static byte[] VerschluesselePin(string pin) =>
-        Verschluesseln(Encoding.UTF8.GetBytes(pin));
-
-    /// <summary>Entschlüsselt eine gespeicherte PIN.</summary>
-    public static string EntschluesselePin(byte[] geheim) =>
-        Encoding.UTF8.GetString(Entschluesseln(geheim));
-
     private static byte[] Schluessel()
     {
         if (!IstKonfiguriert)

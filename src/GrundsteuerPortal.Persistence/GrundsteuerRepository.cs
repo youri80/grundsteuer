@@ -498,7 +498,6 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
             GueltigBis = e.GueltigBis,
             Fingerprint = e.Fingerprint,
             HatPrivatenSchluessel = e.HatPrivatenSchluessel,
-            PinHinterlegt = e.PinVerschluesselt.Length > 0,
             HinterlegtAm = e.HinterlegtAm
         };
     }
@@ -527,7 +526,6 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
         var entity = new ElsterZertifikatEntity
         {
             PfxVerschluesselt = ZertifikatVerschluesselung.Verschluesseln(upload.PfxBytes),
-            PinVerschluesselt = ZertifikatVerschluesselung.VerschluesselePin(upload.Pin),
             Subject = info.Subject,
             Aussteller = info.Aussteller,
             GueltigBis = info.GueltigBis,
@@ -559,18 +557,14 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
         return true;
     }
 
-    public async Task<ElsterZertifikatDto?> GetZertifikatGeheimnisAsync(CancellationToken ct = default)
+    public async Task<byte[]?> GetZertifikatPfxAsync(CancellationToken ct = default)
     {
         var e = await _db.ElsterZertifikate.AsNoTracking().FirstOrDefaultAsync(ct);
         if (e is null) return null;
 
         try
         {
-            return new ElsterZertifikatDto
-            {
-                PfxBytes = ZertifikatVerschluesselung.Entschluesseln(e.PfxVerschluesselt),
-                Pin = ZertifikatVerschluesselung.EntschluesselePin(e.PinVerschluesselt)
-            };
+            return ZertifikatVerschluesselung.Entschluesseln(e.PfxVerschluesselt);
         }
         catch (Exception ex) when (ex is CryptographicException or InvalidOperationException)
         {

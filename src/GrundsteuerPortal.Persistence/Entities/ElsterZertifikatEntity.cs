@@ -1,17 +1,15 @@
 namespace GrundsteuerPortal.Persistence.Entities;
 
 /// <summary>
-/// Das für die ELSTER-Übermittlung hinterlegte Zertifikat (PKCS#12, inklusive privatem Schlüssel)
-/// samt PIN.
+/// Das für die ELSTER-Übermittlung hinterlegte Zertifikat (PKCS#12, inklusive privatem Schlüssel).
 ///
-/// <b>Beide Werte liegen ausschließlich als AES-GCM-Chiffrat vor.</b> Die Klartextfelder einer
-/// .pfx-Datei und die PIN werden nie in dieser Tabelle abgelegt (siehe
-/// <c>ZertifikatVerschluesselung</c>). Die Metadaten (Subject, Aussteller, Gültigkeit,
-/// Fingerprint) dienen nur der Anzeige.
+/// <b>Nur das Zertifikat wird gespeichert - und zwar ausschließlich als AES-GCM-Chiffrat.</b>
+/// Die zugehörige PIN wird bewusst <b>nicht</b> persistiert: sie wird bei jeder Übermittlung vom
+/// Anwender eingegeben und bleibt nur im Speicher (siehe <c>GrundsteuerFormularSitzung</c>).
+/// Damit kann niemand allein mit Master-Key und Datenbankdatei Erklärungen signieren.
 ///
-/// Es gibt bewusst <b>eine</b> Zeile: das Übermittlungszertifikat der Installation. Ein zweites
-/// Zertifikat (z. B. für eine andere Organisation) braucht eine eigene Installation mit eigener
-/// Datenbank und eigenem Volume.
+/// Die Metadaten (Subject, Aussteller, Gültigkeit, Fingerprint) dienen nur der Anzeige.
+/// Es gibt bewusst <b>eine</b> Zeile: das Übermittlungszertifikat der Installation.
 /// </summary>
 public class ElsterZertifikatEntity
 {
@@ -19,9 +17,6 @@ public class ElsterZertifikatEntity
 
     /// <summary>Verschlüsselter Inhalt der .pfx/.p12-Datei.</summary>
     public byte[] PfxVerschluesselt { get; set; } = Array.Empty<byte>();
-
-    /// <summary>Verschlüsselte PIN (UTF-8, AES-GCM).</summary>
-    public byte[] PinVerschluesselt { get; set; } = Array.Empty<byte>();
 
     /// <summary>Subject des Zertifikats (Anzeige).</summary>
     public string? Subject { get; set; }

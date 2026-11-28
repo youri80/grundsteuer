@@ -165,9 +165,10 @@ Für die Übermittlung an das Finanzamt ist ein ELSTER-Zertifikat mit PIN erford
 hinterlegen; die Seite zeigt anschließend Subject, Aussteller, Gültigkeit und Fingerabdruck und
 erlaubt Ersetzen oder Entfernen.
 
-**Verschlüsselung (Pflicht):** Zertifikat und PIN werden nur als AES-256-GCM-Chiffrat in der
-SQLite-Datei abgelegt. Den Schlüssel liefert `Datenbank:ZertifikatMasterKey`
-(Umgebungsvariable `Datenbank__ZertifikatMasterKey`). Erzeugen mit:
+**Verschlüsselung (Pflicht):** Das Zertifikat wird ausschließlich als AES-256-GCM-Chiffrat in der
+SQLite-Datei abgelegt. Die **PIN wird nicht gespeichert** — sie wird bei jeder Übermittlung im
+Wizard abgefragt und bleibt nur im Speicher. Den Schlüssel für das Zertifikat liefert
+`Datenbank:ZertifikatMasterKey` (Umgebungsvariable `Datenbank__ZertifikatMasterKey`). Erzeugen mit:
 
 ```bash
 openssl rand -base64 32
@@ -177,7 +178,8 @@ Fehlt der Wert, bleibt das Hinterlegen deaktiviert (die Oberfläche meldet das k
 **nie** im Klartext gespeichert. Ein Wechsel des Master-Keys macht ein bereits hinterlegtes
 Zertifikat unlesbar; es muss dann neu hinterlegt werden.
 
-Ohne hinterlegtes Zertifikat lehnt die Übermittlung mit der Meldung `ZERTIFIKAT_FEHLT` ab.
+Ohne hinterlegtes Zertifikat oder ohne PIN lehnt die Übermittlung mit der Meldung `ZERTIFIKAT_FEHLT`
+bzw. `PIN_FEHLT` ab.
 
 ## Tests
 

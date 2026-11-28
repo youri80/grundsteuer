@@ -160,7 +160,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         }
     }
 
-    private async Task UebermittelnAsync()
+    private async Task UebermittelnAsync(string pin)
     {
         var bestaetigt = await DialogService.ShowMessageBoxAsync(
             "Erklärung verbindlich übermitteln",
@@ -171,7 +171,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
 
         if (bestaetigt != true) return;
 
-        var antwort = await Sitzung.UebermittelnAsync();
+        var antwort = await Sitzung.UebermittelnAsync(pin);
         if (antwort.Erfolg)
         {
             Snackbar.Add(antwort.Meldung ?? "Die Erklärung wurde übermittelt.", Severity.Success);

@@ -12,10 +12,10 @@ namespace GrundsteuerPortal.Web.Services;
 /// </summary>
 public sealed class GrundsteuerFormularSitzung
 {
-    private readonly IGrundsteuerApiService _api;
+    private readonly GrundsteuerService _api;
     private readonly ILogger<GrundsteuerFormularSitzung> _logger;
 
-    public GrundsteuerFormularSitzung(IGrundsteuerApiService api, ILogger<GrundsteuerFormularSitzung> logger)
+    public GrundsteuerFormularSitzung(GrundsteuerService api, ILogger<GrundsteuerFormularSitzung> logger)
     {
         _api = api;
         _logger = logger;
@@ -160,14 +160,20 @@ public sealed class GrundsteuerFormularSitzung
         }
     }
 
-    /// <summary>Übermittelt an ELSTER. Vorher wird die Validierung erzwungen.</summary>
-    public async Task<ApiResponse> UebermittelnAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Übermittelt an ELSTER. Vorher wird die Validierung erzwungen. Die PIN wird nur für diesen
+    /// Aufruf entgegengenommen und <b>nicht</b> in der Sitzung gespeichert.
+    /// </summary>
+    public async Task<ApiResponse> UebermittelnAsync(string pin, CancellationToken ct = default)
     {
         NeuValidieren();
         if (Fehler.Count > 0)
         {
             return ApiResponse.Fehler("Bitte zuerst die markierten Fehler beheben.", "VALIDIERUNG", Fehler.ToList());
         }
+
+        if (string.IsNullOrWhiteSpace(pin))
+            return ApiResponse.Fehler("Bitte die PIN des ELSTER-Zertifikats eingeben.", "PIN_FEHLT");
 
         // Der Server braucht eine persistierte Meldung - ungespeichertes wird zuerst gesichert.
         if (Meldung.Id == Guid.Empty || IstNeuanlage)
@@ -181,7 +187,7 @@ public sealed class GrundsteuerFormularSitzung
         Melde();
         try
         {
-            var antwort = await _api.SubmitToElsterAsync(Meldung.Id, ct: ct);
+            var antwort = await _api.SubmitMitPinAsync(Meldung.Id, pin, ct);
             if (antwort.Erfolg)
             {
                 Meldung.Status = MeldungStatus.Uebermittelt;

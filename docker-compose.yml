@@ -45,6 +45,7 @@ services:
       # Master-Key für die verschlüsselte Ablage des ELSTER-Übermittlungszertifikats.
       # UNBEDINGT ändern und als Secret behandeln (z. B. `openssl rand -base64 32`).
       # Fehlt der Wert, bleibt das Hinterlegen von Zertifikaten deaktiviert.
+      # Die PIN wird bewusst NICHT gespeichert - sie wird bei jeder Übermittlung abgefragt.
       Datenbank__ZertifikatMasterKey: "bitte-aendern-openssl-rand-base64-32"
 
       # Vorhandene ELSTER-WebAPI der Finanzverwaltung.

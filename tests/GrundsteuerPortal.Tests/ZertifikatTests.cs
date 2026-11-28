@@ -56,13 +56,6 @@ public class ZertifikatTests : PersistenzTestBasis
         Assert.ThrowsAny<CryptographicException>(() => ZertifikatVerschluesselung.Entschluesseln(chiffrat));
     }
 
-    [Fact]
-    public void Pin_RoundTrip()
-    {
-        var chiffrat = ZertifikatVerschluesselung.VerschluesselePin("123456");
-        Assert.Equal("123456", ZertifikatVerschluesselung.EntschluesselePin(chiffrat));
-    }
-
     // -----------------------------------------------------------------------------------------
     //  PFX-/PIN-Prüfung
     // -----------------------------------------------------------------------------------------
@@ -119,19 +112,16 @@ public class ZertifikatTests : PersistenzTestBasis
         var info = await Repo.GetZertifikatInfoAsync();
         Assert.NotNull(info);
         Assert.True(info!.Vorhanden);
-        Assert.True(info.PinHinterlegt);
         Assert.Contains("Testuser", info.Subject);
 
         // Die Rohdaten dürfen NICHT im Klartext in der Tabelle liegen.
         var entity = await Db.ElsterZertifikate.AsNoTracking().FirstAsync();
         Assert.False(entity.PfxVerschluesselt.SequenceEqual(pfx));
-        Assert.NotEqual(pin, System.Text.Encoding.UTF8.GetString(entity.PinVerschluesselt));
 
         // Für die Übermittlung lässt sich das Zertifikat wieder entschlüsseln.
-        var geheimnis = await Repo.GetZertifikatGeheimnisAsync();
-        Assert.NotNull(geheimnis);
-        Assert.Equal(pfx, geheimnis!.PfxBytes);
-        Assert.Equal(pin, geheimnis.Pin);
+        var pfxZurueck = await Repo.GetZertifikatPfxAsync();
+        Assert.NotNull(pfxZurueck);
+        Assert.Equal(pfx, pfxZurueck);
     }
 
     [Fact]
@@ -162,8 +152,8 @@ public class ZertifikatTests : PersistenzTestBasis
 
         Assert.Equal(1, await Db.ElsterZertifikate.CountAsync());
 
-        var geheimnis = await Repo.GetZertifikatGeheimnisAsync();
-        Assert.Equal(pin2, geheimnis!.Pin);
+        var pfxZurueck = await Repo.GetZertifikatPfxAsync();
+        Assert.Equal(pfx2, pfxZurueck);
     }
 
     [Fact]
