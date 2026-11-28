@@ -1,6 +1,7 @@
 using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Persistence;
 using GrundsteuerPortal.Persistence.Abstractions;
+using GrundsteuerPortal.Persistence.Security;
 using GrundsteuerPortal.Web.Components;
 using GrundsteuerPortal.Web.Health;
 using GrundsteuerPortal.Web.Services;
@@ -74,6 +75,10 @@ builder.Services.AddGrundsteuerPersistenz(datenbankPfad);
 // unvergleichbar (die letzten drei Stellen bleiben zur Wiedererkennung erhalten).
 GrundsteuerService.SetzeIdNrSalt(builder.Configuration["Datenbank:IdNrSalt"]);
 
+// Master-Key für die verschlüsselte Ablage des ELSTER-Übermittlungszertifikats. Fehlt er, bleibt
+// das Hinterlegen deaktiviert (die Oberfläche meldet das klar) - es wird nie im Klartext gespeichert.
+ZertifikatVerschluesselung.MasterKey = builder.Configuration["Datenbank:ZertifikatMasterKey"];
+
 // ---------------------------------------------------------------------------------------------
 // Zugriff auf die vorhandene ELSTER-WebAPI: Typed HttpClient.
 // Dieses Projekt selbst enthält KEINE Finanzverwaltungs-Schnittstelle - es ruft nur die
@@ -119,6 +124,7 @@ builder.Services.AddScoped<IGrundsteuerApiService>(sp =>
 builder.Services.AddScoped<GrundsteuerFormularSitzung>();
 builder.Services.AddScoped<MeldungsUebersichtState>();
 builder.Services.AddScoped<BestandsService>();
+builder.Services.AddScoped<ZertifikatService>();
 
 var app = builder.Build();
 

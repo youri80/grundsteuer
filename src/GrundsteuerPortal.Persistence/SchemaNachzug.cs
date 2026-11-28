@@ -25,7 +25,8 @@ internal static class SchemaNachzug
             "Personen",
             "Wirtschaftseinheiten",
             "EinheitFlurstuecke",
-            "EinheitEigentuemer"
+            "EinheitEigentuemer",
+            "ElsterZertifikate"
         })
         {
             await StelleTabelleSicherAsync(db, tabelle, ct);

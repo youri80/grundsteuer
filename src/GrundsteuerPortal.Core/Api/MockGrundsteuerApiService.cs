@@ -68,12 +68,23 @@ public sealed class MockGrundsteuerApiService : IGrundsteuerApiService
         }
     }
 
-    public Task<ApiResponse> SubmitToElsterAsync(Guid id, CancellationToken ct = default)
+    public Task<ApiResponse> SubmitToElsterAsync(Guid id, ElsterZertifikatDto? zertifikat = null,
+        CancellationToken ct = default)
     {
         lock (_sperre)
         {
             if (!_speicher.TryGetValue(id, out var m))
                 return Task.FromResult(ApiResponse.Fehler("Die Meldung existiert nicht.", "NOT_FOUND"));
+
+            // ELSTER verlangt für die Übertragung ein gültiges Zertifikat mit PIN. Der Mock
+            // verhält sich wie die echte API und lehnt einen Aufruf ohne Zertifikat ab.
+            if (zertifikat is null || zertifikat.PfxBytes.Length == 0 || string.IsNullOrEmpty(zertifikat.Pin))
+            {
+                return Task.FromResult(ApiResponse.Fehler(
+                    "Für die Übermittlung ist ein ELSTER-Zertifikat mit PIN erforderlich. "
+                    + "Bitte das Zertifikat im Bereich „Zertifikat“ hinterlegen.",
+                    "ZERTIFIKAT_FEHLT"));
+            }
 
             var fehler = MeldungsValidator.PruefeAlles(m).Where(h => h.Schwere == HinweisSchwere.Fehler).ToList();
             if (fehler.Count > 0)

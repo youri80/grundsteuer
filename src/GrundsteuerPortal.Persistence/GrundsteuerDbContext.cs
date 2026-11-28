@@ -34,6 +34,7 @@ public class GrundsteuerDbContext : DbContext
     public DbSet<ElsterUebermittlungEntity> Uebermittlungen => Set<ElsterUebermittlungEntity>();
     public DbSet<FinanzamtEntity> Finanzaemter => Set<FinanzamtEntity>();
     public DbSet<PlzZuordnungEntity> PlzZuordnungen => Set<PlzZuordnungEntity>();
+    public DbSet<ElsterZertifikatEntity> ElsterZertifikate => Set<ElsterZertifikatEntity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -342,6 +343,19 @@ public class GrundsteuerDbContext : DbContext
             e.Property(x => x.Postleitzahl).HasMaxLength(10);
             e.Property(x => x.Ort).HasMaxLength(120).HasDefaultValue(string.Empty);
             e.Property(x => x.Bundesland).HasConversion<int>();
+        });
+
+        // ELSTER-Übermittlungszertifikat (eine Zeile). Die sensiblen Werte liegen nur als
+        // Chiffrat vor; die Metadaten sind reine Anzeige.
+        b.Entity<ElsterZertifikatEntity>(e =>
+        {
+            e.ToTable("ElsterZertifikate");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.PfxVerschluesselt).IsRequired();
+            e.Property(x => x.PinVerschluesselt).IsRequired();
+            e.Property(x => x.Subject).HasMaxLength(500);
+            e.Property(x => x.Aussteller).HasMaxLength(500);
+            e.Property(x => x.Fingerprint).HasMaxLength(64);
         });
     }
 }

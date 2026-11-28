@@ -44,8 +44,28 @@ public sealed class GrundsteuerApiService : IGrundsteuerApiService
         PosteAsync(dto.Id == Guid.Empty ? "api/grundsteuer/meldungen" : $"api/grundsteuer/meldungen/{dto.Id}", dto,
             "Entwurf speichern", ct);
 
-    public Task<ApiResponse> SubmitToElsterAsync(Guid id, CancellationToken ct = default) =>
-        PosteAsync($"api/grundsteuer/meldungen/{id}/submit", new { }, "An ELSTER übermitteln", ct);
+    public Task<ApiResponse> SubmitToElsterAsync(Guid id, ElsterZertifikatDto? zertifikat = null,
+        CancellationToken ct = default)
+    {
+        // Das Zertifikat wird nur über HTTPS an die ELSTER-WebAPI übertragen. Ohne Zertifikat
+        // darf gar nicht gesendet werden - die API lehnt es sonst mit einem unklaren Fehler ab.
+        if (zertifikat is null || zertifikat.PfxBytes.Length == 0 || string.IsNullOrEmpty(zertifikat.Pin))
+        {
+            return Task.FromResult(ApiResponse.Fehler(
+                "Für die Übermittlung ist ein ELSTER-Zertifikat mit PIN erforderlich. "
+                + "Bitte das Zertifikat im Bereich „Zertifikat“ hinterlegen.",
+                "ZERTIFIKAT_FEHLT"));
+        }
+
+        var inhalt = new
+        {
+            pfxBase64 = Convert.ToBase64String(zertifikat.PfxBytes),
+            pin = zertifikat.Pin
+        };
+
+        return PosteAsync($"api/grundsteuer/meldungen/{id}/submit", inhalt,
+            "An ELSTER übermitteln", ct);
+    }
 
     public async Task<StatusPruefungDto?> PruefeStatusAsync(Guid id, CancellationToken ct = default)
     {

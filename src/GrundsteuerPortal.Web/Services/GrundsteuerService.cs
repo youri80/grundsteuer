@@ -81,14 +81,26 @@ public sealed class GrundsteuerService : IGrundsteuerApiService
     // -----------------------------------------------------------------------------------------
     //  ELSTER-Operationen (über die vorhandene WebAPI)
     // -----------------------------------------------------------------------------------------
-    public async Task<ApiResponse> SubmitToElsterAsync(Guid id, CancellationToken ct = default)
+    public async Task<ApiResponse> SubmitToElsterAsync(Guid id, ElsterZertifikatDto? zertifikat = null,
+        CancellationToken ct = default)
     {
         if (_elster is null)
             return ApiResponse.Fehler(
                 "Die ELSTER-WebAPI ist nicht konfiguriert. Der Entwurf wurde lokal gespeichert.",
                 "API_NICHT_KONFIGURIERT");
 
-        var antwort = await _elster.SubmitToElsterAsync(id, ct);
+        // Das Zertifikat liegt verschlüsselt in der lokalen Ablage und wird nur für diesen
+        // Aufruf entschlüsselt. Ist keines hinterlegt, wird gar nicht erst gesendet.
+        zertifikat ??= await _repo.GetZertifikatGeheimnisAsync(ct);
+        if (zertifikat is null)
+        {
+            return ApiResponse.Fehler(
+                "Es ist kein ELSTER-Zertifikat hinterlegt. Bitte im Bereich „Zertifikat“ ein "
+                + "Übermittlungszertifikat (.pfx/.p12) mit PIN bereitstellen.",
+                "ZERTIFIKAT_FEHLT");
+        }
+
+        var antwort = await _elster.SubmitToElsterAsync(id, zertifikat, ct);
 
         // Jeder Versuch wird protokolliert - auch der fehlgeschlagene. Erst das macht im
         // Steuerverfahren nachvollziehbar, wann was mit welchem Ergebnis gesendet wurde.

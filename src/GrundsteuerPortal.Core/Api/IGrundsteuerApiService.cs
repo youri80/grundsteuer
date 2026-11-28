@@ -17,8 +17,13 @@ public interface IGrundsteuerApiService
     /// <summary>Entwurf anlegen oder aktualisieren. Liefert die vergebene Id zurück.</summary>
     Task<ApiResponse> SaveDraftAsync(GrundsteuerMeldungDto dto, CancellationToken ct = default);
 
-    /// <summary>Meldung endgültig an ELSTER übermitteln (unwiderruflich - Bestätigung in der UI).</summary>
-    Task<ApiResponse> SubmitToElsterAsync(Guid id, CancellationToken ct = default);
+    /// <summary>
+    /// Meldung endgültig an ELSTER übermitteln (unwiderruflich - Bestätigung in der UI).
+    /// Das Übermittlungszertifikat wird als <paramref name="zertifikat"/> mitgegeben; ist es
+    /// <c>null</c>, holt die Fassade es aus der lokalen Ablage.
+    /// </summary>
+    Task<ApiResponse> SubmitToElsterAsync(Guid id, ElsterZertifikatDto? zertifikat = null,
+        CancellationToken ct = default);
 
     /// <summary>Status beim Finanzamt prüfen (Messbescheid / Eingangsbestätigung).</summary>
     Task<StatusPruefungDto?> PruefeStatusAsync(Guid id, CancellationToken ct = default);

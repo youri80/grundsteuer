@@ -42,6 +42,11 @@ services:
       Datenbank__DataProtectionPfad: /data/keys
       Datenbank__DataProtectionApplicationName: GrundsteuerPortal
 
+      # Master-Key für die verschlüsselte Ablage des ELSTER-Übermittlungszertifikats.
+      # UNBEDINGT ändern und als Secret behandeln (z. B. `openssl rand -base64 32`).
+      # Fehlt der Wert, bleibt das Hinterlegen von Zertifikaten deaktiviert.
+      Datenbank__ZertifikatMasterKey: "bitte-aendern-openssl-rand-base64-32"
+
       # Vorhandene ELSTER-WebAPI der Finanzverwaltung.
       # IstKonfiguriert=false: Entwürfe werden lokal gespeichert, nur die ELSTER-Aktionen
       # (Übermittlung, Statusabfrage, PDF) melden sich mit klarer Meldung.

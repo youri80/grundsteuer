@@ -75,6 +75,27 @@ public interface IGrundsteuerRepository
     /// Aktiv = Entwurf, Validierungsfehler, Übermittelt, In Prüfung, Fehlgeschlagen.
     /// </summary>
     Task<bool> HatAktiveMeldungAsync(Guid wirtschaftseinheitId, CancellationToken ct = default);
+
+    // -----------------------------------------------------------------------------------------
+    //  ELSTER-Übermittlungszertifikat (verschlüsselt abgelegt)
+    // -----------------------------------------------------------------------------------------
+
+    /// <summary>Anzeige-Metadaten des hinterlegten Zertifikats, ohne sensible Werte.</summary>
+    Task<Core.Api.ZertifikatInfoDto?> GetZertifikatInfoAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Prüft PFX + PIN, verschlüsselt beides und legt es ab (ersetzt ein vorhandenes Zertifikat).
+    /// </summary>
+    Task<Core.Api.ApiResponse> SpeichereZertifikatAsync(Core.Api.ZertifikatUploadDto upload,
+        CancellationToken ct = default);
+
+    /// <summary>Löscht das hinterlegte Zertifikat.</summary>
+    Task<bool> LoescheZertifikatAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Entschlüsseltes Zertifikat für die Übermittlung (kurzlebig, nie persistiert im Klartext).
+    /// </summary>
+    Task<Core.Api.ElsterZertifikatDto?> GetZertifikatGeheimnisAsync(CancellationToken ct = default);
 }
 
 /// <summary>Ein zu protokollierender ELSTER-Übermittlungsversuch.</summary>

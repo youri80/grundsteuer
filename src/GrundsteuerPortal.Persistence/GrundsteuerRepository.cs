@@ -1,8 +1,10 @@
+using System.Security.Cryptography;
 using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Persistence.Abstractions;
 using GrundsteuerPortal.Persistence.Entities;
 using GrundsteuerPortal.Persistence.Mapping;
+using GrundsteuerPortal.Persistence.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -479,6 +481,106 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
             && (m.Status == MeldungStatus.Entwurf || m.Status == MeldungStatus.Validierungsfehler
                 || m.Status == MeldungStatus.Uebermittelt || m.Status == MeldungStatus.InPruefung
                 || m.Status == MeldungStatus.Fehlgeschlagen), ct);
+
+    // -----------------------------------------------------------------------------------------
+    //  ELSTER-Übermittlungszertifikat (verschlüsselt abgelegt)
+    // -----------------------------------------------------------------------------------------
+    public async Task<ZertifikatInfoDto?> GetZertifikatInfoAsync(CancellationToken ct = default)
+    {
+        var e = await _db.ElsterZertifikate.AsNoTracking().FirstOrDefaultAsync(ct);
+        if (e is null) return null;
+
+        return new ZertifikatInfoDto
+        {
+            Vorhanden = true,
+            Subject = e.Subject,
+            Aussteller = e.Aussteller,
+            GueltigBis = e.GueltigBis,
+            Fingerprint = e.Fingerprint,
+            HatPrivatenSchluessel = e.HatPrivatenSchluessel,
+            PinHinterlegt = e.PinVerschluesselt.Length > 0,
+            HinterlegtAm = e.HinterlegtAm
+        };
+    }
+
+    public async Task<ApiResponse> SpeichereZertifikatAsync(ZertifikatUploadDto upload,
+        CancellationToken ct = default)
+    {
+        if (!ZertifikatVerschluesselung.IstKonfiguriert)
+            return ApiResponse.Fehler(
+                "Es ist kein Zertifikat-Master-Key konfiguriert (Datenbank:ZertifikatMasterKey). "
+                + "Ohne Schlüssel darf kein Zertifikat gespeichert werden.",
+                "KEIN_MASTERKEY");
+
+        // Erst prüfen, dann speichern: eine Datei mit falscher PIN oder ohne privaten Schlüssel
+        // darf gar nicht erst in die Datenbank gelangen.
+        var pruefung = ZertifikatPruefer.Pruefe(upload.PfxBytes, upload.Pin);
+        if (!pruefung.Erfolg || pruefung.Info is null)
+            return ApiResponse.Fehler(pruefung.Fehler ?? "Das Zertifikat ist ungültig.", "ZERTIFIKAT_UNGULTIG");
+
+        var info = pruefung.Info;
+
+        // Ein Zertifikat je Installation: ein vorhandenes wird ersetzt.
+        var vorhanden = await _db.ElsterZertifikate.ToListAsync(ct);
+        if (vorhanden.Count > 0) _db.ElsterZertifikate.RemoveRange(vorhanden);
+
+        var entity = new ElsterZertifikatEntity
+        {
+            PfxVerschluesselt = ZertifikatVerschluesselung.Verschluesseln(upload.PfxBytes),
+            PinVerschluesselt = ZertifikatVerschluesselung.VerschluesselePin(upload.Pin),
+            Subject = info.Subject,
+            Aussteller = info.Aussteller,
+            GueltigBis = info.GueltigBis,
+            Fingerprint = info.Fingerprint,
+            HatPrivatenSchluessel = info.HatPrivatenSchluessel,
+            HinterlegtAm = DateTime.UtcNow,
+            ZuletztGeaendertAm = DateTime.UtcNow
+        };
+        _db.ElsterZertifikate.Add(entity);
+
+        await _db.SaveChangesAsync(ct);
+        _db.ChangeTracker.Clear();
+
+        _logger.LogInformation("ELSTER-Zertifikat hinterlegt (Subject={Subject}, gültig bis {GueltigBis}).",
+            info.Subject, info.GueltigBis);
+
+        return ApiResponse.Ok("Das Zertifikat wurde verschlüsselt hinterlegt.", entity.Id);
+    }
+
+    public async Task<bool> LoescheZertifikatAsync(CancellationToken ct = default)
+    {
+        var vorhanden = await _db.ElsterZertifikate.ToListAsync(ct);
+        if (vorhanden.Count == 0) return false;
+
+        _db.ElsterZertifikate.RemoveRange(vorhanden);
+        await _db.SaveChangesAsync(ct);
+        _db.ChangeTracker.Clear();
+        _logger.LogInformation("ELSTER-Zertifikat entfernt.");
+        return true;
+    }
+
+    public async Task<ElsterZertifikatDto?> GetZertifikatGeheimnisAsync(CancellationToken ct = default)
+    {
+        var e = await _db.ElsterZertifikate.AsNoTracking().FirstOrDefaultAsync(ct);
+        if (e is null) return null;
+
+        try
+        {
+            return new ElsterZertifikatDto
+            {
+                PfxBytes = ZertifikatVerschluesselung.Entschluesseln(e.PfxVerschluesselt),
+                Pin = ZertifikatVerschluesselung.EntschluesselePin(e.PinVerschluesselt)
+            };
+        }
+        catch (Exception ex) when (ex is CryptographicException or InvalidOperationException)
+        {
+            // Falscher/roter Master-Key: das Chiffrat lässt sich nicht mehr öffnen. Klar melden,
+            // statt mit einer kryptischen Ausnahme abzubrechen.
+            _logger.LogError(ex,
+                "Das gespeicherte Zertifikat lässt sich nicht entschlüsseln (Master-Key geändert?).");
+            return null;
+        }
+    }
 
     // -----------------------------------------------------------------------------------------
     //  Initialisierung

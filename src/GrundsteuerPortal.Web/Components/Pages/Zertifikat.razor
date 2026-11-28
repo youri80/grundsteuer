@@ -1,0 +1,194 @@
+@page "/zertifikat"
+@using GrundsteuerPortal.Core.Api
+@using Microsoft.AspNetCore.Components.Forms
+@inject GrundsteuerPortal.Web.Services.ZertifikatService ZertifikatDienst
+@inject ISnackbar Snackbar
+
+<PageTitle>ELSTER-Zertifikat – GrundsteuerPortal</PageTitle>
+
+<div class="seitenkopf">
+    <div>
+        <MudText Typo="Typo.h4">ELSTER-Zertifikat</MudText>
+        <MudText Typo="Typo.body2" Class="text-secondary">
+            Für die Übermittlung an das Finanzamt wird ein ELSTER-Übermittlungszertifikat mit PIN
+            benötigt. Das Zertifikat wird verschlüsselt abgelegt.
+        </MudText>
+    </div>
+    <div class="seitenkopf-aktionen">
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh"
+                   OnClick="LadenAsync">Aktualisieren</MudButton>
+    </div>
+</div>
+
+@if (!_konfiguriert)
+{
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4">
+        <MudText Typo="Typo.body2">
+            Das Hinterlegen ist derzeit nicht möglich, weil kein Zertifikat-Master-Key konfiguriert ist.
+            Bitte <code>Datenbank__ZertifikatMasterKey</code> setzen (z. B. <code>openssl rand -base64 32</code>)
+            und die Anwendung neu starten.
+        </MudText>
+    </MudAlert>
+}
+
+@if (_info is { Vorhanden: true })
+{
+    <MudPaper Elevation="0" Class="pa-4 mb-4">
+        <div class="d-flex align-center gap-2 mb-2">
+            <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" Color="@(_info.IstGueltig ? Color.Success : Color.Error)" />
+            <MudText Typo="Typo.h6">Hinterlegtes Zertifikat</MudText>
+            <MudChip T="string" Size="Size.Small"
+                     Color="@(_info.IstGueltig ? Color.Success : Color.Error)">
+                @(_info.IstGueltig ? "gültig" : "abgelaufen")
+            </MudChip>
+        </div>
+
+        <MudGrid Spacing="2">
+            <MudItem xs="12" md="8">
+                <MudText Typo="Typo.caption" Class="text-secondary">Subject</MudText>
+                <MudText Typo="Typo.body2">@(_info.Subject ?? "—")</MudText>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudText Typo="Typo.caption" Class="text-secondary">Gültig bis</MudText>
+                <MudText Typo="Typo.body2">@(_info.GueltigBis?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</MudText>
+            </MudItem>
+            <MudItem xs="12" md="8">
+                <MudText Typo="Typo.caption" Class="text-secondary">Aussteller</MudText>
+                <MudText Typo="Typo.body2">@(_info.Aussteller ?? "—")</MudText>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudText Typo="Typo.caption" Class="text-secondary">PIN hinterlegt</MudText>
+                <MudText Typo="Typo.body2">@(_info.PinHinterlegt ? "ja" : "nein")</MudText>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Typo="Typo.caption" Class="text-secondary">Fingerabdruck (SHA-1)</MudText>
+                <MudText Typo="Typo.body2" Class="font-monospace">@(_info.Fingerprint ?? "—")</MudText>
+            </MudItem>
+        </MudGrid>
+
+        <div class="d-flex gap-2 mt-4">
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteOutline"
+                       OnClick="EntfernenAsync">Zertifikat entfernen</MudButton>
+        </div>
+    </MudPaper>
+}
+
+@if (_konfiguriert)
+{
+    <MudPaper Elevation="0" Class="pa-4">
+        <MudText Typo="Typo.h6" Class="mb-1">
+            @(_info is { Vorhanden: true } ? "Zertifikat ersetzen" : "Zertifikat hinterlegen")
+        </MudText>
+        <MudText Typo="Typo.body2" Class="text-secondary mb-4">
+            Wählen Sie die Exportdatei Ihres ELSTER-Zertifikats (.pfx oder .p12). Sie muss den
+            privaten Schlüssel enthalten. Die Datei und die PIN werden ausschließlich verschlüsselt
+            gespeichert und nie im Klartext ausgegeben.
+        </MudText>
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.caption" Class="text-secondary mb-1">Zertifikatsdatei</MudText>
+                <InputFile OnChange="DateiGewaehlt" accept=".pfx,.p12,application/x-pkcs12" class="zertifikat-datei" />
+                @if (!string.IsNullOrWhiteSpace(_dateiname))
+                {
+                    <MudText Typo="Typo.caption" Class="mt-1">@_dateiname (@_pfxBytes.Length Byte)</MudText>
+                }
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudTextField @bind-Value="_pin" Label="PIN" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              InputType="InputType.Password" Immediate="true"
+                              HelperText="PIN der Zertifikatsdatei; wird verschlüsselt gespeichert." />
+            </MudItem>
+        </MudGrid>
+
+        <div class="d-flex gap-2 mt-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Lock"
+                       OnClick="HinterlegenAsync" Disabled="@(_pfxBytes.Length == 0 || string.IsNullOrEmpty(_pin) || _laedt)">
+                Zertifikat hinterlegen
+            </MudButton>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    private ZertifikatInfoDto? _info;
+    private byte[] _pfxBytes = Array.Empty<byte>();
+    private string _dateiname = string.Empty;
+    private string _pin = string.Empty;
+    private bool _laedt;
+    private bool _konfiguriert;
+
+    private const long MaxGroesse = 1024 * 1024; // 1 MiB reicht für jedes Zertifikat
+
+    protected override async Task OnInitializedAsync()
+    {
+        _konfiguriert = ZertifikatService.IstKonfiguriert;
+        await LadenAsync();
+    }
+
+    private async Task LadenAsync()
+    {
+        _laedt = true;
+        try
+        {
+            _info = await ZertifikatDienst.GetInfoAsync();
+        }
+        finally
+        {
+            _laedt = false;
+        }
+    }
+
+    private async Task DateiGewaehlt(InputFileChangeEventArgs e)
+    {
+        var datei = e.File;
+        if (datei is null) return;
+
+        if (datei.Size > MaxGroesse)
+        {
+            Snackbar.Add("Die Datei ist zu groß (maximal 1 MiB).", Severity.Warning);
+            return;
+        }
+
+        await using var strom = datei.OpenReadStream(MaxGroesse);
+        using var speicher = new MemoryStream();
+        await strom.CopyToAsync(speicher);
+        _pfxBytes = speicher.ToArray();
+        _dateiname = datei.Name;
+    }
+
+    private async Task HinterlegenAsync()
+    {
+        if (_pfxBytes.Length == 0 || string.IsNullOrEmpty(_pin))
+        {
+            Snackbar.Add("Bitte Datei und PIN angeben.", Severity.Warning);
+            return;
+        }
+
+        _laedt = true;
+        var antwort = await ZertifikatDienst.HinterlegeAsync(_pfxBytes, _pin);
+        _laedt = false;
+
+        if (antwort.Erfolg)
+        {
+            Snackbar.Add("Zertifikat hinterlegt.", Severity.Success);
+            _pfxBytes = Array.Empty<byte>();
+            _dateiname = string.Empty;
+            _pin = string.Empty; // PIN nicht im UI-Zustand behalten
+            await LadenAsync();
+        }
+        else
+        {
+            Snackbar.Add(antwort.Meldung ?? "Das Zertifikat konnte nicht hinterlegt werden.", Severity.Error);
+        }
+    }
+
+    private async Task EntfernenAsync()
+    {
+        var entfernt = await ZertifikatDienst.LoeschenAsync();
+        Snackbar.Add(entfernt ? "Zertifikat entfernt." : "Es war kein Zertifikat hinterlegt.",
+            entfernt ? Severity.Success : Severity.Info);
+        await LadenAsync();
+    }
+}

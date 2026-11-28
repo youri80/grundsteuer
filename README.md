@@ -158,6 +158,27 @@ erhalten.
 
 Das Konzept ist in `docs/konzept-wirtschaftseinheit-zentrisch.md` dokumentiert.
 
+## ELSTER-Übermittlungszertifikat
+
+Für die Übermittlung an das Finanzamt ist ein ELSTER-Zertifikat mit PIN erforderlich. Unter
+**Einstellungen → Zertifikat** (`/zertifikat`) lässt sich eine `.pfx`/`.p12`-Datei samt PIN
+hinterlegen; die Seite zeigt anschließend Subject, Aussteller, Gültigkeit und Fingerabdruck und
+erlaubt Ersetzen oder Entfernen.
+
+**Verschlüsselung (Pflicht):** Zertifikat und PIN werden nur als AES-256-GCM-Chiffrat in der
+SQLite-Datei abgelegt. Den Schlüssel liefert `Datenbank:ZertifikatMasterKey`
+(Umgebungsvariable `Datenbank__ZertifikatMasterKey`). Erzeugen mit:
+
+```bash
+openssl rand -base64 32
+```
+
+Fehlt der Wert, bleibt das Hinterlegen deaktiviert (die Oberfläche meldet das klar) — es wird
+**nie** im Klartext gespeichert. Ein Wechsel des Master-Keys macht ein bereits hinterlegtes
+Zertifikat unlesbar; es muss dann neu hinterlegt werden.
+
+Ohne hinterlegtes Zertifikat lehnt die Übermittlung mit der Meldung `ZERTIFIKAT_FEHLT` ab.
+
 ## Tests
 
 Das Testprojekt gehört nicht ins Image (per `.dockerignore` ausgeschlossen). Es läuft auf dem
