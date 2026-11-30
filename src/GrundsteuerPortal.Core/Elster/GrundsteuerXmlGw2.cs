@@ -1,0 +1,307 @@
+using System.Globalization;
+using System.Xml.Linq;
+using GrundsteuerPortal.Core.Api;
+using GrundsteuerPortal.Core.Domain;
+using GrundsteuerPortal.Core.Validation;
+
+namespace GrundsteuerPortal.Core.Elster;
+
+/// <summary>
+/// Anlage Grundstück (GW2) je Datenart. Die sechs Datenarten führen dieselben Sachverhalte unter
+/// unterschiedlichen Feldkennungen und in unterschiedlicher Tiefe: das Bundesmodell je Wohnungs-
+/// größengruppe, Bayern/Hamburg/Niedersachsen als Flurstücksaufstellung mit Wohn-/Nutzfläche je
+/// Einheit, Hessen unter eigenen Kennungen, Baden-Württemberg nur mit Fläche und Bodenrichtwert.
+/// </summary>
+public static partial class GrundsteuerXmlBuilder
+{
+    private static XElement BaueGw2(GrundsteuerMeldungDto m, BundeslandInfo info, XNamespace fach,
+        List<string> hinweise)
+    {
+        var gw2 = new XElement(fach + "GW2");
+        var flurstuecke = FlurstueckeAusMeldung(m);
+
+        switch (FamilieFuer(info.Datenart))
+        {
+            case Familie.BadenWuerttemberg:
+                Gw2BadenWuerttemberg(gw2, m, fach, hinweise);
+                break;
+            case Familie.Hessen:
+                Gw2Hessen(gw2, m, flurstuecke, fach, hinweise);
+                break;
+            case Familie.Aufstellung:
+                Gw2Aufstellung(gw2, m, flurstuecke, info.Datenart != "GrundsteuerHH", fach, hinweise);
+                break;
+            default:
+                Gw2Bundesmodell(gw2, m, flurstuecke, fach, hinweise);
+                break;
+        }
+
+        return gw2;
+    }
+
+    // =============================================================================================
+    //  Bundesmodell (Grundsteuerwert)
+    // =============================================================================================
+
+    private static void Gw2Bundesmodell(XElement gw2, GrundsteuerMeldungDto m,
+        IReadOnlyList<FlurstueckDto> flurstuecke, XNamespace fach, List<string> hinweise)
+    {
+        var art = ElsterWerte.GrundstuecksartCode(m.Grundstuecksart);
+        if (art is null)
+        {
+            hinweise.Add("Land- und forstwirtschaftliches Vermögen wird über die Anlagen GW3/GW3A erklärt; " +
+                         "diese Erklärung deckt nur das Grundvermögen ab.");
+            return;
+        }
+
+        var grundstuecksart = new XElement(fach + "Ang_Grundstuecksart");
+        Feld(grundstuecksart, fach, ElsterFeld.Grundstuecksart, art, hinweise);
+        gw2.Add(grundstuecksart);
+
+        if (m.IstDenkmalgeschuetzt)
+        {
+            gw2.Add(new XElement(fach + "Ang_Verguenstigung",
+                new XElement(fach + "Gesamt",
+                    new XElement(fach + ElsterFeld.Baudenkmal, "1"))));
+        }
+
+        var grund = new XElement(fach + "Ang_Grund");
+        var flaeche = new XElement(fach + "Ang_Flaeche");
+        var grundstuecksflaeche = m.Grundstuecksflaeche ?? Flurstueckssumme(flurstuecke);
+        Feld(flaeche, fach, ElsterFeld.GrundFlaeche,
+            grundstuecksflaeche is null ? null : ElsterWerte.Ganzzahl(grundstuecksflaeche.Value), hinweise);
+        Feld(flaeche, fach, ElsterFeld.GrundBodenrichtwert,
+            m.Bodenrichtwert is null ? null : ElsterWerte.Betrag(m.Bodenrichtwert.Value), hinweise);
+
+        if (m.Bodenrichtwert is null)
+            hinweise.Add("Bodenrichtwert fehlt - im Bundesmodell ist er Pflichtangabe (E7403011).");
+
+        grund.Add(flaeche);
+        gw2.Add(grund);
+
+        // Gebäudeflächen: das Bundesmodell fragt Wohnflächen je Größenklasse und Nutzflächen je Raum.
+        var wohn = new XElement(fach + "Ang_Wohn");
+
+        if (m.Baujahr is not null)
+            Feld(wohn, fach, ElsterFeld.Baujahr, ElsterWerte.Jahr(m.Baujahr.Value), hinweise);
+
+        if (m.Wohnflaeche is > 0m && m.Wohnflaeche is not null)
+        {
+            var durchschnitt = new XElement(fach + "Ang_Durchschn",
+                new XElement(fach + "Weitere_Wohn",
+                    new XElement(fach + ElsterFeld.WeitereWohnraeumeFlaeche,
+                        ElsterWerte.Ganzzahl(m.Wohnflaeche.Value))));
+            wohn.Add(durchschnitt);
+
+            hinweise.Add("Wohnfläche wurde als Gesamtfläche in \"weitere Wohnräume\" (E7403122) eingetragen. " +
+                         "Das Formular erwartet sie getrennt nach Größenklassen (<60, 60–100, ≥100 m²) und " +
+                         "zusätzlich die Anzahl der Wohnräume (E7403121).");
+        }
+
+        if (m.Nutzflaeche is > 0m && m.Nutzflaeche is not null)
+        {
+            // Weitere_Nutzfl enthält die Einzelpositionen; die Summe ist ein Geschwisterelement.
+            var nutzflaechen = new XElement(fach + "Weitere_Nutzflaechen",
+                new XElement(fach + "Weitere_Nutzfl",
+                    new XElement(fach + "Einz",
+                        new XElement(fach + ElsterFeld.NutzflaecheNutzung, "Nutzfläche"),
+                        new XElement(fach + ElsterFeld.NutzflaecheWert,
+                            ElsterWerte.Ganzzahl(m.Nutzflaeche.Value)))),
+                new XElement(fach + "Sum",
+                    new XElement(fach + ElsterFeld.NutzflaechenSumme,
+                        ElsterWerte.Ganzzahl(m.Nutzflaeche.Value))));
+            wohn.Add(nutzflaechen);
+        }
+
+        if (wohn.HasElements) gw2.Add(wohn);
+
+        if (m.Wohnlage is not null)
+            hinweise.Add("Wohnlage hat in keiner Datenart ein ELSTER-Feld; die Wohnlage berücksichtigt " +
+                         "das Finanzamt aus eigenen Daten.");
+
+        if (m.DurchschnittlicherBodenrichtwert is not null)
+            hinweise.Add("Durchschnittlicher Bodenrichtwert wird nicht erklärt - er stammt aus der " +
+                         "Bodenrichtwertdatenbank der Finanzverwaltung.");
+    }
+
+    // =============================================================================================
+    //  Baden-Württemberg (modifiziertes Bodenwertmodell)
+    // =============================================================================================
+
+    private static void Gw2BadenWuerttemberg(XElement gw2, GrundsteuerMeldungDto m, XNamespace fach,
+        List<string> hinweise)
+    {
+        if (m.Grundstuecksflaeche is null)
+            hinweise.Add("Grundstücksfläche fehlt - in Baden-Württemberg ist sie die alleinige Bewertungsgrundlage.");
+
+        var grund = new XElement(fach + "Ang_Grund");
+        Feld(grund, fach, ElsterFeld.GrundFlaeche,
+            m.Grundstuecksflaeche is null ? null : ElsterWerte.Ganzzahl(m.Grundstuecksflaeche.Value), hinweise);
+        Feld(grund, fach, ElsterFeld.GrundBodenrichtwert,
+            m.Bodenrichtwert is null ? null : ElsterWerte.Betrag(m.Bodenrichtwert.Value), hinweise);
+        gw2.Add(grund);
+
+        if (m.Bodenrichtwert is null)
+            hinweise.Add("Bodenrichtwert fehlt - in Baden-Württemberg ist er Pflichtangabe (E7403011). " +
+                         "Liegen zwei Bodenrichtwerte vor, sind zwei Ang_Grund-Blöcke zu erklären.");
+
+        // E7421322 ist in BW ein Ja/Nein-Feld: bebaut und überwiegend zu Wohnzwecken genutzt.
+        var wohnnutzung = m.Grundstuecksart
+            is Grundstuecksart.Einfamilienhaus
+            or Grundstuecksart.Zweifamilienhaus
+            or Grundstuecksart.Mietwohngrundstueck
+            or Grundstuecksart.Wohnungseigentum;
+
+        if (wohnnutzung)
+            gw2.Add(new XElement(fach + "Ang_Grundstuecksart",
+                new XElement(fach + ElsterFeld.BwBebautUndWohnzwecke, "1")));
+
+        if (m.Wohnflaeche is not null || m.Nutzflaeche is not null || m.Baujahr is not null)
+            hinweise.Add("Baden-Württemberg bewertet nur Grund und Boden: Wohn-/Nutzfläche und Baujahr " +
+                         "gehen nicht in die Erklärung ein.");
+
+        if (m.IstDenkmalgeschuetzt)
+            hinweise.Add("Denkmalschutz wird in Baden-Württemberg über den Vordruck GW4 erklärt, " +
+                         "den dieser Export nicht erzeugt.");
+
+        if (m.Wohnlage is not null || m.DurchschnittlicherBodenrichtwert is not null)
+            hinweise.Add("Wohnlage und durchschnittlicher Bodenrichtwert sind in Baden-Württemberg nicht erklärungsbedürftig.");
+    }
+
+    // =============================================================================================
+    //  Hessen (Flächen-Faktor-Verfahren)
+    // =============================================================================================
+
+    private static void Gw2Hessen(XElement gw2, GrundsteuerMeldungDto m,
+        IReadOnlyList<FlurstueckDto> flurstuecke, XNamespace fach, List<string> hinweise)
+    {
+        var grund = new XElement(fach + "Ang_Grund");
+        var hatGemarkung = false;
+
+        foreach (var f in flurstuecke)
+        {
+            var eintrag = new XElement(fach + "Gemarkungen");
+            Feld(eintrag, fach, ElsterFeld.HeGemarkung, GemarkungVon(f, m), hinweise, 25);
+            Feld(eintrag, fach, "E7423513", ElsterFormate.NurZiffern(f.Flur), hinweise, 5);
+            Feld(eintrag, fach, "E7423514", ElsterFormate.NurZiffern(f.Zaehler), hinweise, 5);
+            Feld(eintrag, fach, "E7423515", ElsterFormate.NurZiffern(f.Nenner), hinweise, 4);
+            Feld(eintrag, fach, "E7423516",
+                f.Flaeche is null ? null : ElsterWerte.Ganzzahl(f.Flaeche.Value), hinweise);
+            Feld(eintrag, fach, "E7423512", GrundbuchblattGueltig(m.Grundbuchblatt, hinweise), hinweise, 6);
+            grund.Add(eintrag);
+            hatGemarkung = true;
+        }
+
+        if (!hatGemarkung)
+            hinweise.Add("Hessen verlangt mindestens ein Flurstück mit Gesamtfläche (E7423516).");
+
+        if (grund.HasElements) gw2.Add(grund);
+
+        if (m.Wohnflaeche is not null || m.Nutzflaeche is not null)
+        {
+            var wohn = new XElement(fach + "Ang_Wohn");
+            Feld(wohn, fach, ElsterFeld.HeWohnflaeche,
+                m.Wohnflaeche is null ? null : ElsterWerte.Ganzzahl(m.Wohnflaeche.Value), hinweise);
+            Feld(wohn, fach, ElsterFeld.HeNutzflaeche,
+                m.Nutzflaeche is null ? null : ElsterWerte.Ganzzahl(m.Nutzflaeche.Value), hinweise);
+            gw2.Add(wohn);
+        }
+
+        if (m.Bodenrichtwert is not null)
+            hinweise.Add("Hessen erklärt keinen Bodenrichtwert - der Lagefaktor wird aus den Daten der " +
+                         "Finanzverwaltung gebildet (Bodenrichtwert / durchschnittlicher Bodenrichtwert).");
+
+        if (m.Baujahr is not null)
+            hinweise.Add("Baujahr ist im Hessischen Flächen-Faktor-Verfahren nicht erklärungsbedürftig.");
+    }
+
+    // =============================================================================================
+    //  Bayern, Hamburg, Niedersachsen (Flurstücksaufstellung + Wohn-/Nutzfläche je Einheit)
+    // =============================================================================================
+
+    private static void Gw2Aufstellung(XElement gw2, GrundsteuerMeldungDto m,
+        IReadOnlyList<FlurstueckDto> flurstuecke, bool mitNenner, XNamespace fach, List<string> hinweise)
+    {
+        var grund = new XElement(fach + "Ang_Grund");
+        var aufstellung = new XElement(fach + "Aufstellung");
+        var summe = 0m;
+        var hatFlaechen = false;
+
+        var gemeinde = new XElement(fach + "Ang_Gemeinde");
+        Feld(gemeinde, fach, ElsterFeld.AufstellungGemeinde, m.Lage.Ort, hinweise, 999);
+        if (gemeinde.HasElements) aufstellung.Add(gemeinde);
+
+        var gemarkungFlur = new XElement(fach + "Ang_GemarkungFlur");
+        var nummer = 0;
+
+        foreach (var f in flurstuecke)
+        {
+            nummer++;
+            var eintrag = new XElement(fach + "GemarkungFlur");
+            Feld(eintrag, fach, "FlurstueckNr", nummer.ToString(CultureInfo.InvariantCulture), hinweise);
+            Feld(eintrag, fach, ElsterFeld.AufstellungFlaeche,
+                f.Flaeche is null ? null : ElsterWerte.Ganzzahl(f.Flaeche.Value), hinweise);
+            Feld(eintrag, fach, ElsterFeld.AufstellungGemarkung, GemarkungVon(f, m), hinweise, 999);
+            Feld(eintrag, fach, ElsterFeld.AufstellungZaehler, ElsterFormate.NurZiffern(f.Zaehler), hinweise, 5);
+            if (mitNenner) // Hamburg führt in der Aufstellung keinen Nenner
+                Feld(eintrag, fach, ElsterFeld.AufstellungNenner, ElsterFormate.NurZiffern(f.Nenner), hinweise, 4);
+            Feld(eintrag, fach, ElsterFeld.AufstellungGrundbuchblatt,
+                GrundbuchblattGueltig(m.Grundbuchblatt, hinweise), hinweise, 6);
+
+            if (f.Flaeche is not null)
+            {
+                summe += f.Flaeche.Value;
+                hatFlaechen = true;
+            }
+
+            gemarkungFlur.Add(eintrag);
+        }
+
+        if (gemarkungFlur.HasElements) aufstellung.Add(gemarkungFlur);
+
+        if (hatFlaechen)
+        {
+            aufstellung.Add(new XElement(fach + "Sum",
+                new XElement(fach + ElsterFeld.AufstellungSumme, ElsterWerte.Ganzzahl(summe))));
+        }
+        else
+        {
+            hinweise.Add("Keine Flurstücksfläche erfasst - die Aufstellung (E7423516) bleibt unvollständig.");
+        }
+
+        if (aufstellung.HasElements) grund.Add(aufstellung);
+
+        if (hatFlaechen)
+        {
+            grund.Add(new XElement(fach + "Gesamt_Sum",
+                new XElement(fach + ElsterFeld.AufstellungGesamtsumme, ElsterWerte.Ganzzahl(summe))));
+        }
+
+        if (grund.HasElements) gw2.Add(grund);
+
+        if (m.Wohnflaeche is not null || m.Nutzflaeche is not null)
+        {
+            var angWohn = new XElement(fach + "Ang_Wohn");
+            var einzeln = new XElement(fach + "Ang_WohnEinz");
+            Feld(einzeln, fach, ElsterFeld.WohnEinheitBezeichnung, "Gebäude", hinweise, 25);
+            Feld(einzeln, fach, ElsterFeld.WohnEinheitWohnflaeche,
+                m.Wohnflaeche is null ? null : ElsterWerte.Ganzzahl(m.Wohnflaeche.Value), hinweise);
+            Feld(einzeln, fach, ElsterFeld.WohnEinheitNutzflaeche,
+                m.Nutzflaeche is null ? null : ElsterWerte.Ganzzahl(m.Nutzflaeche.Value), hinweise);
+            angWohn.Add(einzeln);
+
+            var summeWohn = (m.Wohnflaeche ?? 0m) + (m.Nutzflaeche ?? 0m);
+            angWohn.Add(new XElement(fach + "Sum",
+                new XElement(fach + ElsterFeld.WohnSumme, ElsterWerte.Ganzzahl(summeWohn))));
+
+            gw2.Add(angWohn);
+        }
+
+        if (m.Bodenrichtwert is not null)
+            hinweise.Add("Flächenmodell: ein Bodenrichtwert wird nicht erklärt - der Lagefaktor kommt aus " +
+                         "der Bodenrichtwertdatenbank der Finanzverwaltung.");
+
+        if (m.Baujahr is not null)
+            hinweise.Add("Baujahr ist im reinen Flächenmodell nicht erklärungsbedürftig.");
+    }
+}

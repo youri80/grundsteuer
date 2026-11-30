@@ -25,4 +25,10 @@
     <ProjectReference Include="..\..\src\GrundsteuerPortal.Persistence\GrundsteuerPortal.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Amtliche ELSTER-Fachschemata: nur Prüfmittel im Test, nicht im Produktivpfad. -->
+    <None Include="Elster\Schemas\*.xsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Elster\Golden\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

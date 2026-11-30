@@ -1,0 +1,409 @@
+using System.Xml.Linq;
+using System.Xml.Schema;
+using GrundsteuerPortal.Core.Api;
+using GrundsteuerPortal.Core.Domain;
+using GrundsteuerPortal.Core.Elster;
+using GrundsteuerPortal.Core.Testdaten;
+using GrundsteuerPortal.Core.Validation;
+using Xunit;
+
+namespace GrundsteuerPortal.Tests;
+
+/// <summary>
+/// Prüft den ELSTER-XML-Aufbau gegen die amtlichen Fachschemata (XSD im Ordner Elster/Schemas).
+/// Der wichtigste Test ist die Schemavalidierung: sie fängt jede vertauschte Elementreihenfolge,
+/// jede falsche Feldkennung und jede fehlerhafte Zahlformatierung - Fehler, die man beim Blick
+/// auf das XML nicht sieht.
+/// </summary>
+public class ElsterXmlBuilderTests
+{
+    private static readonly string Basis = AppContext.BaseDirectory;
+
+    public static TheoryData<string> Datenarten => new()
+    {
+        "Grundsteuerwert", "GrundsteuerBW", "GrundsteuerBY", "GrundsteuerHE", "GrundsteuerHH", "GrundsteuerNI"
+    };
+
+    /// <summary>Jede Datenart wird von genau einem Bundesland vertreten.</summary>
+    private static Bundesland LandFuer(string datenArt) => datenArt switch
+    {
+        "GrundsteuerBW" => Bundesland.BadenWuerttemberg,
+        "GrundsteuerBY" => Bundesland.Bayern,
+        "GrundsteuerHE" => Bundesland.Hessen,
+        "GrundsteuerHH" => Bundesland.Hamburg,
+        "GrundsteuerNI" => Bundesland.Niedersachsen,
+        _ => Bundesland.NordrheinWestfalen
+    };
+
+    // =============================================================================================
+    //  Schemavalidierung
+    // =============================================================================================
+
+    [Theory]
+    [MemberData(nameof(Datenarten))]
+    public void ErzeugtesXmlEntsprichtDemAmtlichenSchema(string datenArt)
+    {
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(Meldung(LandFuer(datenArt)), Optionen());
+
+        Assert.Equal(datenArt, ergebnis.DatenArt);
+        var fehler = Validiere(datenArt, ergebnis.Xml);
+        Assert.True(fehler.Count == 0,
+            $"{datenArt} verletzt das Schema:{Environment.NewLine}{string.Join(Environment.NewLine, fehler)}");
+    }
+
+    [Fact]
+    public void AlleBeispielmeldungenSindSchemaValide()
+    {
+        var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
+        Assert.NotEmpty(saetze);
+
+        var verstoesse = new List<string>();
+        foreach (var satz in saetze)
+        {
+            var datenArt = satz.Meldung.BundeslandInfo.Datenart;
+            var xml = GrundsteuerXmlBuilder.Erzeuge(satz.Meldung, Optionen()).Xml;
+            verstoesse.AddRange(Validiere(datenArt, xml).Select(f => $"{satz.Bezeichnung} ({datenArt}): {f}"));
+        }
+
+        Assert.True(verstoesse.Count == 0, string.Join(Environment.NewLine, verstoesse));
+    }
+
+    // =============================================================================================
+    //  Golden Files
+    // =============================================================================================
+
+    /// <summary>
+    /// Vergleich gegen eingecheckte Referenzdateien. Sie zeigen im Code-Review, was sich an der
+    /// Übermittlung fachlich ändert - ein reiner Schema-Test würde eine verschobene Fläche nicht
+    /// bemerken, solange sie das Format einhält.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Datenarten))]
+    public void GoldenFileStimmt(string datenArt)
+    {
+        var xml = GrundsteuerXmlBuilder.Erzeuge(Meldung(LandFuer(datenArt)), Optionen()).Xml;
+
+        var pfad = Path.Combine(Basis, "Elster", "Golden", $"{datenArt}.xml");
+        if (Environment.GetEnvironmentVariable("ELSTER_GOLDEN_NEU") == "1")
+        {
+            var ziel = Path.Combine(QuellVerzeichnis(), "Golden", $"{datenArt}.xml");
+            Directory.CreateDirectory(Path.GetDirectoryName(ziel)!);
+            File.WriteAllText(ziel, xml);
+            return;
+        }
+
+        Assert.True(File.Exists(pfad), $"Golden File fehlt: {pfad}");
+        Assert.Equal(Normalisiere(File.ReadAllText(pfad)), Normalisiere(xml));
+    }
+
+    // =============================================================================================
+    //  Fachliche Einzelprüfungen
+    // =============================================================================================
+
+    [Fact]
+    public void UmschlagTraegtDatenartUndEmpfaenger()
+    {
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.Hessen), Optionen());
+        var wurzel = ergebnis.Dokument.Root!;
+        XNamespace umschlag = "http://www.elster.de/elsterxml/schema/v11";
+
+        Assert.Equal("Elster", wurzel.Name.LocalName);
+        Assert.Equal("ElsterErklaerung", wurzel.Element(umschlag + "TransferHeader")?.Element(umschlag + "Verfahren")?.Value);
+        Assert.Equal("GrundsteuerHE", wurzel.Element(umschlag + "TransferHeader")?.Element(umschlag + "DatenArt")?.Value);
+        Assert.Equal("2601", wurzel.Descendants(umschlag + "Empfaenger").Single().Value);
+        Assert.Null(wurzel.Element(umschlag + "TransferHeader")?.Element(umschlag + "Testmerker"));
+    }
+
+    [Fact]
+    public void TestmerkerWirdNurAufAnforderungGesetzt()
+    {
+        var opt = new ElsterXmlOptionen { Testmerker = "700000004", NutzdatenTicket = "t" };
+        var xml = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.Hessen), opt).Xml;
+        Assert.Contains("<Testmerker>700000004</Testmerker>", xml);
+    }
+
+    [Fact]
+    public void PlatzhalterIdNrWirdNichtUebermittelt()
+    {
+        var m = Meldung(Bundesland.Hessen);
+        m.Eigentuemer[0].IdNummer = "…471"; // so kommt sie aus der Datenbank (nur Hash + letzte Drei)
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(m, Optionen());
+
+        // Der erste Eigentümer hat nur den Platzhalter: kein E7404519, kein "…" im XML.
+        Assert.DoesNotContain("…", ergebnis.Xml);
+        Assert.Single(ergebnis.Dokument.Descendants()
+            .Where(e => e.Name.LocalName == "E7404519")); // nur der zweite Eigentümer
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("Identifikationsnummer"));
+    }
+
+    [Fact]
+    public void HessenErklaertKeinenBodenrichtwert()
+    {
+        var m = Meldung(Bundesland.Hessen);
+        Assert.NotNull(m.Bodenrichtwert); // im Formular erfasst ...
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(m, Optionen());
+
+        Assert.DoesNotContain("E7403011", ergebnis.Xml); // ... im Schema von Hessen aber nicht vorgesehen
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("Bodenrichtwert"));
+    }
+
+    [Fact]
+    public void BadenWuerttembergErklaertBodenrichtwertUndFlaeche()
+    {
+        var xml = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.BadenWuerttemberg), Optionen()).Xml;
+
+        Assert.Contains("<E7403010>612</E7403010>", xml);
+        Assert.Contains("<E7403011>230,00</E7403011>", xml);
+        Assert.DoesNotContain("E7423615", xml); // keine Wohnfläche in BW
+    }
+
+    [Fact]
+    public void MiteigentumWirdAlsBruchUebermittelt()
+    {
+        var m = Meldung(Bundesland.Bayern);
+        Assert.Equal(2, m.Eigentuemer.Count);
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(m, Optionen()).Xml;
+
+        Assert.Contains("<E7404570>1</E7404570>", xml);
+        Assert.Contains("<E7404571>2</E7404571>", xml);
+        Assert.Contains("<E7401340>7</E7401340>", xml); // Grundstücksgemeinschaft natürlicher Personen
+    }
+
+    [Fact]
+    public void VorsatzTraegtDasOrdnungskriteriumDesLandes()
+    {
+        // Hessen: Aktenzeichen (OrdNrArt A), Hamburg: Steuernummer (OrdNrArt S)
+        var hessen = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.Hessen), Optionen()).Xml;
+        Assert.Contains("<OrdNrArt>A</OrdNrArt>", hessen);
+        Assert.Contains("<Aktenzeichen>", hessen);
+
+        var hamburg = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.Hamburg), Optionen()).Xml;
+        Assert.Contains("<OrdNrArt>S</OrdNrArt>", hamburg);
+        Assert.Contains("<StNr>", hamburg);
+    }
+
+    [Fact]
+    public void FehlenderBodenrichtwertWirdGemeldet()
+    {
+        var m = Meldung(Bundesland.NordrheinWestfalen);
+        m.Bodenrichtwert = null;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(m, Optionen());
+
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("Bodenrichtwert"));
+    }
+
+    // =============================================================================================
+    //  Formate und Schlüsselwerte
+    // =============================================================================================
+
+    [Theory]
+    [InlineData(0.5, 1, 2)]
+    [InlineData(0.25, 1, 4)]
+    [InlineData(0.3333, 3333, 10000)]
+    [InlineData(1.0, 1, 1)]
+    [InlineData(0.75, 3, 4)]
+    [InlineData(0.125, 1, 8)]
+    public void EigentumsanteilWirdAlsEchterBruchAbgebildet(double anteil, int zaehler, int nenner)
+    {
+        var (z, n) = ElsterWerte.Bruch((decimal)anteil);
+        Assert.Equal(zaehler, z);
+        Assert.Equal(nenner, n);
+    }
+
+    [Theory]
+    [InlineData(230, "230,00")]
+    [InlineData(12.5, "12,50")]
+    [InlineData(1234.567, "1234,57")]
+    public void BetraegeTragenImmerZweiNachkommastellen(double wert, string erwartet)
+    {
+        Assert.Equal(erwartet, ElsterWerte.Betrag((decimal)wert));
+    }
+
+    [Theory]
+    [InlineData(612, "612")]
+    [InlineData(612.4, "612")]
+    [InlineData(612.6, "613")]
+    public void FlaechenSindGanzzahlenOhneTausendertrennzeichen(double wert, string erwartet)
+    {
+        Assert.Equal(erwartet, ElsterWerte.Ganzzahl((decimal)wert));
+    }
+
+    [Theory]
+    [InlineData(Grundstuecksart.Unbebaut, "1")]
+    [InlineData(Grundstuecksart.Einfamilienhaus, "2")]
+    [InlineData(Grundstuecksart.Mietwohngrundstueck, "4")]
+    [InlineData(Grundstuecksart.SonstigesBebautesGrundstueck, "9")]
+    public void GrundstuecksartenWerdenAufDieElsterCodesAbgebildet(Grundstuecksart art, string code)
+    {
+        Assert.Equal(code, ElsterWerte.GrundstuecksartCode(art));
+    }
+
+    [Fact]
+    public void LandUndForstwirtschaftGehoertNichtInDieGrundsteuerwertErklaerung()
+    {
+        var m = Meldung(Bundesland.NordrheinWestfalen);
+        m.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(m, Optionen());
+
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("GW3"));
+        Assert.DoesNotContain("E7401322", ergebnis.Xml);
+    }
+
+    // =============================================================================================
+    //  Testdaten
+    // =============================================================================================
+
+    private static ElsterXmlOptionen Optionen() => new()
+    {
+        NutzdatenTicket = "golden-ticket-0001",
+        HerstellerId = "74931",
+        ProduktName = "GrundsteuerPortal",
+        ProduktVersion = "1.0/0",
+        Copyright = null
+    };
+
+    /// <summary>
+    /// Eine feste, vollständige Meldung je Bundesland. Die Nummern entstehen mit denselben
+    /// Prüfziffernverfahren, die auch der Validator verwendet - so kann der Test nicht an einer
+    /// erfundenen Nummer scheitern, die kein Finanzamt annehmen würde.
+    /// </summary>
+    private static GrundsteuerMeldungDto Meldung(Bundesland land)
+    {
+        var info = BundeslandKatalog.Fuer(land);
+
+        var meldung = new GrundsteuerMeldungDto
+        {
+            Bundesland = land,
+            Erklaerungsart = Erklaerungsart.Erstmalig,
+            Hauptfeststellungszeitpunkt = 2022,
+            Bundesfinanzamtsnummer = info.Ordnungskriterium == Ordnungskriterium.Steuernummer ? "2216" : "2601",
+            FinanzamtName = "Finanzamt Musterstadt",
+            Grundstuecksart = Grundstuecksart.Einfamilienhaus,
+            Gemarkung = "Echzell",
+            Gemarkungsnummer = "000123",
+            Flur = "7",
+            FlurstueckZaehler = "142",
+            FlurstueckNenner = "3",
+            Grundbuchblatt = "4711",
+            Grundstuecksflaeche = 612m,
+            Wohnflaeche = 128m,
+            Nutzflaeche = 24m,
+            Baujahr = 1978,
+            Bodenrichtwert = 230m,
+            DurchschnittlicherBodenrichtwert = 210m,
+            Wohnlage = Wohnlage.Normal,
+            Lage = new AdresseDto
+            {
+                Strasse = "Hauptstraße",
+                Hausnummer = "12",
+                HausnummerZusatz = "a",
+                Postleitzahl = "61209",
+                Ort = "Echzell"
+            }
+        };
+
+        meldung.Flurstuecke.Add(new FlurstueckDto
+        {
+            Gemarkung = "Echzell", Flur = "7", Zaehler = "142", Nenner = "3", Flaeche = 412m, Anteil = 1m
+        });
+        meldung.Flurstuecke.Add(new FlurstueckDto
+        {
+            Gemarkung = "Echzell", Flur = "7", Zaehler = "143", Flaeche = 200m, Anteil = 1m
+        });
+
+        var idNrErsteZehn = "0247629135";
+        meldung.Eigentuemer.Add(new EigentuemerDto
+        {
+            Art = EigentuemerArt.NatuerlichePerson,
+            Anrede = Anrede.Frau,
+            Vorname = "Lyra",
+            Name = "Lange",
+            IdNummer = idNrErsteZehn + ElsterFormate.BerechneIdNrPruefziffer(idNrErsteZehn),
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell",
+            Geburtsdatum = new DateTime(1980, 5, 17, 0, 0, 0, DateTimeKind.Unspecified),
+            Anteil = 0.5m
+        });
+
+        var zweiteIdNrErsteZehn = "1123456789";
+        meldung.Eigentuemer.Add(new EigentuemerDto
+        {
+            Art = EigentuemerArt.NatuerlichePerson,
+            Anrede = Anrede.Herr,
+            Vorname = "Jonas",
+            Name = "Lange",
+            IdNummer = zweiteIdNrErsteZehn + ElsterFormate.BerechneIdNrPruefziffer(zweiteIdNrErsteZehn),
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell",
+            Geburtsdatum = new DateTime(1979, 3, 2, 0, 0, 0, DateTimeKind.Unspecified),
+            Anteil = 0.5m
+        });
+
+        if (info.Ordnungskriterium == Ordnungskriterium.Steuernummer)
+            meldung.Steuernummer = GueltigeSteuernummer(land, "221600160001");
+        else
+            meldung.Aktenzeichen = GueltigesAktenzeichen(land);
+
+        return meldung;
+    }
+
+    private static string GueltigeSteuernummer(Bundesland land, string ersteZwolf)
+    {
+        var kandidaten = ElsterFormate.BerechneSteuernummerPruefziffern(ersteZwolf, land);
+        Assert.NotEmpty(kandidaten);
+        return ersteZwolf + kandidaten.First().ToString();
+    }
+
+    /// <summary>Aktenzeichen im Einheitswertformat: 17 Stellen, die fünfte ist 0, 4 oder 5.</summary>
+    private static string GueltigesAktenzeichen(Bundesland land) => land switch
+    {
+        Bundesland.NordrheinWestfalen => "2719467770503", // 13-stelliges NRW-Aktenzeichen
+        _ => "11210815081500000"                          // 17-stelliges Verbundformat
+    };
+
+    // =============================================================================================
+    //  Infrastruktur
+    // =============================================================================================
+
+    /// <summary>Prüft nur die Fachdaten (E88) - der Umschlag hat ein eigenes Schema.</summary>
+    private static IReadOnlyList<string> Validiere(string datenArt, string xml)
+    {
+        var schemaPfad = Path.Combine(Basis, "Elster", "Schemas", $"{datenArt}-2.xsd");
+        Assert.True(File.Exists(schemaPfad), $"Schema fehlt: {schemaPfad}");
+
+        var schemata = new XmlSchemaSet();
+        schemata.Add(null, schemaPfad);
+
+        var dokument = XDocument.Parse(xml);
+        var fachdaten = dokument.Descendants().First(e => e.Name.LocalName == "E88");
+
+        var fehler = new List<string>();
+        new XDocument(new XElement(fachdaten)).Validate(schemata,
+            (_, e) => fehler.Add($"{e.Severity}: {e.Message}"));
+        return fehler;
+    }
+
+    private static string Normalisiere(string xml) => xml.Replace("\r\n", "\n").TrimEnd();
+
+    /// <summary>Wurzel des Repositorys, um Golden Files an der Quelle zu schreiben.</summary>
+    private static string QuellVerzeichnis()
+    {
+        var verzeichnis = new DirectoryInfo(Basis);
+        while (verzeichnis is not null &&
+               !Directory.Exists(Path.Combine(verzeichnis.FullName, "src", "GrundsteuerPortal.Core")))
+            verzeichnis = verzeichnis.Parent;
+
+        return verzeichnis is null
+            ? Path.Combine(Basis, "Elster")
+            : Path.Combine(verzeichnis.FullName, "tests", "GrundsteuerPortal.Tests", "Elster");
+    }
+}
