@@ -58,7 +58,13 @@
                    aria-label="Art des Grundstücks">
             @foreach (var art in Enum.GetValues<Grundstuecksart>())
             {
-                <MudSelectItem T="Grundstuecksart" Value="@art">@art.AnzeigeName()</MudSelectItem>
+                @* Grundsteuer A (Land-/Forstwirtschaft) braucht die Vordrucke GW3/GW3A, die es hier
+                   noch nicht gibt. Die Auswahl bleibt sichtbar, ist aber gesperrt - mit Begründung
+                   statt kommentarlos zu fehlen. *@
+                var gesperrt = art == Grundstuecksart.LandForstwirtschaft;
+                <MudSelectItem T="Grundstuecksart" Value="@art" Disabled="@gesperrt">
+                    @art.AnzeigeName()@(gesperrt ? " – noch nicht unterstützt" : "")
+                </MudSelectItem>
             }
         </MudSelect>
     </MudItem>

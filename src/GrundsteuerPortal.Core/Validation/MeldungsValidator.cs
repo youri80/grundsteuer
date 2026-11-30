@@ -75,6 +75,17 @@ public static class MeldungsValidator
                 "§ 8 GrStG"));
         }
 
+        // Grundsteuer A ist ein eigener Vordruck (GW3/GW3A). Solange der nicht erzeugt wird, muss
+        // die Oberfläche das vor dem Absenden sagen - die API weist es sonst erst am Ende ab.
+        if (m.Grundstuecksart == Grundstuecksart.LandForstwirtschaft)
+        {
+            hinweise.Add(Fehler(nameof(m.Grundstuecksart),
+                "Land- und forstwirtschaftliches Vermögen (Grundsteuer A) wird über die Vordrucke "
+                + "GW3/GW3A erklärt; diese werden vom Portal noch nicht erzeugt. Bitte die Art des "
+                + "Grundstücks auf Grundvermögen ändern.",
+                "§ 2 GrStG, Anlagen GW3/GW3A"));
+        }
+
         if (string.IsNullOrWhiteSpace(m.Bundesfinanzamtsnummer))
         {
             hinweise.Add(Fehler(nameof(m.Bundesfinanzamtsnummer),
