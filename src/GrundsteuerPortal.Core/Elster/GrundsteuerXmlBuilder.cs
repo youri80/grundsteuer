@@ -353,7 +353,7 @@ public static partial class GrundsteuerXmlBuilder
 
             if (mehrere)
             {
-                var (zaehler, nenner) = ElsterWerte.Bruch(x.Anteil);
+                var (zaehler, nenner) = BruchVonEigentuemer(x);
                 var anteil = new XElement(fach + "Anteil");
                 Feld(anteil, fach, ElsterFeld.EigentuemerAnteilZaehler, zaehler.ToString(CultureInfo.InvariantCulture), hinweise);
                 Feld(anteil, fach, ElsterFeld.EigentuemerAnteilNenner, nenner.ToString(CultureInfo.InvariantCulture), hinweise);
@@ -461,6 +461,15 @@ public static partial class GrundsteuerXmlBuilder
                      "optional ein Buchstabe) und wurde nicht übernommen.");
         return null;
     }
+
+    /// <summary>
+    /// Eigentumsanteil als Bruch. Liegt der Anteil exakt vor (Zähler/Nenner aus einer Schnittstelle),
+    /// wird er unverändert übernommen - 1/3 darf nicht als 3333/10000 im XML landen.
+    /// </summary>
+    private static (int Zaehler, int Nenner) BruchVonEigentuemer(EigentuemerDto eigentuemer) =>
+        eigentuemer.AnteilZaehler is > 0 && eigentuemer.AnteilNenner is > 0
+            ? (eigentuemer.AnteilZaehler.Value, eigentuemer.AnteilNenner.Value)
+            : ElsterWerte.Bruch(eigentuemer.Anteil);
 
     private static string? GemarkungVon(FlurstueckDto f, GrundsteuerMeldungDto m) =>
         string.IsNullOrWhiteSpace(f.Gemarkung) ? m.Gemarkung : f.Gemarkung;

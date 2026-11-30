@@ -132,8 +132,8 @@ public class ElsterXmlBuilderTests
 
         // Der erste Eigentümer hat nur den Platzhalter: kein E7404519, kein "…" im XML.
         Assert.DoesNotContain("…", ergebnis.Xml);
-        Assert.Single(ergebnis.Dokument.Descendants()
-            .Where(e => e.Name.LocalName == "E7404519")); // nur der zweite Eigentümer
+        // nur der zweite Eigentümer trägt eine echte IdNr
+        Assert.Single(ergebnis.Dokument.Descendants(), e => e.Name.LocalName == "E7404519");
         Assert.Contains(ergebnis.Hinweise, h => h.Contains("Identifikationsnummer"));
     }
 

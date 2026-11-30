@@ -206,6 +206,14 @@ public sealed class EigentuemerDto
     /// <summary>Eigentumsanteil als Bruch (1 = Alleineigentum, 0,5 = hälftig).</summary>
     public decimal Anteil { get; set; } = 1m;
 
+    /// <summary>
+    /// Exakter Eigentumsanteil als Bruch - hat Vorrang vor <see cref="Anteil"/>. Ein Dezimalwert
+    /// lässt sich nicht immer verlustfrei zurückrechnen (1/3 → 0,3333 ergäbe 3333/10000). Gefüllt,
+    /// wenn der Anteil über eine Schnittstelle kommt, die ihn als Bruch liefert.
+    /// </summary>
+    public int? AnteilZaehler { get; set; }
+    public int? AnteilNenner { get; set; }
+
     public bool IstBevollmaechtigt { get; set; }
 
     public string AnzeigeName => Art == EigentuemerArt.NatuerlichePerson

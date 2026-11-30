@@ -26,8 +26,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Amtliche ELSTER-Fachschemata: nur Prüfmittel im Test, nicht im Produktivpfad. -->
-    <None Include="Elster\Schemas\*.xsd" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Amtliche ELSTER-Fachschemata: Betriebsmittel der API. Der Test bindet dieselben Dateien
+         ein, damit er nicht gegen eine ältere Kopie prüft als die API ausliefert. -->
+    <None Include="..\..\src\GrundsteuerPortal.Elster.Api\Schemas\*.xsd"
+          Link="Elster\Schemas\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="Elster\Golden\*.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

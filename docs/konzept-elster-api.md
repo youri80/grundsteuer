@@ -16,7 +16,9 @@ Drei Probleme daraus:
    Anwendung versioniert. Ändert ERiC ein Schema, muss das Portal neu ausgerollt werden – obwohl sich
    an der Oberfläche nichts geändert hat.
 2. **Zertifikat und PIN laufen durch die Anwendung.** Das Portal hält den privaten Schlüssel
-   (AES-GCM-verschlüsselt) und schickt PFX + PIN bei jeder Übermittlung über HTTP mit.
+   (AES-GCM-verschlüsselt) und schickt PFX + PIN bei jeder Übermittlung über HTTP mit. Das bleibt so
+   (Entscheidung: das Zertifikat liegt in der App) – damit wird die Übertragungsstrecke zur
+   kritischen Stelle und braucht mTLS, Ausschluss von Protokollierung und PIN nur im Speicher.
 3. **Kein verbindlicher Vertrag.** Der ausgetauschte Körper ist der komplette `GrundsteuerMeldungDto`
    mit `RowVersion`, `Status`, `Hinweise`, `Berechnung` und internen Verweisen – UI-Modell, kein
    Schnittstellenmodell. Jede Formularänderung ist damit potenziell eine API-Änderung.
@@ -29,11 +31,13 @@ Das Portal wird zum **Formular und Bestand**, die API zum **ELSTER-Kanal**. Der 
 ```
 ┌──────────────────────────┐   JSON (v1, HTTPS)   ┌───────────────────────────┐
 │ GrundsteuerPortal (Web)  │ ───────────────────► │ ELSTER-API                │
-│ • Wizard, Validierung UX │  Auftrag + Idempotenz│ • Datenart/Bundesland-    │
-│ • Wirtschaftseinheiten   │                      │   Katalog (führend)       │
-│ • Personen, Entwürfe     │ ◄─────────────────── │ • JSON → E88/Schema       │
-│ • Vorgangs-ID + Status   │  Ergebnis + Hinweise │ • XSD-Validierung         │
-└──────────────────────────┘                      │ • Zertifikat + ERiC       │
+│ • Wizard, Validierung UX │  Auftrag + Zertifikat│ • Datenart/Bundesland-    │
+│ • Wirtschaftseinheiten   │  + Idempotenz-Key    │   Katalog (führend)       │
+│ • Personen, Entwürfe     │                      │ • JSON → E88/Schema       │
+│ • Zertifikat (bleibt im  │                      │ • XSD-Validierung         │
+│   Portal, je Aufruf mit) │                      │ • ERiC (nutzt es nur im   │
+│ • Vorgangs-ID + Status   │ ◄─────────────────── │   Speicher, legt nichts   │
+└──────────────────────────┘  Ergebnis + Hinweise │   ab)                     │
         │ SQLite (Bestand)                        │ • Übermittlung, Quittung  │
         └─────────────────────                    │ • Vorgangsablage (XML)    │
                                                  └───────────────────────────┘
@@ -52,7 +56,8 @@ Das Portal wird zum **Formular und Bestand**, die API zum **ELSTER-Kanal**. Der 
 | Bundesland-Katalog (Datenart, Messzahlen, Ordnungskriterium) | liest (gecacht) | **führt** |
 | Abbildung auf Feldkennungen, GW1/GW2-Aufbau | – | ✔ |
 | XSD-Validierung | – | ✔ |
-| Zertifikat, PIN, Verschlüsselung, ERiC | – | ✔ |
+| Zertifikat und PIN: **liegt im Portal** (Entscheidung) | ✔ Ablage, Bereitstellung je Aufruf | nutzt es im Speicher, speichert nichts |
+| Verschlüsselung und ERiC-Aufruf | – | ✔ |
 | Übermittlung, Testmerker, Quittung, Fehlercodes | – | ✔ |
 | Vorgangsarchiv (erzeugtes XML, ERiC-Antwort) | nur Referenz + Status | ✔ |
 
@@ -135,7 +140,9 @@ ist die Instanz, die ablehnt.
     }
   ],
   "empfangsbevollmaechtigter": null,        // erst senden, wenn eine Anschrift vorliegt
-  "zertifikat": { "referenz": "zert-2026-01" }   // Verweis, NICHT PFX/PIN (siehe 5)
+  // Nur beim Übermitteln nötig, beim Prüfen optional. Liegt im Portal (siehe 5) und wird
+  // je Aufruf mitgeschickt - die API speichert es nicht und protokolliert es nicht.
+  "zertifikat": { "pfxBase64": "MIIN…", "pin": "12345678" }
 }
 ```
 
@@ -192,34 +199,44 @@ Die API führt einen eigenen Vorgangsstatus; das Portal bildet ihn auf `MeldungS
 | `GET` | `/api/elster/v1/uebermittlungen/{vorgangsId}` | Status, Quittung, Fehler, Messbetrag |
 | `POST` | `/api/elster/v1/uebermittlungen/{vorgangsId}/storno` | Rücknahme |
 | `GET` | `/api/elster/v1/laenderkatalog` | Datenart, Messzahlen, Ordnungskriterium, Pflichtfelder je Land (`ETag`, gecacht im Portal) |
-| `GET` | `/api/elster/v1/zertifikate` | Vorhanden, Subject, gültig bis, Fingerprint – **kein** PFX, **keine** PIN |
+| ~~`GET /zertifikate`~~ | entfällt | Das Zertifikat liegt im Portal; die Metadaten kennt es bereits (`ZertifikatInfoDto`). |
 
 **Ablauf einer Übermittlung**
 
 1. Portal: `POST /validierungen` beim Klick auf „Weiter" im letzten Schritt (schnell, kein ERiC).
    Ergebnis: Feldhinweise, die direkt im Wizard landen.
-2. Portal: `POST /uebermittlungen` mit `Idempotency-Key: <clientReferenz>:<version>`.
+2. Portal: `POST /uebermittlungen` mit `Idempotency-Key: <clientReferenz>:<version>` und dem
+   Zertifikat (PFX + PIN) im Rumpf. Die API prüft das PKCS#12 (PIN, privater Schlüssel, Ablaufdatum)
+   und verwirft den Schlüssel nach dem ERiC-Aufruf.
 3. API: Schema prüfen → XML bauen → gegen XSD validieren → verschlüsseln → ERiC → Quittung.
 4. Antwort `201` mit `vorgangsId` und Status `Uebermittelt` (Normalfall, < 10 s).
-   Läuft ERiC länger als `Uebermittlung:SynchroneGrenzeSekunden` (Vorgabe 20), antwortet die API mit
+   Läuft ERiC länger als `Elster:SynchroneGrenzeSekunden` (Vorgabe 20), antwortet die API mit
    `202 Accepted` und `Location: /uebermittlungen/{id}`; das Portal pollt alle 2 s mit Backoff.
+   Im Trockenlauf (`Elster:Trockenlauf=true`, Vorgabe) antwortet sie `202` mit Status `Angenommen`
+   und dem ausdrücklichen Hinweis, dass nichts gesendet wurde.
 5. Statuswechsel danach: Portal ruft `GET` beim Öffnen der Meldung und über einen Hintergrundjob auf.
    Optional später Webhook `POST <Portal>/api/elster/rueckmeldung` (HMAC-signiert) statt Polling.
 
-## 5. Zertifikat
+## 5. Zertifikat (Entscheidung: bleibt in der Anwendung)
 
-Heute liegen PFX und PIN im Portal (`ZertifikatService`, AES-GCM, `Datenbank__ZertifikatMasterKey`)
-und werden je Übermittlung mitgeschickt. Das ist der größte Einzelgewinn der Verlagerung:
+Das Übermittlungszertifikat bleibt im Portal. `ZertifikatService`, `ElsterZertifikatEntity` und
+`Datenbank__ZertifikatMasterKey` bleiben unverändert. Die API ist damit **zustandslos**, was
+Deployment und Schlüsselverwaltung deutlich vereinfacht – sie braucht kein Secret und kein KMS.
 
-* **Ziel:** Das Zertifikat liegt ausschließlich in der API, verschlüsselt mit einem Schlüssel aus
-  KMS/Key Vault (oder bei Self-Hosting: `Elster:ZertifikatMasterKey` als Secret). Die PIN wird beim
-  Hinterlegen einmal übertragen, nicht gespeichert, sondern nur zum Entsperren des PKCS#12 im
-  Speicher verwendet und nach dem ERiC-Aufruf verworfen.
-* **Portal** kennt nur noch `zertifikat.referenz` und die Metadaten aus `GET /zertifikate`
-  (`ZertifikatInfoDto` bleibt unverändert – er enthält ohnehin keine Geheimnisse).
-* **Übergang:** Solange das Zertifikat im Portal bleibt, akzeptiert die API optional
-  `zertifikat: { "pfxBase64": "...", "pin": "..." }` – nur über mTLS, nie geloggt, nie persistiert.
-  Diese Variante ist als Auslaufmodell markiert und wird nach der Migration entfernt.
+Der Preis: PFX und PIN sind Teil jedes Übermittlungsaufrufs. Daraus folgen harte Regeln:
+
+| Regel | Warum |
+|---|---|
+| Nur über mTLS (oder gleichwertige gegenseitige Authentifizierung) | Der Aufruf enthält den privaten Schlüssel im Klartext-Base64 |
+| Kein Request-/Body-Logging, keine Fehlertexte mit Rumpf | PIN und Schlüssel dürfen nicht in Logfiles landen |
+| PIN nur im Speicher, nie in einer Variablen, die serialisiert wird | `ElsterZertifikatDto` hat heute schon keine Persistenz |
+| PKCS#12 wird geprüft (PIN, `HasPrivateKey`, Ablaufdatum) und sofort verworfen | Fehler sollen vor dem ELSTER-Kontakt auffallen, nicht danach (`ZERTIFIKAT_UNGUELTIG`) |
+| Kein Zwischenspeichern in der API, auch nicht „nur kurz" | Ein Cache wäre ein zweiter Ort für ein Geheimnis |
+| Der Vorgang in der API enthält das Zertifikat nicht | Vorgangsablage speichert nur XML, Status und Quittung |
+
+Im Konzept bleibt als Option notiert, das Zertifikat später doch in die API zu verlagern (dann
+`GET /zertifikate` mit Metadaten wie in `ZertifikatInfoDto`); das ist aber ein eigener Schritt und
+keine Voraussetzung für die Verlagerung der ELSTER-Logik.
 
 ## 6. Fehler
 
@@ -249,7 +266,8 @@ die Finanzverwaltung fragt zuerst danach.
 ## 7. Sicherheit und Datenschutz
 
 * Transport: HTTPS **mit Client-Zertifikat (mTLS)** oder OAuth2 Client Credentials; das Portal ist
-  ein Server, kein Browser-Client.
+  ein Server, kein Browser-Client. Da PFX und PIN je Aufruf mitgehen (Abschnitt 5), ist mTLS hier
+  nicht optional, sondern Voraussetzung.
 * Die IdNr ist personenbezogenes Datum und muss übertragen werden – deshalb: keine Protokollierung
   des Auftragskörpers, nur `clientReferenz`, `vorgangsId` und Status. Fehlertexte der API dürfen
   keine IdNr enthalten.
@@ -275,33 +293,42 @@ die Finanzverwaltung fragt zuerst danach.
 
 ### 9.1 Projekte
 
+Entschieden: die API wird **ein neues Projekt in dieser Solution**, kein eigenes Repository.
+
 ```
 src/
-  GrundsteuerPortal.Contracts/          NEU  JSON-Vertrag v1 (Auftrag, Antwort, Fehler, Enums)
-  GrundsteuerPortal.Elster/             NEU  XmlBuilder, ElsterFeld, ElsterWerte, XSD-Validierung
+  GrundsteuerPortal.Elster.Api/         ANGELEGT  Minimal API, Vertrag, XSD-Prüfung, Vorgangsablage
+        Contracts/                      ElsterAuftrag, ElsterAntwort, ElsterFeldHinweis
+        Mapping/ElsterAuftragMapper.cs  Auftrag → Meldungsmodell (Übergang, wandert später mit)
+        Services/                       ElsterAuftragsDienst, ElsterSchemaPruefer, VorgangsAblage
+        Schemas/                        die sechs amtlichen XSD + QUELLE.md
+  GrundsteuerPortal.Contracts/          SCHRITT 1  JSON-Vertrag als eigenes Paket, von Portal und API genutzt
+  GrundsteuerPortal.Elster/             SCHRITT 1  XmlBuilder, ElsterFeld, ElsterWerte
                                             (verschoben aus Core/Elster, unverändert in der Logik)
-  GrundsteuerPortal.Elster.Api/         NEU  ASP.NET Core Minimal API, ERiC-Host, Vorgangsablage
   GrundsteuerPortal.Core/               bleibt: Domain, ElsterFormate (Vorprüfung), Api-DTOs
   GrundsteuerPortal.Web/                bleibt: Wizard, Bestand; ruft nur noch die API
 ```
 
-`GrundsteuerPortal.Elster` darf **nicht** auf `Core` verweisen, sonst wandert die UI-Abhängigkeit
-mit. Deshalb bekommt der Builder ein eigenes Eingabemodell (`ElsterAuftrag`), nicht
-`GrundsteuerMeldungDto`.
+Solange `GrundsteuerPortal.Elster` noch nicht existiert, verweist die API auf `Core` und übersetzt
+den Auftrag über `ElsterAuftragMapper` in das Meldungsmodell. Das ist bewusst als Übergang
+gekennzeichnet: der Mapper ist die einzige Stelle dieser Kopplung und entfällt in Schritt 1.
+Danach arbeitet der Builder direkt auf `ElsterAuftrag` und `GrundsteuerPortal.Elster` verweist
+**nicht** auf `Core` – sonst wandert die UI-Abhängigkeit mit.
 
 ### 9.2 Konkrete Änderungen im Portal
 
 | Datei | Änderung |
 |---|---|
-| `Core/Elster/*` (5 Dateien) | **entfällt** – umziehen nach `GrundsteuerPortal.Elster` |
+| `Core/Elster/*` (5 Dateien) | **entfällt** – umziehen nach `GrundsteuerPortal.Elster`; das Projekt `GrundsteuerPortal.Elster.Api` ist angelegt |
 | `Core/Api/IGrundsteuerApiService.cs` | `SubmitToElsterAsync(Guid id, ElsterZertifikatDto?)` → `UebermittleAsync(ElsterAuftrag auftrag, string idempotenzSchluessel, CancellationToken)`; Rückgabe `UebermittlungsErgebnisDto` statt `ApiResponse` |
 | `Web/Services/GrundsteuerApiService.cs` | neuer Aufruf `POST api/elster/v1/uebermittlungen`, Übersetzung Antwort → `UebermittlungsErgebnisDto`; Fehlerbehandlung wie heute (keine Exception in die UI) |
 | `Web/Services/GrundsteuerService.cs` | lokaler Pfad: darf bauen, aber nur für die Vorschau – oder ersatzlos auf den Mock umstellen |
 | `Web/Services/MockGrundsteuerApiService.cs` | erzeugt ein **festes** Beispiel-XML (Kopie eines Golden Files aus dem ELSTER-Testprojekt), damit die Oberfläche ohne API vollständig bedienbar bleibt |
 | `MeldungMapper` / Entities | neue Felder `ElsterVorgangsId`, `ElsterQuittung`, `ElsterFehlerCode` (Schema über `SchemaNachzug.cs`, kein Migrationsordner) |
 | `Program.cs` | zweiter Typed HttpClient `elsterApi`; Registrierung wie `Api:IstKonfiguriert` |
-| `appsettings.json` | `ElsterApi: { BasisAdresse, IstKonfiguriert, TimeoutSekunden, ZertifikatReferenz }` |
-| `deploy/helm`, `deploy/openshift`, `docker-compose.yml` | neuer Dienst + Secret für den Zertifikatsschlüssel der API |
+| `appsettings.json` | `ElsterApi: { BasisAdresse, IstKonfiguriert, TimeoutSekunden }` |
+| `Web/Services/ZertifikatService.cs` | **unverändert** – das Zertifikat bleibt in der App (Entscheidung) |
+| `deploy/helm`, `deploy/openshift`, `docker-compose.yml` | neuer Dienst `elster-api`; **kein** Secret für die API, weil sie nichts speichert |
 
 ### 9.3 Was im Portal bleibt und bleiben muss
 
@@ -334,8 +361,8 @@ mit. Deshalb bekommt der Builder ein eigenes Eingabemodell (`ElsterAuftrag`), ni
 |---|---|---|
 | 1 | `Contracts` + `Elster` als eigene Projekte, Builder auf `ElsterAuftrag` umgestellt, Tests grün | Build grün, 100 Tests grün, Portal unverändert |
 | 2 | `Elster.Api` mit `validierungen` und `mitXml=true`, noch **ohne** ERiC/Versand | Portal-Vorschau zeigt XML aus der API; Abweichung zu lokalem Builder = 0 |
-| 3 | Versand über ERiC + Zertifikatsablage in der API, Portal schaltet `ElsterApi:IstKonfiguriert=true` | Testübermittlung mit Testmerker `700000004` liefert Quittung; Echtfall in der Testregion |
-| 4 | Zertifikat im Portal löschen (`ZertifikatService`, `ElsterZertifikatEntity`, `ZertifikatMasterKey`), `Core/Elster` entfernen | kein PFX/PIN mehr im Portal, `ElsterFormate` unverändert |
+| 3 | Versand über ERiC (liberic einbinden), Zertifikat kommt je Aufruf aus dem Portal, `Elster:EricAktiv=true` | Testübermittlung mit Testmerker `700000004` liefert eine Quittung; Echtfall in der Testregion |
+| 4 | `Core/Elster` entfernen, Portal schaltet `ElsterApi:IstKonfiguriert=true` | Portal enthält keine ELSTER-Regeln mehr; `ElsterFormate` und `ZertifikatService` unverändert |
 
 Rückfallweg: bis Schritt 4 bleibt der lokale Pfad per Konfiguration wählbar. Das ist die
 Versicherung – und die einzige Stelle, an der doppelte Logik kurzzeitig toleriert wird.
@@ -345,17 +372,48 @@ Versicherung – und die einzige Stelle, an der doppelte Logik kurzzeitig toleri
 | Risiko | Wirkung | Gegenmaßnahme |
 |---|---|---|
 | ERiC braucht eine native Bibliothek (liberic) – im Container nur mit passender glibc/Architektur | API startet nicht | API-Image auf Debian-basiertem Runtime, Start-Selbsttest (`/healthz` prüft `liberic.so`) |
-| Zertifikatsumzug bricht laufende Vorgänge | Meldungen ohne Quittung | Schritt 3 erst nach vollständiger Quittung aller offenen Vorgänge |
-| API wird zum Flaschenhals (ein Zertifikat, sequenzielle ERiC-Aufrufe) | Wartezeit bei vielen Meldungen | Warteschlange je Zertifikat + `202`-Modus; Batch-Übermittlung als Ausbaustufe |
+| Zertifikat ist Teil jedes Aufrufs (Abschnitt 5) | Schlüssel und PIN auf der Leitung | mTLS verpflichtend, kein Body-Logging, PIN nur im Speicher |
+| Vorgangsablage liegt vorerst im Arbeitsspeicher | Neustart verliert Vorgänge, mehrere Instanzen teilen nichts | Tabelle bzw. verteilter Cache, bevor mehr als eine Instanz läuft |
+| Umstellung während offener Vorgänge | Meldungen ohne Quittung | Portal erst umschalten, wenn alle offenen Vorgänge quittiert sind |
+| ERiC ist nicht threadsicher und nicht beliebig parallelisierbar | Wartezeit bei vielen Meldungen | Aufrufe in der API serialisieren + `202`-Modus; Batch-Übermittlung als Ausbaustufe |
 | Zwei Kataloge (Portal-Cache, API) laufen auseinander | falsche Pflichtfelder in der UI | Katalog-Abgleich als Test (10.3) |
 | IdNr im Vorgangsarchiv | Datenschutz | Aufbewahrungsfrist + Löschjob, Zugriff nur über Berechtigung |
 
-**Offene Entscheidungen** (brauchen deine Festlegung, bevor Schritt 1 startet):
+**Entschieden:**
 
-1. Läuft die API im selben Repository/Solution (Empfehlung: ja, drei Projekte wie in 9.1) oder als
-   eigenständiger Dienst mit eigenem Repo?
-2. Bleibt der Bestand (Meldungen, Wirtschaftseinheiten) im Portal, oder wandert er mit in die API?
+1. Die API ist ein **neues Projekt in dieser Solution** (`src/GrundsteuerPortal.Elster.Api`), kein
+   eigenes Repository.
+2. Das **Zertifikat bleibt in der Anwendung** und wird je Aufruf mitgeschickt; die API ist
+   zustandslos.
+
+**Noch offen:**
+
+3. Bleibt der Bestand (Meldungen, Wirtschaftseinheiten) im Portal, oder wandert er mit in die API?
    Die Empfehlung oben lässt ihn im Portal – sonst wird die API zur vollständigen Backend-Anwendung
    und der Schnitt ist nicht mehr klein.
-3. Zertifikat zentral in der API für alle Mandanten, oder je Mandant eines? (Beeinflusst die
-   Serialisierung der ERiC-Aufrufe.)
+4. ERiC-Aufrufe serialisieren: global (einfach, aber ein Engpass) oder je Zertifikats-Fingerabdruck
+   (mehr Durchsatz, mehr Zustand)? Ohne ERiC-Anbindung nicht zu beantworten.
+
+---
+
+## 13. Stand der Umsetzung
+
+| Baustein | Stand |
+|---|---|
+| Projekt `GrundsteuerPortal.Elster.Api` (Minimal API) | **angelegt und lauffähig** |
+| JSON-Vertrag v1 (`Contracts/ElsterAuftrag.cs`, `ElsterAntwort.cs`) | **umgesetzt** |
+| Fachliche Prüfungen (Bundesland, Ordnungskriterium, Anteile, Pflichtfelder je Modell) | **umgesetzt**, exakte Bruchprüfung ohne Rundung |
+| XML-Erzeugung über den vorhandenen Builder | **umgesetzt** |
+| XSD-Validierung im Betrieb (`ElsterSchemaPruefer`) | **umgesetzt**; die Schemata liegen jetzt in `src/GrundsteuerPortal.Elster.Api/Schemas/` und werden vom Test mitgenutzt (eine Quelle, kein Auseinanderlaufen) |
+| Idempotenz (`Idempotency-Key`) und Vorgangsabfrage | **umgesetzt** (Ablage im Arbeitsspeicher) |
+| Zertifikatsprüfung (PKCS#12, PIN, privater Schlüssel, Ablauf) | **umgesetzt**, ohne Speicherung |
+| Trockenlauf (`Elster:Trockenlauf=true`) | **umgesetzt**: prüft und baut, sendet nichts, sagt das auch |
+| ERiC-Anbindung (`liberic`) und echte Quittung | **offen** – `Elster:EricAktiv=true` antwortet bewusst mit `503 ERIC_NICHT_INTEGRIERT`, statt Erfolg zu behaupten |
+| Portal auf die API umstellen | **offen** (Schritt 4), `Core/Elster` liegt noch im Portal |
+
+Nachgewiesen mit laufender API und HTTP-Aufrufen: `GET /healthz` meldet alle sechs Schemata,
+`POST /validierungen` liefert für Hessen schema-valides XML (0 Fehler), `POST /uebermittlungen`
+liefert ohne Key `400` und mit Key `202` plus Vorgang, der zweite Aufruf mit demselben Key ist
+idempotent (`200`). Abgelehnt werden: falsches Ordnungskriterium (`422`), fehlender Bodenrichtwert
+in BW (`422`), Anteile 1/3 + 1/3 (`422`), unbekanntes Bundesland (`422`) – und drei Eigentümer zu je
+1/3 gehen als **exakt 1/3** ins XML, nicht als 3333/10000.

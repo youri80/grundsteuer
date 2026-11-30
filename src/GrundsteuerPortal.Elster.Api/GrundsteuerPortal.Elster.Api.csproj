@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GrundsteuerPortal.Elster.Api</RootNamespace>
+    <AssemblyName>GrundsteuerPortal.Elster.Api</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Vorerst greift die API auf den Builder im Core zu; mit Schritt 1 der Migration
+         wandert Core/Elster in ein eigenes Projekt ohne UI-Abhängigkeiten. -->
+    <ProjectReference Include="..\GrundsteuerPortal.Core\GrundsteuerPortal.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Die amtlichen Fachschemata sind Betriebsmittel der API: sie prüft damit jedes erzeugte
+         XML, bevor es das Haus verlässt. -->
+    <None Include="Schemas\*.xsd" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
