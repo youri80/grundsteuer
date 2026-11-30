@@ -76,6 +76,13 @@ public interface IGrundsteuerRepository
     /// </summary>
     Task<bool> HatAktiveMeldungAsync(Guid wirtschaftseinheitId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Die aktive Meldung einer Einheit mit Nummer und Status - für den Hinweis, in welcher
+    /// Meldung die Einheit gerade verwendet wird. <c>null</c>, wenn die Einheit frei ist.
+    /// </summary>
+    Task<Core.Api.AktiveMeldungInfoDto?> GetAktiveMeldungAsync(Guid wirtschaftseinheitId,
+        CancellationToken ct = default);
+
     // -----------------------------------------------------------------------------------------
     //  ELSTER-Übermittlungszertifikat (verschlüsselt abgelegt)
     // -----------------------------------------------------------------------------------------

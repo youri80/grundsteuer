@@ -68,9 +68,15 @@
                                aria-label="Wirtschaftseinheit auswählen">
                         @foreach (var einheit in _einheiten)
                         {
-                            <MudSelectItem T="Guid" Value="@einheit.Id">@EinheitAnzeige(einheit.Id)</MudSelectItem>
+                            <MudSelectItem T="Guid" Value="@einheit.Id" Disabled="@einheit.HatAktiveMeldung">
+                                @EinheitAnzeige(einheit.Id)
+                            </MudSelectItem>
                         }
                     </MudSelect>
+                    <MudText Typo="Typo.caption" Class="text-secondary mt-2">
+                        Einheiten mit einer laufenden Meldung sind gesperrt – in der Auswahl steht,
+                        welche Meldung sie gerade belegt.
+                    </MudText>
                 </MudItem>
                 <MudItem xs="12" md="4">
                     <MudButton Variant="Variant.Filled" Color="Color.Primary"

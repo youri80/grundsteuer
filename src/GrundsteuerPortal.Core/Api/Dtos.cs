@@ -442,6 +442,26 @@ public sealed class WirtschaftseinheitUebersichtDto
     /// <summary>Bezeichnung/Kennung der Wirtschaftseinheit (ganz links in der Übersicht).</summary>
     public string? Wirtschaftseinheit { get; set; }
 
+    /// <summary>Gibt es eine aktive Meldung, die diese Einheit belegt?</summary>
+    public bool HatAktiveMeldung { get; set; }
+
+    /// <summary>Id der aktiven Meldung (für einen direkten Sprung).</summary>
+    public Guid? AktiveMeldungId { get; set; }
+
+    /// <summary>Aktenzeichen bzw. Steuernummer der aktiven Meldung.</summary>
+    public string? AktiveMeldungNummer { get; set; }
+
+    /// <summary>Status der aktiven Meldung.</summary>
+    public MeldungStatus? AktiveMeldungStatus { get; set; }
+
+    /// <summary>
+    /// Hinweis für die Auswahl: in welcher Meldung die Einheit gerade verwendet wird.
+    /// <c>null</c>, wenn die Einheit frei ist.
+    /// </summary>
+    public string? AktiveMeldungAnzeige => HatAktiveMeldung
+        ? $"in Meldung {AktiveMeldungNummer ?? "ohne Nummer"} ({AktiveMeldungStatus?.AnzeigeName() ?? "aktiv"})"
+        : null;
+
     public Bundesland Bundesland { get; set; }
     public string Gemarkung { get; set; } = string.Empty;
     public string? Flur { get; set; }
@@ -456,4 +476,20 @@ public sealed class WirtschaftseinheitUebersichtDto
     public string AnzeigeName => string.Join(", ",
         new[] { Gemarkung, string.IsNullOrWhiteSpace(Flur) ? null : $"Flur {Flur}" }
         .Where(t => !string.IsNullOrWhiteSpace(t)));
+}
+
+/// <summary>
+/// Kurzinfo zur aktiven Meldung einer Wirtschaftseinheit - für Hinweise in der Auswahl, ohne die
+/// ganze Meldung zu laden.
+/// </summary>
+public sealed class AktiveMeldungInfoDto
+{
+    public Guid Id { get; set; }
+
+    /// <summary>Aktenzeichen bzw. Steuernummer der Meldung.</summary>
+    public string? Nummer { get; set; }
+
+    public MeldungStatus Status { get; set; }
+
+    public string Anzeige => $"Meldung {Nummer ?? "ohne Nummer"} ({Status.AnzeigeName()})";
 }

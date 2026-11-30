@@ -58,7 +58,8 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
             _einheitenGeladen = true;
             _einheiten = (await Bestand.GetWirtschaftseinheitenAsync())
                 .Where(e => e.Status == EinheitStatus.Aktiv)
-                .OrderBy(e => e.Gemarkung)
+                .OrderBy(e => e.HatAktiveMeldung)   // freie Einheiten zuerst
+                .ThenBy(e => e.Gemarkung)
                 .ThenBy(e => e.Flur)
                 .ToList();
         }
@@ -93,8 +94,12 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         var ort = string.Join(' ', new[] { e.Strasse, e.Hausnummer }
             .Where(t => !string.IsNullOrWhiteSpace(t)));
 
-        return string.Join(" · ", new[] { e.ProfitCenter, e.Wirtschaftseinheit, e.AnzeigeName, ort, e.Ort }
+        var basis = string.Join(" · ", new[] { e.ProfitCenter, e.Wirtschaftseinheit, e.AnzeigeName, ort, e.Ort }
             .Where(t => !string.IsNullOrWhiteSpace(t)));
+
+        return e.HatAktiveMeldung
+            ? $"{basis} — nicht verfügbar: {e.AktiveMeldungAnzeige}"
+            : basis;
     }
 
     /// <summary>

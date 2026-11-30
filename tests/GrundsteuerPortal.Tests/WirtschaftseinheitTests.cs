@@ -128,6 +128,39 @@ public class WirtschaftseinheitTests : PersistenzTestBasis
     }
 
     [Fact]
+    public async Task Uebersicht_MarkiertEinheitMitAktiverMeldung()
+    {
+        await Repo.InitialisierenAsync();
+
+        var einheitAntwort = await Repo.SpeichereWirtschaftseinheitAsync(new WirtschaftseinheitDto
+        {
+            ProfitCenter = "PC-9",
+            Wirtschaftseinheit = "WE Test",
+            Bundesland = Bundesland.Hessen,
+            Gemarkung = "Testgemarkung",
+            Lage = new AdresseDto { Ort = "Testort" }
+        });
+        var einheitId = einheitAntwort.Id!.Value;
+
+        // Entwurf = aktive Meldung, die die Einheit belegt.
+        var meldung = BeispielMeldung();
+        meldung.WirtschaftseinheitId = einheitId;
+        await Repo.SpeichernAsync(meldung);
+
+        var zeile = (await Repo.GetWirtschaftseinheitenAsync()).First(e => e.Id == einheitId);
+        Assert.True(zeile.HatAktiveMeldung);
+        Assert.Equal(meldung.Aktenzeichen, zeile.AktiveMeldungNummer);
+        Assert.Equal(MeldungStatus.Entwurf, zeile.AktiveMeldungStatus);
+        Assert.Contains("Entwurf", zeile.AktiveMeldungAnzeige);
+
+        // Die Kurzinfo nennt dieselbe Meldung.
+        var info = await Repo.GetAktiveMeldungAsync(einheitId);
+        Assert.NotNull(info);
+        Assert.Equal(meldung.Aktenzeichen, info!.Nummer);
+        Assert.Equal(MeldungStatus.Entwurf, info.Status);
+    }
+
+    [Fact]
     public async Task SchemaNachzug_LegtIdentifikationsfelderAn()
     {
         await Repo.InitialisierenAsync();

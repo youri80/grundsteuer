@@ -71,9 +71,11 @@ public sealed class BestandsService
             return (null, "Eine archivierte Wirtschaftseinheit kann nicht gemeldet werden. "
                 + "Bitte zuerst reaktivieren.");
 
-        if (await _repo.HatAktiveMeldungAsync(einheitId, ct))
-            return (null, "Zu dieser Wirtschaftseinheit existiert bereits eine aktive Meldung. "
-                + "Erst nach deren Abschluss ist eine weitere Erklärung möglich.");
+        var aktiveMeldung = await _repo.GetAktiveMeldungAsync(einheitId, ct);
+        if (aktiveMeldung is not null)
+            return (null, "Zu dieser Wirtschaftseinheit existiert bereits eine aktive Meldung "
+                + $"({aktiveMeldung.Anzeige}). Erst nach deren Abschluss ist eine weitere "
+                + "Erklärung möglich.");
 
         // Meldende Stelle: die gewählte Person, sonst der erste Eigentümer.
         var personId = meldendePersonId

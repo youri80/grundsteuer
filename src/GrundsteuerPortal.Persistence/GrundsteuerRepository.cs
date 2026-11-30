@@ -401,6 +401,17 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
     // -----------------------------------------------------------------------------------------
     //  Wirtschaftseinheit (Bestand)
     // -----------------------------------------------------------------------------------------
+
+    /// <summary>Status, in denen eine Meldung die Einheit noch belegt.</summary>
+    private static readonly MeldungStatus[] AktiveMeldungStatus =
+    {
+        MeldungStatus.Entwurf,
+        MeldungStatus.Validierungsfehler,
+        MeldungStatus.Uebermittelt,
+        MeldungStatus.InPruefung,
+        MeldungStatus.Fehlgeschlagen
+    };
+
     public async Task<List<WirtschaftseinheitUebersichtDto>> GetWirtschaftseinheitenAsync(
         CancellationToken ct = default)
     {
@@ -412,7 +423,40 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
             .OrderByDescending(e => e.ZuletztGeaendertAm)
             .ToListAsync(ct);
 
-        return einheiten.Select(PersonEinheitMapper.ZuUebersicht).ToList();
+        // Aktive Meldungen in einem Rutsch laden (kein N+1) und der Einheit zuordnen.
+        var ids = einheiten.Select(e => e.Id).ToList();
+        var aktiveMeldungen = await _db.Meldungen
+            .AsNoTracking()
+            .Where(m => m.WirtschaftseinheitId != null
+                        && ids.Contains(m.WirtschaftseinheitId.Value)
+                        && AktiveMeldungStatus.Contains(m.Status))
+            .OrderByDescending(m => m.ZuletztGeaendertAm)
+            .Select(m => new
+            {
+                EinheitId = m.WirtschaftseinheitId!.Value,
+                m.Id,
+                Nummer = m.Aktenzeichen ?? m.Steuernummer,
+                m.Status
+            })
+            .ToListAsync(ct);
+
+        var nachEinheit = aktiveMeldungen
+            .GroupBy(m => m.EinheitId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        return einheiten.Select(e =>
+        {
+            var dto = PersonEinheitMapper.ZuUebersicht(e);
+            if (nachEinheit.TryGetValue(e.Id, out var aktiv))
+            {
+                dto.HatAktiveMeldung = true;
+                dto.AktiveMeldungId = aktiv.Id;
+                dto.AktiveMeldungNummer = aktiv.Nummer;
+                dto.AktiveMeldungStatus = aktiv.Status;
+            }
+
+            return dto;
+        }).ToList();
     }
 
     public async Task<WirtschaftseinheitDto?> GetWirtschaftseinheitAsync(Guid id, CancellationToken ct = default)
@@ -478,9 +522,22 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
 
     public Task<bool> HatAktiveMeldungAsync(Guid wirtschaftseinheitId, CancellationToken ct = default) =>
         _db.Meldungen.AnyAsync(m => m.WirtschaftseinheitId == wirtschaftseinheitId
-            && (m.Status == MeldungStatus.Entwurf || m.Status == MeldungStatus.Validierungsfehler
-                || m.Status == MeldungStatus.Uebermittelt || m.Status == MeldungStatus.InPruefung
-                || m.Status == MeldungStatus.Fehlgeschlagen), ct);
+            && AktiveMeldungStatus.Contains(m.Status), ct);
+
+    public Task<AktiveMeldungInfoDto?> GetAktiveMeldungAsync(Guid wirtschaftseinheitId,
+        CancellationToken ct = default) =>
+        _db.Meldungen
+            .AsNoTracking()
+            .Where(m => m.WirtschaftseinheitId == wirtschaftseinheitId
+                        && AktiveMeldungStatus.Contains(m.Status))
+            .OrderByDescending(m => m.ZuletztGeaendertAm)
+            .Select(m => new AktiveMeldungInfoDto
+            {
+                Id = m.Id,
+                Nummer = m.Aktenzeichen ?? m.Steuernummer,
+                Status = m.Status
+            })
+            .FirstOrDefaultAsync(ct);
 
     // -----------------------------------------------------------------------------------------
     //  ELSTER-Übermittlungszertifikat (verschlüsselt abgelegt)
