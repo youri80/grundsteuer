@@ -26,6 +26,7 @@ public static class PersonEinheitMapper
         Vorname = e.Vorname,
         IdNummer = string.IsNullOrWhiteSpace(e.IdNrLetzteDrei) ? null : $"…{e.IdNrLetzteDrei}",
         Steuernummer = e.Steuernummer,
+        WirtschaftsIdNr = e.WirtschaftsIdNr,
         Strasse = e.Strasse,
         Hausnummer = e.Hausnummer,
         Postleitzahl = e.Postleitzahl,
@@ -55,6 +56,7 @@ public static class PersonEinheitMapper
         e.Name = dto.Name;
         e.Vorname = dto.Vorname;
         e.Steuernummer = dto.Steuernummer;
+        e.WirtschaftsIdNr = dto.WirtschaftsIdNr;
         e.Strasse = dto.Strasse;
         e.Hausnummer = dto.Hausnummer;
         e.Postleitzahl = dto.Postleitzahl;

@@ -80,9 +80,14 @@
             else
             {
                 <MudItem xs="12" sm="6" md="4">
-                    <MudTextField @bind-Value="_person.Steuernummer" Label="Steuernummer / Wirtschafts-IdNr."
-                                  Variant="Variant.Outlined" Margin="Margin.Dense"
+                    <MudTextField @bind-Value="_person.Steuernummer" Label="Steuernummer"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="20"
                                   HelperText="Bei juristischen Personen statt der IdNr." />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField @bind-Value="_person.WirtschaftsIdNr" Label="Wirtschafts-IdNr."
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="20"
+                                  HelperText="W-IdNr des Unternehmens, falls vergeben (optional)." />
                 </MudItem>
             }
 

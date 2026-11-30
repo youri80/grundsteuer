@@ -340,7 +340,15 @@ public sealed class PersonDto
     /// <summary>11-stellige Steueridentifikationsnummer (§ 139 AO) - wird nicht im Klartext gespeichert.</summary>
     public string? IdNummer { get; set; }
 
+    /// <summary>Steuernummer der Person (natürliche wie juristische).</summary>
     public string? Steuernummer { get; set; }
+
+    /// <summary>
+    /// Wirtschafts-Identifikationsnummer (W-IdNr) wirtschaftlich Tätiger. Eigenes Merkmal neben
+    /// der Steuernummer - wird vom Bundeszentralamt für Steuern vergeben und steht auf
+    /// Geschäftsdokumenten, ist also kein Geheimnis wie die persönliche IdNr.
+    /// </summary>
+    public string? WirtschaftsIdNr { get; set; }
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
     public string Postleitzahl { get; set; } = string.Empty;

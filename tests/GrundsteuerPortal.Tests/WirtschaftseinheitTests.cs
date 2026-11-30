@@ -53,6 +53,54 @@ public class WirtschaftseinheitTests : PersistenzTestBasis
     }
 
     [Fact]
+    public async Task JuristischePerson_SpeichertSteuernummerUndWirtschaftsIdNrGetrennt()
+    {
+        await Repo.InitialisierenAsync();
+
+        var dto = new PersonDto
+        {
+            Art = EigentuemerArt.JuristischePerson,
+            Name = "Muster GmbH",
+            Steuernummer = "1234567890123",
+            WirtschaftsIdNr = "DE123456789",
+            Strasse = "Industriestraße",
+            Hausnummer = "7",
+            Postleitzahl = "60311",
+            Ort = "Frankfurt am Main"
+        };
+
+        var antwort = await Repo.SpeicherePersonAsync(dto);
+        Assert.True(antwort.Erfolg);
+
+        var geladen = await Repo.GetPersonAsync(antwort.Id!.Value);
+        Assert.NotNull(geladen);
+        Assert.Equal("1234567890123", geladen.Steuernummer);
+        Assert.Equal("DE123456789", geladen.WirtschaftsIdNr);
+
+        // Beide Merkmale liegen getrennt in der Tabelle - kein Sammelfeld.
+        var entity = await Db.Personen.AsNoTracking().FirstAsync(p => p.Id == antwort.Id.Value);
+        Assert.Equal("1234567890123", entity.Steuernummer);
+        Assert.Equal("DE123456789", entity.WirtschaftsIdNr);
+    }
+
+    [Fact]
+    public async Task SchemaNachzug_LegtWirtschaftsIdNrAn()
+    {
+        await Repo.InitialisierenAsync();
+
+        // Bestandsdatenbank simulieren: die Spalte fehlt noch.
+        await Db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Personen\" DROP COLUMN \"WirtschaftsIdNr\"");
+
+        await Repo.InitialisierenAsync();
+
+        var vorhanden = await Db.Database.SqlQueryRaw<string>(
+                "SELECT name AS Value FROM pragma_table_info('Personen')")
+            .AnyAsync(n => n == "WirtschaftsIdNr");
+
+        Assert.True(vorhanden);
+    }
+
+    [Fact]
     public async Task Person_Archiviert_WirdNichtMehrInAktiverListeAufgefuehrt()
     {
         await Repo.InitialisierenAsync();
