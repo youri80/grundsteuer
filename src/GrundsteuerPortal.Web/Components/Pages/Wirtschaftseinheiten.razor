@@ -30,6 +30,17 @@
 <MudDataGrid T="WirtschaftseinheitUebersichtDto" Items="_einheiten" Hover="true" Striped="true"
              Dense="false" Breakpoint="Breakpoint.Md" aria-label="Wirtschaftseinheiten">
     <Columns>
+        @* Identifikation steht bewusst ganz links. *@
+        <PropertyColumn Property="e => e.ProfitCenter" Title="Profit-Center" Sortable="true">
+            <CellTemplate>
+                <MudText Typo="Typo.body2">@AnzeigeOderStrich(context.Item.ProfitCenter)</MudText>
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="e => e.Wirtschaftseinheit" Title="Wirtschaftseinheit" Sortable="true">
+            <CellTemplate>
+                <MudText Typo="Typo.body2">@AnzeigeOderStrich(context.Item.Wirtschaftseinheit)</MudText>
+            </CellTemplate>
+        </PropertyColumn>
         <PropertyColumn Property="e => e.AnzeigeName" Title="Einheit" Sortable="true">
             <CellTemplate>
                 <MudText Typo="Typo.body2">@context.Item.AnzeigeName</MudText>
@@ -90,4 +101,7 @@
             _laedt = false;
         }
     }
+
+    private static string AnzeigeOderStrich(string? wert) =>
+        string.IsNullOrWhiteSpace(wert) ? "–" : wert;
 }

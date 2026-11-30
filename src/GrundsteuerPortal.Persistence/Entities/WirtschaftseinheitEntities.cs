@@ -67,6 +67,12 @@ public class WirtschaftseinheitEntity
 
     public EinheitStatus Status { get; set; } = EinheitStatus.Aktiv;
 
+    /// <summary>Profit-Center zur Identifikation der Einheit (z. B. Kostenstelle des Eigentümers).</summary>
+    public string? ProfitCenter { get; set; }
+
+    /// <summary>Bezeichnung/Kennung der Wirtschaftseinheit zur Identifikation.</summary>
+    public string? Wirtschaftseinheit { get; set; }
+
     public Bundesland Bundesland { get; set; }
     public GrundsteuerModell Modell { get; set; }
 

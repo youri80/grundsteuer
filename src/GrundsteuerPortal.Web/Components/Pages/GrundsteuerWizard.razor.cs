@@ -93,7 +93,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         var ort = string.Join(' ', new[] { e.Strasse, e.Hausnummer }
             .Where(t => !string.IsNullOrWhiteSpace(t)));
 
-        return string.Join(" · ", new[] { e.AnzeigeName, ort, e.Ort }
+        return string.Join(" · ", new[] { e.ProfitCenter, e.Wirtschaftseinheit, e.AnzeigeName, ort, e.Ort }
             .Where(t => !string.IsNullOrWhiteSpace(t)));
     }
 

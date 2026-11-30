@@ -101,6 +101,54 @@ public class WirtschaftseinheitTests : PersistenzTestBasis
     }
 
     [Fact]
+    public async Task Wirtschaftseinheit_SpeichertIdentifikationsfelder()
+    {
+        await Repo.InitialisierenAsync();
+
+        var antwort = await Repo.SpeichereWirtschaftseinheitAsync(new WirtschaftseinheitDto
+        {
+            ProfitCenter = "PC-4711",
+            Wirtschaftseinheit = "WE Echzell 1",
+            Bundesland = Bundesland.Hessen,
+            Gemarkung = "Echzell",
+            Lage = new AdresseDto { Ort = "Echzell" }
+        });
+        Assert.True(antwort.Erfolg);
+
+        var geladen = await Repo.GetWirtschaftseinheitAsync(antwort.Id!.Value);
+        Assert.NotNull(geladen);
+        Assert.Equal("PC-4711", geladen.ProfitCenter);
+        Assert.Equal("WE Echzell 1", geladen.Wirtschaftseinheit);
+
+        // Auch die Übersicht (Spalten ganz links) trägt beide Felder.
+        var liste = await Repo.GetWirtschaftseinheitenAsync();
+        var zeile = liste.First(e => e.Id == antwort.Id.Value);
+        Assert.Equal("PC-4711", zeile.ProfitCenter);
+        Assert.Equal("WE Echzell 1", zeile.Wirtschaftseinheit);
+    }
+
+    [Fact]
+    public async Task SchemaNachzug_LegtIdentifikationsfelderAn()
+    {
+        await Repo.InitialisierenAsync();
+
+        // Bestandsdatenbank simulieren: beide Spalten fehlen noch.
+        await Db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Wirtschaftseinheiten\" DROP COLUMN \"ProfitCenter\"");
+        await Db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Wirtschaftseinheiten\" DROP COLUMN \"Wirtschaftseinheit\"");
+
+        await Repo.InitialisierenAsync();
+
+        var spalten = await Db.Database.SqlQueryRaw<string>(
+                "SELECT name AS Value FROM pragma_table_info('Wirtschaftseinheiten')")
+            .ToListAsync();
+
+        Assert.Contains("ProfitCenter", spalten);
+        Assert.Contains("Wirtschaftseinheit", spalten);
+    }
+
+    [Fact]
     public async Task Person_Archiviert_WirdNichtMehrInAktiverListeAufgefuehrt()
     {
         await Repo.InitialisierenAsync();

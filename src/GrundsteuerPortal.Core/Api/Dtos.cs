@@ -387,6 +387,12 @@ public sealed class WirtschaftseinheitDto
 
     public EinheitStatus Status { get; set; } = EinheitStatus.Aktiv;
 
+    /// <summary>Profit-Center zur Identifikation der Einheit (z. B. Kostenstelle des Eigentümers).</summary>
+    public string? ProfitCenter { get; set; }
+
+    /// <summary>Bezeichnung/Kennung der Wirtschaftseinheit zur Identifikation.</summary>
+    public string? Wirtschaftseinheit { get; set; }
+
     public Bundesland Bundesland { get; set; } = Bundesland.Hessen;
 
     /// <summary>Bundesfinanzamtsnummer des Lage-Finanzamts.</summary>
@@ -429,6 +435,13 @@ public sealed class WirtschaftseinheitUebersichtDto
 {
     public Guid Id { get; set; }
     public EinheitStatus Status { get; set; }
+
+    /// <summary>Profit-Center zur Identifikation (ganz links in der Übersicht).</summary>
+    public string? ProfitCenter { get; set; }
+
+    /// <summary>Bezeichnung/Kennung der Wirtschaftseinheit (ganz links in der Übersicht).</summary>
+    public string? Wirtschaftseinheit { get; set; }
+
     public Bundesland Bundesland { get; set; }
     public string Gemarkung { get; set; } = string.Empty;
     public string? Flur { get; set; }

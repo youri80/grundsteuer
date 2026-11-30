@@ -180,6 +180,8 @@ public class GrundsteuerDbContext : DbContext
 
             e.Property(x => x.RowVersion).IsConcurrencyToken().HasMaxLength(16);
             e.Property(x => x.Status).HasConversion<int>();
+            e.Property(x => x.ProfitCenter).HasMaxLength(80);
+            e.Property(x => x.Wirtschaftseinheit).HasMaxLength(120);
             e.Property(x => x.Bundesland).HasConversion<int>();
             e.Property(x => x.Modell).HasConversion<int>();
             e.Property(x => x.Grundstuecksart).HasConversion<int>();

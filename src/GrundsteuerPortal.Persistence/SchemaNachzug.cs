@@ -40,6 +40,10 @@ internal static class SchemaNachzug
         // Eigene Wirtschafts-IdNr an der Person (früher im Sammelfeld "Steuernummer").
         await StelleSpalteSicherAsync(db, "Personen", "WirtschaftsIdNr", "TEXT", ct);
 
+        // Identifikationsfelder am Bestand (ganz links in der Übersicht).
+        await StelleSpalteSicherAsync(db, "Wirtschaftseinheiten", "ProfitCenter", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Wirtschaftseinheiten", "Wirtschaftseinheit", "TEXT", ct);
+
         // Die PIN wird bewusst nicht mehr persistiert. Eine Datenbank, die noch mit der
         // früheren Fassung angelegt wurde, trägt die Spalte aber weiter - sie würde neue
         // INSERTs mit NOT NULL scheitern lassen, deshalb gezielt entfernen.

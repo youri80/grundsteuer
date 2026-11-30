@@ -81,6 +81,8 @@ public static class PersonEinheitMapper
             Id = e.Id,
             RowVersion = e.RowVersion,
             Status = e.Status,
+            ProfitCenter = e.ProfitCenter,
+            Wirtschaftseinheit = e.Wirtschaftseinheit,
             Bundesland = e.Bundesland,
             Bundesfinanzamtsnummer = e.Bundesfinanzamtsnummer,
             FinanzamtName = e.FinanzamtName,
@@ -145,6 +147,8 @@ public static class PersonEinheitMapper
     {
         Id = e.Id,
         Status = e.Status,
+        ProfitCenter = e.ProfitCenter,
+        Wirtschaftseinheit = e.Wirtschaftseinheit,
         Bundesland = e.Bundesland,
         Gemarkung = e.Gemarkung,
         Flur = e.Flur,
@@ -166,6 +170,8 @@ public static class PersonEinheitMapper
     public static void Uebernehme(WirtschaftseinheitDto dto, WirtschaftseinheitEntity e)
     {
         e.Status = dto.Status;
+        e.ProfitCenter = dto.ProfitCenter;
+        e.Wirtschaftseinheit = dto.Wirtschaftseinheit;
         e.Bundesland = dto.Bundesland;
         e.Modell = dto.BundeslandInfo.Modell;
         e.Bundesfinanzamtsnummer = dto.Bundesfinanzamtsnummer;
