@@ -151,6 +151,10 @@ public sealed class FlurstueckDto
     /// <summary>Anteil, zu dem das Flurstück zur wirtschaftlichen Einheit gehört (1 = ganz, 0,5 = zur Hälfte).</summary>
     public decimal Anteil { get; set; } = 1m;
 
+    /// <summary>Exakter Anteil als Bruch - hat Vorrang vor <see cref="Anteil"/> (siehe EigentuemerDto).</summary>
+    public int? AnteilZaehler { get; set; }
+    public int? AnteilNenner { get; set; }
+
     public string Bezeichnung
     {
         get

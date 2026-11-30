@@ -79,7 +79,10 @@ public static class ElsterAuftragMapper
                 Flur = f.Flur,
                 Zaehler = f.Zaehler,
                 Nenner = f.Nenner,
-                Flaeche = f.FlaecheM2
+                Flaeche = f.FlaecheM2,
+                AnteilZaehler = f.Anteil.Zaehler,
+                AnteilNenner = f.Anteil.Nenner,
+                Anteil = f.Anteil.Nenner == 0 ? 1m : (decimal)f.Anteil.Zaehler / f.Anteil.Nenner
             });
         }
 

@@ -98,6 +98,13 @@ public sealed class FlurstueckAuftrag
 
     /// <summary>Amtliche Fläche des Flurstücks in m².</summary>
     public decimal? FlaecheM2 { get; set; }
+
+    /// <summary>
+    /// Anteil, zu dem das Flurstück zur wirtschaftlichen Einheit gehört (1 = ganz). Wird als
+    /// Zähler/Nenner übertragen, weil ELSTER die Fläche damit gewichtet: die Summe aus
+    /// Fläche × Anteil muss die Grundstücksfläche ergeben.
+    /// </summary>
+    public BruchAuftrag Anteil { get; set; } = new();
 }
 
 public sealed class GebaeudeAuftrag

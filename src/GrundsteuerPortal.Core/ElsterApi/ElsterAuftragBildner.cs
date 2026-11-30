@@ -105,7 +105,10 @@ public static class ElsterAuftragBildner
                 Flur = f.Flur,
                 Zaehler = f.Zaehler,
                 Nenner = f.Nenner,
-                FlaecheM2 = f.Flaeche
+                FlaecheM2 = f.Flaeche,
+                Anteil = f.AnteilZaehler is > 0 && f.AnteilNenner is > 0
+                    ? new BruchAuftrag { Zaehler = f.AnteilZaehler.Value, Nenner = f.AnteilNenner.Value }
+                    : BruchAus(f.Anteil)
             }).ToList();
         }
 

@@ -214,9 +214,9 @@ public static partial class GrundsteuerXmlBuilder
             Feld(einz, fach, ElsterFeld.FlurstueckFlaeche,
                 f.Flaeche is null ? null : ElsterWerte.Ganzzahl(f.Flaeche.Value), hinweise);
 
-            if (f.Anteil != 1m)
+            if (AnteilVomFlurstueck(f) is var (anteilZaehler, anteilNenner) && (anteilZaehler, anteilNenner) != (1, 1))
             {
-                var (zaehler, nenner) = ElsterWerte.Bruch(f.Anteil);
+                var (zaehler, nenner) = (anteilZaehler, anteilNenner);
                 Feld(einz, fach, ElsterFeld.AnteilZaehler, zaehler.ToString(CultureInfo.InvariantCulture), hinweise);
                 Feld(einz, fach, ElsterFeld.AnteilNenner, nenner.ToString(CultureInfo.InvariantCulture), hinweise);
             }
@@ -474,11 +474,29 @@ public static partial class GrundsteuerXmlBuilder
     private static string? GemarkungVon(FlurstueckDto f, GrundsteuerMeldungDto m) =>
         string.IsNullOrWhiteSpace(f.Gemarkung) ? m.Gemarkung : f.Gemarkung;
 
-    /// <summary>Summe der Flurstücksflächen (Rückfall, wenn keine Grundstücksfläche erfasst ist).</summary>
+    /// <summary>
+    /// Summe der Flurstücksflächen, gewichtet mit dem Anteil (Rückfall, wenn keine
+    /// Grundstücksfläche erfasst ist). ELSTER vergleicht diese Summe mit der Fläche in GW2 -
+    /// ohne die Gewichtung entsteht eine Abweichung, die ERiC zurückweist.
+    /// </summary>
     private static decimal? Flurstueckssumme(IReadOnlyList<FlurstueckDto> flurstuecke)
     {
-        var werte = flurstuecke.Where(f => f.Flaeche is not null).Select(f => f.Flaeche!.Value).ToList();
+        var werte = flurstuecke.Where(f => f.Flaeche is not null)
+            .Select(f => f.Flaeche!.Value * AnteilAlsDezimal(f))
+            .ToList();
         return werte.Count == 0 ? null : werte.Sum();
+    }
+
+    /// <summary>Anteil eines Flurstücks als Bruch - exakt, wenn er als Zähler/Nenner vorliegt.</summary>
+    private static (int Zaehler, int Nenner) AnteilVomFlurstueck(FlurstueckDto f) =>
+        f.AnteilZaehler is > 0 && f.AnteilNenner is > 0
+            ? (f.AnteilZaehler.Value, f.AnteilNenner.Value)
+            : ElsterWerte.Bruch(f.Anteil);
+
+    private static decimal AnteilAlsDezimal(FlurstueckDto f)
+    {
+        var (zaehler, nenner) = AnteilVomFlurstueck(f);
+        return nenner == 0 ? 1m : (decimal)zaehler / nenner;
     }
 
     /// <summary>

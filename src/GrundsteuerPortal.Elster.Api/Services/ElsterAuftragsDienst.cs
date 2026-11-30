@@ -190,6 +190,15 @@ public sealed class ElsterAuftragsDienst
         if (a.Grundstueck.Flurstuecke.Count == 0)
             fehler.Add(Fehler("grundstueck.flurstuecke", "Es ist kein Flurstück erfasst.", "FLURSTUECK_FEHLT"));
 
+        // Grundsteuer A ist ein eigener Vordruck (GW3/GW3A) und nicht Teil dieser Erklärung.
+        // Lieber ablehnen als ein Grundvermögen-GW2 ohne Gebäudeflächen zu senden.
+        if (string.Equals(a.Grundstueck.Art, nameof(Grundstuecksart.LandForstwirtschaft),
+                StringComparison.OrdinalIgnoreCase))
+            fehler.Add(Fehler("grundstueck.art",
+                "Land- und forstwirtschaftliches Vermögen (Grundsteuer A) wird über die Vordrucke GW3/GW3A " +
+                "erklärt; diese sind nicht implementiert. Die Erklärung wurde nicht übermittelt.",
+                "GRUNDSTEUER_A_NICHT_UNTERSTUETZT"));
+
         if (a.Eigentuemer.Count == 0)
             fehler.Add(Fehler("eigentuemer", "Es ist kein Eigentümer erfasst.", "EIGENTUEMER_FEHLT"));
         else if (!AnteileErgebenEins(a.Eigentuemer))
@@ -207,6 +216,17 @@ public sealed class ElsterAuftragsDienst
             fehler.Add(Fehler("grundstueck.grundstuecksflaecheM2",
                 "Die Grundstücksfläche ist in Baden-Württemberg die Bewertungsgrundlage.",
                 "GRUNDSTUECKSFLAECHE_FEHLT"));
+
+        // Applikationsbedingung von ERiC: Summe(Flurstücksfläche × Anteil) muss die erklärte
+        // Grundstücksfläche treffen. Ohne diese Prüfung fällt es erst beim Finanzamt auf.
+        var flaechen = ElsterAuftragPruefer.VergleicheBodenflaechen(a);
+        if (!flaechen.Stimmig)
+            fehler.Add(Fehler("grundstueck.grundstuecksflaecheM2",
+                $"Die Summe der Flurstücksflächen × Anteil ergibt {flaechen.SummeGewichtet:0.##} m², "
+                + $"die Grundstücksfläche ist mit {flaechen.Grundstuecksflaeche:0.##} m² angegeben "
+                + $"(Abweichung {flaechen.Abweichung:0.##} m², zulässig {ElsterAuftragPruefer.ToleranzM2:0} m²). "
+                + "ELSTER weist eine solche Erklärung zurück.",
+                "BODENFLAECHEN_UNSTIMMIG"));
 
         return (land, fehler);
     }
