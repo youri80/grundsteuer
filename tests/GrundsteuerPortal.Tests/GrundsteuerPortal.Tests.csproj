@@ -34,4 +34,10 @@
     <None Include="Elster\Golden\*.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Testdaten je Bundesland: wird auch vom Test gegen ElsterFormate geprüft. -->
+    <None Include="..\..\docs\testdaten-bundeslaender.md" Link="testdaten-bundeslaender.md"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

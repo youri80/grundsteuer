@@ -102,7 +102,7 @@ public class GrundsteuerATests
     {
         var dokument = GrundsteuerXmlBuilder.Erzeuge(Meldung(Bundesland.NordrheinWestfalen), Optionen()).Dokument;
 
-        Assert.Single(dokument.Descendants().Where(e => e.Name.LocalName == "Tierarten_Erzeugung"));
+        Assert.Single(dokument.Descendants(), e => e.Name.LocalName == "Tierarten_Erzeugung");
         Assert.Contains(dokument.Descendants().Where(e => e.Name.LocalName == "Zukauf"),
             e => e.Elements().Any(f => f.Name.LocalName == "E7402281"));
     }
