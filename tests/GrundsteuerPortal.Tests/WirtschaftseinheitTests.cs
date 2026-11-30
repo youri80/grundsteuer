@@ -256,6 +256,54 @@ public class WirtschaftseinheitTests : PersistenzTestBasis
         Assert.Equal("Echzell", meldung.Lage.Ort);
     }
 
+    [Fact]
+    public void MeldungAusEinheit_UebernimmtEigentuemerMitAnteilen()
+    {
+        var personA = new PersonDto
+        {
+            Id = Guid.NewGuid(),
+            Art = EigentuemerArt.NatuerlichePerson,
+            Name = "Muster",
+            Vorname = "Erika",
+            IdNummer = "…901",
+            Strasse = "Hauptstraße",
+            Hausnummer = "1",
+            Postleitzahl = "61209",
+            Ort = "Echzell"
+        };
+        var personB = new PersonDto
+        {
+            Id = Guid.NewGuid(),
+            Art = EigentuemerArt.JuristischePerson,
+            Name = "Muster GmbH",
+            Steuernummer = "1234567890123"
+        };
+
+        var einheit = new WirtschaftseinheitDto
+        {
+            Id = Guid.NewGuid(),
+            Gemarkung = "Echzell",
+            Lage = new AdresseDto { Ort = "Echzell" },
+            Eigentuemer =
+            {
+                new EinheitEigentuemerDto { PersonId = personA.Id, Anteil = 0.6m },
+                new EinheitEigentuemerDto { PersonId = personB.Id, Anteil = 0.4m }
+            }
+        };
+
+        var meldung = MeldungAusEinheit.Erzeuge(einheit, personA);
+        MeldungAusEinheit.UebernimmEigentuemer(meldung, einheit,
+            new Dictionary<Guid, PersonDto> { [personA.Id] = personA, [personB.Id] = personB });
+
+        Assert.Equal(2, meldung.Eigentuemer.Count);
+        Assert.Equal("Muster", meldung.Eigentuemer[0].Name);
+        Assert.Equal("Erika", meldung.Eigentuemer[0].Vorname);
+        Assert.Equal(0.6m, meldung.Eigentuemer[0].Anteil);
+        Assert.Equal("Muster GmbH", meldung.Eigentuemer[1].Name);
+        Assert.Equal(0.4m, meldung.Eigentuemer[1].Anteil);
+        Assert.Equal("1234567890123", meldung.Eigentuemer[1].Steuernummer);
+    }
+
     // -----------------------------------------------------------------------------------------
     //  Migration: Bestandsmeldungen -> Einheiten + Personen
     // -----------------------------------------------------------------------------------------

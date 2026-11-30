@@ -51,67 +51,71 @@ public sealed class BestandsService
     // -----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Erzeugt eine neue Meldung als Snapshot aus einer Wirtschaftseinheit und speichert sie als
-    /// Entwurf. Die meldende Stelle ist ein freier Personen-Verweis (auch Nicht-Eigentümer).
+    /// Baut aus einer Wirtschaftseinheit einen Meldungs-Entwurf als Snapshot, <b>ohne ihn zu
+    /// speichern</b>. Der Wizard nutzt das, um Stammdaten, Flurstücke und Eigentümer zu
+    /// übernehmen; die Meldung bleibt eine Neuanlage (Id leer).
     /// </summary>
-    /// <remarks>
-    /// Regeln: eine archivierte Einheit darf nicht gemeldet werden; es darf nur eine aktive
-    /// Meldung je Einheit geben. Die Meldung übernimmt alle fachlichen Felder als Kopie und ist
-    /// danach eigenständig.
-    /// </remarks>
-    public async Task<ApiResponse> ErstelleMeldungAsync(Guid einheitId, Guid meldendePersonId,
-        CancellationToken ct = default)
+    /// <param name="einheitId">Quelle.</param>
+    /// <param name="meldendePersonId">
+    /// Meldende Stelle; ohne Angabe wird der erste Eigentümer vorgeschlagen.
+    /// </param>
+    /// <returns>Der Entwurf oder eine verständliche Fehlermeldung.</returns>
+    public async Task<(GrundsteuerMeldungDto? Meldung, string? Fehler)> ErzeugeEntwurfAusEinheitAsync(
+        Guid einheitId, Guid? meldendePersonId = null, CancellationToken ct = default)
     {
         var einheit = await _repo.GetWirtschaftseinheitAsync(einheitId, ct);
         if (einheit is null)
-            return ApiResponse.Fehler("Die Wirtschaftseinheit wurde nicht gefunden.", "NICHT_GEFUNDEN");
+            return (null, "Die Wirtschaftseinheit wurde nicht gefunden.");
 
         if (einheit.Status == EinheitStatus.Archiviert)
-            return ApiResponse.Fehler(
-                "Eine archivierte Wirtschaftseinheit kann nicht gemeldet werden. "
-                + "Bitte zuerst reaktivieren.", "ARCHIVIERT");
+            return (null, "Eine archivierte Wirtschaftseinheit kann nicht gemeldet werden. "
+                + "Bitte zuerst reaktivieren.");
 
         if (await _repo.HatAktiveMeldungAsync(einheitId, ct))
-            return ApiResponse.Fehler(
-                "Zu dieser Wirtschaftseinheit existiert bereits eine aktive Meldung. "
-                + "Erst nach deren Abschluss ist eine weitere Erklärung möglich.", "AKTIVE_MELDUNG");
+            return (null, "Zu dieser Wirtschaftseinheit existiert bereits eine aktive Meldung. "
+                + "Erst nach deren Abschluss ist eine weitere Erklärung möglich.");
 
-        var meldendePerson = await _repo.GetPersonAsync(meldendePersonId, ct);
+        // Meldende Stelle: die gewählte Person, sonst der erste Eigentümer.
+        var personId = meldendePersonId
+            ?? einheit.Eigentuemer.Select(z => z.PersonId).FirstOrDefault();
+        if (personId == Guid.Empty)
+            return (null, "Der Wirtschaftseinheit ist kein Eigentümer zugeordnet.");
+
+        var meldendePerson = await _repo.GetPersonAsync(personId, ct);
         if (meldendePerson is null)
-            return ApiResponse.Fehler("Die meldende Stelle wurde nicht gefunden.", "NICHT_GEFUNDEN");
+            return (null, "Die meldende Stelle wurde nicht gefunden.");
 
-        // Snapshot: Einheit-Felder + Flurstücke übernehmen.
+        // Snapshot: Einheit-Felder + Flurstücke übernehmen, dann die Eigentümer.
         var meldung = MeldungAusEinheit.Erzeuge(einheit, meldendePerson);
 
-        // Eigentümer aus den zugeordneten Personen übernehmen (Kopie; IdNr als Platzhalter,
-        // weil die Person nur als Hash vorliegt).
+        var personen = new Dictionary<Guid, PersonDto>();
         foreach (var zuordnung in einheit.Eigentuemer)
         {
+            if (personen.ContainsKey(zuordnung.PersonId)) continue;
             var person = await _repo.GetPersonAsync(zuordnung.PersonId, ct);
-            if (person is null) continue;
-
-            meldung.Eigentuemer.Add(new EigentuemerDto
-            {
-                Art = person.Art,
-                Anrede = person.Anrede,
-                Name = person.Name,
-                Vorname = person.Vorname,
-                IdNummer = person.IdNummer,
-                Steuernummer = person.Steuernummer,
-                Strasse = person.Strasse,
-                Hausnummer = person.Hausnummer,
-                Postleitzahl = person.Postleitzahl,
-                Ort = person.Ort,
-                Land = person.Land,
-                Geburtsdatum = person.Geburtsdatum,
-                Anteil = zuordnung.Anteil
-            });
+            if (person is not null) personen[zuordnung.PersonId] = person;
         }
 
+        MeldungAusEinheit.UebernimmEigentuemer(meldung, einheit, personen);
+
         if (meldung.Eigentuemer.Count == 0)
-            return ApiResponse.Fehler(
-                "Die Wirtschaftseinheit hat keinen Eigentümer. Bitte zuerst einen Eigentümer zuordnen.",
-                "KEINE_EIGENTUEMER");
+            return (null, "Die Wirtschaftseinheit hat keinen Eigentümer. "
+                + "Bitte zuerst einen Eigentümer zuordnen.");
+
+        return (meldung, null);
+    }
+
+    /// <summary>
+    /// Erzeugt eine neue Meldung als Snapshot aus einer Wirtschaftseinheit und speichert sie als
+    /// Entwurf. Die meldende Stelle ist ein freier Personen-Verweis (auch Nicht-Eigentümer).
+    /// </summary>
+    public async Task<ApiResponse> ErstelleMeldungAsync(Guid einheitId, Guid meldendePersonId,
+        CancellationToken ct = default)
+    {
+        var (meldung, fehler) = await ErzeugeEntwurfAusEinheitAsync(einheitId, meldendePersonId, ct);
+        if (meldung is null)
+            return ApiResponse.Fehler(fehler ?? "Die Meldung konnte nicht erzeugt werden.",
+                "NICHT_MOEGLICH");
 
         var antwort = await _repo.SpeichernAsync(meldung, ct);
         if (antwort.Erfolg)

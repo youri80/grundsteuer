@@ -71,4 +71,38 @@ public static class MeldungAusEinheit
 
         return meldung;
     }
+
+    /// <summary>
+    /// Übernimmt die der Einheit zugeordneten Personen als Eigentümer-Kopien in die Meldung.
+    /// Die IdNr liegt an der Person nur als Platzhalter vor (Hash + letzte drei Stellen) und wird
+    /// unverändert übernommen - der Snapshot braucht keine erneute Eingabe.
+    /// </summary>
+    /// <param name="meldung">Ziel-Meldung (in der Regel aus <see cref="Erzeuge"/>).</param>
+    /// <param name="einheit">Quelle mit den Eigentümer-Zuordnungen samt Anteilen.</param>
+    /// <param name="personen">Aufgelöste Personen zu den <c>PersonId</c>-Verweisen.</param>
+    public static void UebernimmEigentuemer(GrundsteuerMeldungDto meldung,
+        WirtschaftseinheitDto einheit, IReadOnlyDictionary<Guid, PersonDto> personen)
+    {
+        foreach (var zuordnung in einheit.Eigentuemer)
+        {
+            if (!personen.TryGetValue(zuordnung.PersonId, out var person)) continue;
+
+            meldung.Eigentuemer.Add(new EigentuemerDto
+            {
+                Art = person.Art,
+                Anrede = person.Anrede,
+                Name = person.Name,
+                Vorname = person.Vorname,
+                IdNummer = person.IdNummer,
+                Steuernummer = person.Steuernummer,
+                Strasse = person.Strasse,
+                Hausnummer = person.Hausnummer,
+                Postleitzahl = person.Postleitzahl,
+                Ort = person.Ort,
+                Land = person.Land,
+                Geburtsdatum = person.Geburtsdatum,
+                Anteil = zuordnung.Anteil
+            });
+        }
+    }
 }

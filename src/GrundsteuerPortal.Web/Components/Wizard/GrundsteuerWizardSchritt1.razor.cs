@@ -15,6 +15,7 @@ public partial class GrundsteuerWizardSchritt1 : ComponentBase, IDisposable
     [Inject] private IGrundsteuerApiService Api { get; set; } = default!;
 
     private FinanzamtDto? _gewaehltesFinanzamt;
+    private Bundesland? _geladenesLand;
     private bool _aktenzeichenFehler;
     private string? _aktenzeichenFehlertext;
     private bool _steuernummerFehler;
@@ -23,17 +24,37 @@ public partial class GrundsteuerWizardSchritt1 : ComponentBase, IDisposable
 
     protected override async Task OnInitializedAsync()
     {
-        Sitzung.Geaendert += NeuRendern;
+        Sitzung.Geaendert += SitzungGeaendert;
         await FinanzaemterLadenAsync();
         FinanzamtAusVorbelegungSetzen();
     }
 
-    public void Dispose() => Sitzung.Geaendert -= NeuRendern;
+    public void Dispose() => Sitzung.Geaendert -= SitzungGeaendert;
 
-    private void NeuRendern() => InvokeAsync(StateHasChanged);
+    private void SitzungGeaendert() => _ = InvokeAsync(async () =>
+    {
+        await NachziehenAsync();
+        StateHasChanged();
+    });
 
-    private async Task FinanzaemterLadenAsync() =>
+    /// <summary>
+    /// Nach einer Übernahme aus dem Bestand kann die Sitzung ein anderes Bundesland samt Finanzamt
+    /// enthalten. Dann muss die Finanzamtsliste des neuen Landes geladen und die Auswahl gesetzt
+    /// werden - sonst bliebe das Feld leer, obwohl die Nummer in der Meldung steht.
+    /// </summary>
+    private async Task NachziehenAsync()
+    {
+        if (_geladenesLand == Sitzung.Meldung.Bundesland) return;
+
+        await FinanzaemterLadenAsync();
+        FinanzamtAusVorbelegungSetzen();
+    }
+
+    private async Task FinanzaemterLadenAsync()
+    {
+        _geladenesLand = Sitzung.Meldung.Bundesland;
         _finanzaemter = await Api.GetFinanzaemterAsync(Sitzung.Meldung.Bundesland);
+    }
 
     private void FinanzamtAusVorbelegungSetzen()
     {

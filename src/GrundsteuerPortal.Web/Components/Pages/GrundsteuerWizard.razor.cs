@@ -17,6 +17,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     [Parameter] public Guid? Id { get; set; }
 
     [Inject] private GrundsteuerFormularSitzung Sitzung { get; set; } = default!;
+    [Inject] private BestandsService Bestand { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
     [Inject] private ISnackbar Snackbar { get; set; } = default!;
@@ -25,6 +26,12 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     private string? _ladefehler;
     private bool _istNeu = true;
     private List<BreadcrumbItem> _brotkrumen = new();
+
+    // Auswahl "Aus Wirtschaftseinheit übernehmen" (nur bei Neuanlage).
+    private List<WirtschaftseinheitUebersichtDto> _einheiten = new();
+    private bool _einheitenGeladen;
+    private Guid _gewaehlteEinheitId;
+    private bool _uebernehmenLaeuft;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -44,6 +51,17 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         }
 
         BrotkrumenAufbauen();
+
+        // Für die Übernahme stehen nur aktive Einheiten zur Auswahl.
+        if (Id is null && !_einheitenGeladen)
+        {
+            _einheitenGeladen = true;
+            _einheiten = (await Bestand.GetWirtschaftseinheitenAsync())
+                .Where(e => e.Status == EinheitStatus.Aktiv)
+                .OrderBy(e => e.Gemarkung)
+                .ThenBy(e => e.Flur)
+                .ToList();
+        }
 
         if (_stepper is not null && Id is not null)
         {
@@ -65,6 +83,65 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         new("Übersicht", "/"),
         new(_istNeu ? "Neue Meldung" : "Meldung bearbeiten", null, _istNeu)
     };
+
+    /// <summary>Anzeigetext einer Einheit im Auswahlfeld.</summary>
+    private string EinheitAnzeige(Guid id)
+    {
+        var e = _einheiten.FirstOrDefault(x => x.Id == id);
+        if (e is null) return string.Empty;
+
+        var ort = string.Join(' ', new[] { e.Strasse, e.Hausnummer }
+            .Where(t => !string.IsNullOrWhiteSpace(t)));
+
+        return string.Join(" · ", new[] { e.AnzeigeName, ort, e.Ort }
+            .Where(t => !string.IsNullOrWhiteSpace(t)));
+    }
+
+    /// <summary>
+    /// Übernimmt Stammdaten, Flurstücke und Eigentümer aus der gewählten Wirtschaftseinheit in
+    /// die Sitzung. Die Meldung bleibt eine Neuanlage; zu ergänzen ist nur das Aktenzeichen
+    /// bzw. die Steuernummer (meldungsspezifisch, nicht Teil des Bestands).
+    /// </summary>
+    private async Task UebernehmenAsync()
+    {
+        if (_gewaehlteEinheitId == Guid.Empty) return;
+
+        // Nachfragen, sobald schon Eingaben vorhanden sind - die Übernahme ersetzt sie.
+        if (!string.IsNullOrWhiteSpace(Sitzung.Meldung.Gemarkung)
+            || !string.IsNullOrWhiteSpace(Sitzung.Meldung.Aktenzeichen)
+            || !string.IsNullOrWhiteSpace(Sitzung.Meldung.Steuernummer))
+        {
+            var bestaetigt = await DialogService.ShowMessageBoxAsync(
+                "Daten übernehmen",
+                "Die bereits eingegebenen Angaben werden durch die Daten der Wirtschaftseinheit "
+                + "ersetzt. Fortfahren?",
+                yesText: "Übernehmen", cancelText: "Abbrechen");
+            if (bestaetigt != true) return;
+        }
+
+        _uebernehmenLaeuft = true;
+        StateHasChanged();
+        try
+        {
+            var (meldung, fehler) = await Bestand.ErzeugeEntwurfAusEinheitAsync(_gewaehlteEinheitId);
+            if (meldung is null)
+            {
+                Snackbar.Add(fehler ?? "Die Daten konnten nicht übernommen werden.", Severity.Error);
+                return;
+            }
+
+            Sitzung.Uebernehmen(meldung);
+            Snackbar.Add(
+                "Wirtschaftseinheit übernommen. Bitte nur noch das Aktenzeichen bzw. die "
+                + "Steuernummer ergänzen.",
+                Severity.Success);
+        }
+        finally
+        {
+            _uebernehmenLaeuft = false;
+            StateHasChanged();
+        }
+    }
 
     /// <summary>Fehlerindikator am MudStep - aus derselben Quelle wie die Validierung.</summary>
     private bool HatFehler(WizardSchritt schritt) =>

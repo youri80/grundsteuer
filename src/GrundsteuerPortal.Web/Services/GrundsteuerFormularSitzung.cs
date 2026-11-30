@@ -77,6 +77,18 @@ public sealed class GrundsteuerFormularSitzung
         NeuValidieren();
     }
 
+    /// <summary>
+    /// Übernimmt einen vorbereiteten Entwurf (z. B. aus einer Wirtschaftseinheit) in die Sitzung.
+    /// Die Meldung bleibt eine Neuanlage (Id leer), bis sie gespeichert wird.
+    /// </summary>
+    public void Uebernehmen(GrundsteuerMeldungDto meldung)
+    {
+        Meldung = meldung;
+        AktiverSchritt = 0;
+        NeuValidieren();
+        Melde();
+    }
+
     /// <summary>Bestehende Meldung in die Sitzung laden (Bearbeiten oder Kopieren).</summary>
     public async Task<bool> LadenAsync(Guid id, CancellationToken ct = default)
     {

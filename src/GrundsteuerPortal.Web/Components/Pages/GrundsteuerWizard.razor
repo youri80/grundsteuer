@@ -42,6 +42,49 @@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mb-4">@_ladefehler</MudAlert>
 }
 
+@* Einstieg für neue Meldungen: Stammdaten aus dem Bestand übernehmen, statt sie erneut zu tippen. *@
+@if (_istNeu && Sitzung.IstNeuanlage)
+{
+    <MudPaper Elevation="0" Class="pa-4 mb-4">
+        <MudText Typo="Typo.subtitle1">Aus Wirtschaftseinheit übernehmen</MudText>
+        <MudText Typo="Typo.body2" Class="text-secondary mb-3">
+            Bundesland, Finanzamt, Lage, Flurstücke, Flächen und Eigentümer werden als Snapshot
+            übernommen – zu ergänzen ist nur das Aktenzeichen bzw. die Steuernummer.
+        </MudText>
+
+        @if (_einheiten.Count == 0)
+        {
+            <MudText Typo="Typo.body2">
+                Es ist noch keine Wirtschaftseinheit angelegt.
+                <MudLink Href="/wirtschaftseinheiten">Bestand öffnen</MudLink>
+            </MudText>
+        }
+        else
+        {
+            <MudGrid Spacing="2" Class="align-center">
+                <MudItem xs="12" md="8">
+                    <MudSelect T="Guid" @bind-Value="_gewaehlteEinheitId" Label="Wirtschaftseinheit"
+                               ToStringFunc="EinheitAnzeige" Variant="Variant.Outlined"
+                               aria-label="Wirtschaftseinheit auswählen">
+                        @foreach (var einheit in _einheiten)
+                        {
+                            <MudSelectItem T="Guid" Value="@einheit.Id">@EinheitAnzeige(einheit.Id)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.ContentCopy"
+                               OnClick="UebernehmenAsync"
+                               Disabled="@(_gewaehlteEinheitId == Guid.Empty || _uebernehmenLaeuft)">
+                        Daten übernehmen
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        }
+    </MudPaper>
+}
+
 <!-- Zusammenfassung der Fehlerlage über alle Schritte - der Nutzer sieht sofort, wo es klemmt. -->
 @if (Sitzung.Fehler.Count > 0 || Sitzung.Warnungen.Count > 0)
 {
