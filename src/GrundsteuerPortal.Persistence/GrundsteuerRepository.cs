@@ -58,7 +58,11 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
         _db.Meldungen
             .Include(m => m.Lage)
             .Include(m => m.Berechnung)
-            .Include(m => m.Flurstuecke)
+            // Grundsteuer A: Nutzungen hängen am Flurstück, der Tierbestand am Datensatz. Ohne die
+            // beiden Includes kommt die Erklärung ohne Betriebsangaben im Editor an - und würde
+            // beim Speichern geleert.
+            .Include(m => m.Flurstuecke).ThenInclude(f => f.Nutzungen)
+            .Include(m => m.Tierbestand)
             .Include(m => m.Eigentuemer)
             .Include(m => m.Hinweise)
             .Where(m => m.Id == id);

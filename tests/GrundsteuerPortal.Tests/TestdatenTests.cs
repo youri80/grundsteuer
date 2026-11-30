@@ -117,7 +117,7 @@ public class TestdatenTests
         Assert.Equal(nummern.Count, nummern.Distinct(StringComparer.Ordinal).Count());
 
         // Auch die Gesamtzahl muss stimmen: alle Datensaetze kommen durch das Einspielen.
-        Assert.Equal(12, alle.Count);
+        Assert.Equal(14, alle.Count);
     }
 
     [Fact]
@@ -157,6 +157,24 @@ public class TestdatenTests
 
         // Die fünf Landesmodelle müssen vertreten sein; das Bundesmodell zusätzlich.
         Assert.Equal(Enum.GetValues<GrundsteuerModell>().Length, modelle.Count);
+    }
+
+    [Fact]
+    public void GrundsteuerAIstMitZweiBetriebenVertreten()
+    {
+        var luf = TestdatenFactory.Alle()
+            .Where(d => d.Meldung.Grundstuecksart == GrundsteuerPortal.Core.Domain.Grundstuecksart.LandForstwirtschaft)
+            .ToList();
+
+        Assert.Equal(2, luf.Count);
+
+        // Jedes Flurstück braucht eine Nutzung - sonst weist die API die Meldung zu Recht ab.
+        Assert.All(luf, d => Assert.All(d.Meldung.Flurstuecke, f => Assert.NotEmpty(f.Nutzungen)));
+        Assert.All(luf, d => Assert.NotNull(d.Meldung.Landwirtschaft));
+
+        // Ein Betrieb mit Tierbestand, einer ohne: beide Formen von GW3A sind abgedeckt.
+        Assert.Contains(luf, d => d.Meldung.Landwirtschaft!.Tierbestand.Count > 0);
+        Assert.Contains(luf, d => d.Meldung.Landwirtschaft!.Tierbestand.Count == 0);
     }
 
     [Fact]
@@ -292,6 +310,9 @@ public class TestdatenTests
         {
             var info = BundeslandKatalog.Fuer(satz.Meldung.Bundesland);
             if (info.Modell == GrundsteuerModell.Bundesmodell) continue;
+            // Grundsteuer A rechnet das Finanzamt nach dem Ertragswertverfahren - hier gibt es
+            // absichtlich keine Vorschau (siehe MessbetragRechner).
+            if (satz.Meldung.Grundstuecksart == GrundsteuerPortal.Core.Domain.Grundstuecksart.LandForstwirtschaft) continue;
 
             var ergebnis = MessbetragRechner.Berechne(satz.Meldung);
 
@@ -310,6 +331,8 @@ public class TestdatenTests
         {
             var land = satz.Meldung.Bundesland;
             if (land is not (Bundesland.Hessen or Bundesland.Niedersachsen)) continue;
+            // Grundsteuer A führt keinen Bodenrichtwert - der Lagefaktor entfällt dort.
+            if (satz.Meldung.Grundstuecksart == GrundsteuerPortal.Core.Domain.Grundstuecksart.LandForstwirtschaft) continue;
 
             var faktor = MessbetragRechner.Lagefaktor(
                 satz.Meldung.Bodenrichtwert, satz.Meldung.DurchschnittlicherBodenrichtwert);

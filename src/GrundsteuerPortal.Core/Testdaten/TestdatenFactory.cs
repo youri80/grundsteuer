@@ -45,7 +45,9 @@ public static class TestdatenFactory
         NiedersachsenGeschaeftshaus(),
         NordrheinWestfalenMehrfamilienhaus(),
         BerlinEigentumswohnung(),
-        SachsenMiteigentum()
+        SachsenMiteigentum(),
+        HessenLandwirtschaft(),
+        SchleswigHolsteinAckerbau()
     };
 
     /// <summary>
@@ -550,6 +552,172 @@ public static class TestdatenFactory
         return new Testdatensatz(
             "Sachsen – Einfamilienhaus in Miteigentum",
             "Bundesmodell mit zwei Eigentümern zu je 1/2. Prüft die Anteilsprüfung (Summe der Anteile = 100 %).",
+            m);
+    }
+
+    // -----------------------------------------------------------------------------------------
+    //  Grundsteuer A – Betrieb der Land- und Forstwirtschaft (Anlagen GW3 und GW3A)
+    // -----------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Vollerwerbsbetrieb mit Milchvieh und Schweinemast in Hessen: zeigt die Anlage GW3 mit drei
+    /// Nutzungen auf einem Flurstück und die Anlage GW3A mit Flächenausstattung und Tierbestand in
+    /// allen drei Blöcken (Bestand, Erzeugung, Zukauf).
+    /// </summary>
+    private static Testdatensatz HessenLandwirtschaft()
+    {
+        const Bundesland land = Bundesland.Hessen;
+        const string bufa = "2601";                    // Hessisches Finanzamt, zugelassen (2601-2647)
+
+        var m = Basis(land, bufa, "Hessen – Finanzamt Friedberg");
+
+        m.Aktenzeichen = Aktenzeichen(land, faAnteil: "07", variante: "luf");
+        m.AktenzeichenElster = m.Aktenzeichen;
+
+        m.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+        m.Gemarkung = "Echzell";
+        m.Gemarkungsnummer = "006312";
+        m.Flur = "9";
+        m.FlurstueckZaehler = "87";
+        m.FlurstueckNenner = null;
+        m.Grundbuchblatt = "4821";
+
+        // Grundsteuer A kennt keine Grundstücksfläche im Sinne des Grundvermögens - die Flächen
+        // stehen am Flurstück (amtliche Fläche) und je Nutzung.
+        m.Grundstuecksflaeche = null;
+        m.Wohnflaeche = null;
+        m.Nutzflaeche = null;
+        m.Bodenrichtwert = null;
+        m.DurchschnittlicherBodenrichtwert = null;
+        m.Baujahr = null;
+
+        m.Lage = new AdresseDto
+        {
+            Strasse = "Hofweg",
+            Hausnummer = "3",
+            Postleitzahl = "61209",
+            Ort = "Echzell"
+        };
+
+        m.Flurstuecke = new List<FlurstueckDto>
+        {
+            new()
+            {
+                Gemarkung = "Echzell", Gemarkungsnummer = "006312", Flur = "9",
+                Zaehler = "87", Flaeche = 145_000m, Anteil = 1m,
+                Nutzungen = new List<NutzungDto>
+                {
+                    new() { Art = NutzungsartLuF.Landwirtschaft, FlaecheM2 = 95_000m, Ertragsmesszahl = 52 },
+                    new() { Art = NutzungsartLuF.Forstwirtschaft, FlaecheM2 = 38_000m },
+                    new() { Art = NutzungsartLuF.Hofstelle, FlaecheM2 = 12_000m }
+                }
+            },
+            new()
+            {
+                Gemarkung = "Echzell", Gemarkungsnummer = "006312", Flur = "9",
+                Zaehler = "88", Flaeche = 42_000m, Anteil = 1m,
+                Nutzungen = new List<NutzungDto>
+                {
+                    new() { Art = NutzungsartLuF.Landwirtschaft, FlaecheM2 = 38_000m, Ertragsmesszahl = 44 },
+                    new() { Art = NutzungsartLuF.WirtschaftsgebaeudeNebenbetriebe, FlaecheM2 = 4_000m }
+                }
+            }
+        };
+
+        m.Landwirtschaft = new LandwirtschaftDto
+        {
+            EigentumsflaecheM2 = 152_000m,
+            VerpachteteFlaecheM2 = 18_000m,
+            ZugepachteteFlaecheM2 = 25_000m,           // selbstbewirtschaftet: 159.000 m² = 15,9 ha
+            Tierbestand = new List<TierbestandDto>
+            {
+                // durchschnittlicher Bestand
+                new() { Art = TierartLuF.Kuehe, Anzahl = 85 },
+                new() { Art = TierartLuF.Jungvieh1bis2Jahre, Anzahl = 60 },
+                new() { Art = TierartLuF.KaelberJungvieh, Anzahl = 30 },
+                new() { Art = TierartLuF.Zuchtschweine, Anzahl = 24 },
+                // Erzeugung (Veredlung) und Zukauf
+                new() { Art = TierartLuF.Mastschweine, Anzahl = 450 },
+                new() { Art = TierartLuF.ZukaufLeichteFerkel, Anzahl = 320 }
+            }
+        };
+
+        m.Eigentuemer = new List<EigentuemerDto>
+        {
+            Person(Anrede.Herr, "Beispiel", "Konrad", "Hofweg", "3", "61209", "Echzell")
+        };
+
+        return new Testdatensatz(
+            "Hessen – Landwirtschaft (Milchvieh und Mast)",
+            "Grundsteuer A: Anlage GW3 mit Acker, Wald und Hofstelle, Anlage GW3A mit Pachtflächen und "
+            + "Tierbestand in allen drei Blöcken.",
+            m);
+    }
+
+    /// <summary>
+    /// Ackerbaubetrieb in Schleswig-Holstein ohne Tierhaltung - deckt den zweiten Weg ab:
+    /// Ordnungskriterium Steuernummer und ein Betrieb, der nur über Flächen erklärt wird.
+    /// </summary>
+    private static Testdatensatz SchleswigHolsteinAckerbau()
+    {
+        const Bundesland land = Bundesland.SchleswigHolstein;
+        const string bufa = "2171";                    // SH: nur FÄ 71 bis 92 (BUFA 2171-2192)
+
+        var m = Basis(land, bufa, "Schleswig-Holstein – Finanzamt 71");
+
+        m.Steuernummer = Steuernummer(land, bufa, bezirk: "071", laufend: "0420", variante: "luf");
+        m.Aktenzeichen = null;
+
+        m.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+        m.Gemarkung = "Bordesholm";
+        m.Gemarkungsnummer = "010203";
+        m.Flur = "14";
+        m.FlurstueckZaehler = "212";
+        m.Grundbuchblatt = "1120";
+
+        m.Grundstuecksflaeche = null;
+        m.Bodenrichtwert = null;
+        m.Baujahr = null;
+
+        m.Lage = new AdresseDto
+        {
+            Strasse = "Dorfstraße",
+            Hausnummer = "8",
+            Postleitzahl = "24582",
+            Ort = "Bordesholm"
+        };
+
+        m.Flurstuecke = new List<FlurstueckDto>
+        {
+            new()
+            {
+                Gemarkung = "Bordesholm", Gemarkungsnummer = "010203", Flur = "14",
+                Zaehler = "212", Flaeche = 380_000m, Anteil = 1m,
+                Nutzungen = new List<NutzungDto>
+                {
+                    new() { Art = NutzungsartLuF.Landwirtschaft, FlaecheM2 = 340_000m, Ertragsmesszahl = 38 },
+                    new() { Art = NutzungsartLuF.WirtschaftsgebaeudeNebenbetriebe, FlaecheM2 = 6_000m }
+                }
+            }
+        };
+
+        m.Landwirtschaft = new LandwirtschaftDto
+        {
+            EigentumsflaecheM2 = 210_000m,
+            VerpachteteFlaecheM2 = 40_000m,
+            ZugepachteteFlaecheM2 = 170_000m,          // selbstbewirtschaftet: 340.000 m² = 34 ha
+            Tierbestand = new List<TierbestandDto>()
+        };
+
+        m.Eigentuemer = new List<EigentuemerDto>
+        {
+            Person(Anrede.Frau, "Beispiel", "Maren", "Dorfstraße", "8", "24582", "Bordesholm")
+        };
+
+        return new Testdatensatz(
+            "Schleswig-Holstein – Landwirtschaft (Ackerbau)",
+            "Grundsteuer A ohne Tierhaltung, Ordnungskriterium ist die Steuernummer. Prüft den "
+            + "Vertrag für Betriebe, die nur über Flächen erklärt werden.",
             m);
     }
 

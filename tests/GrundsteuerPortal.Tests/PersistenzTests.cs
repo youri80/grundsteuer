@@ -42,6 +42,51 @@ public sealed class PersistenzTests : PersistenzTestBasis
     }
 
     [Fact]
+    public async Task GrundsteuerA_uebersteht_den_roundtrip_mit_nutzungen_und_tierbestand()
+    {
+        await Repo.InitialisierenAsync();
+
+        var dto = BeispielMeldung();
+        dto.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+        dto.Landwirtschaft = new LandwirtschaftDto
+        {
+            EigentumsflaecheM2 = 152_000m,
+            VerpachteteFlaecheM2 = 18_000m,
+            ZugepachteteFlaecheM2 = 25_000m,
+            Tierbestand =
+            {
+                new TierbestandDto { Art = TierartLuF.Kuehe, Anzahl = 85 },
+                new TierbestandDto { Art = TierartLuF.ZukaufLeichteFerkel, Anzahl = 320 }
+            }
+        };
+        dto.Flurstuecke[0].Nutzungen.Add(new NutzungDto
+        {
+            Art = NutzungsartLuF.Landwirtschaft, FlaecheM2 = 90_000m, Ertragsmesszahl = 52
+        });
+        dto.Flurstuecke[0].Nutzungen.Add(new NutzungDto
+        {
+            Art = NutzungsartLuF.Forstwirtschaft, FlaecheM2 = 20_000m
+        });
+
+        var antwort = await Repo.SpeichernAsync(dto);
+        Assert.True(antwort.Erfolg, antwort.Meldung);
+
+        // Der Editor liest ausschliesslich ueber GetAsync - fehlt dort ein Include, sieht der
+        // Benutzer einen leeren Betrieb und das Speichern loescht die Angaben.
+        var geladen = await Repo.GetAsync(antwort.Id!.Value);
+
+        Assert.NotNull(geladen);
+        Assert.Equal(2, geladen!.Flurstuecke[0].Nutzungen.Count);
+        Assert.Equal(NutzungsartLuF.Landwirtschaft, geladen.Flurstuecke[0].Nutzungen[0].Art);
+        Assert.Equal(90_000m, geladen.Flurstuecke[0].Nutzungen[0].FlaecheM2);
+        Assert.Equal(52, geladen.Flurstuecke[0].Nutzungen[0].Ertragsmesszahl);
+        Assert.Equal(2, geladen.Landwirtschaft!.Tierbestand.Count);
+        Assert.Equal(85, geladen.Landwirtschaft.Tierbestand[0].Anzahl);
+        Assert.Equal(152_000m, geladen.Landwirtschaft.EigentumsflaecheM2);
+        Assert.Equal(159_000m, geladen.Landwirtschaft.SelbstbewirtschaftetM2);
+    }
+
+    [Fact]
     public async Task Decimal_werte_ueberleben_den_sqlite_roundtrip_unveraendert()
     {
         await Repo.InitialisierenAsync();
