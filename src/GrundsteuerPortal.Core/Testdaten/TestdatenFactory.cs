@@ -423,6 +423,7 @@ public static class TestdatenFactory
         m.Grundbuchblatt = "Blatt 33012";
         m.Grundstuecksart = Grundstuecksart.Mietwohngrundstueck;
         m.Grundstuecksflaeche = 780m;
+        m.Bodenrichtwert = 620m;                        // Bundesmodell: Pflichtangabe (E7403011)
         m.Wohnflaeche = 520m;
         m.Nutzflaeche = 90m;
         m.Baujahr = 1911;
@@ -474,6 +475,7 @@ public static class TestdatenFactory
         m.Grundbuchblatt = "Blatt 7742";
         m.Grundstuecksart = Grundstuecksart.Wohnungseigentum;
         m.Grundstuecksflaeche = 85m;
+        m.Bodenrichtwert = 1400m;                       // Bundesmodell: Pflichtangabe (E7403011)
         m.Wohnflaeche = 78m;
         m.Nutzflaeche = 0m;
         m.Baujahr = 1910;
@@ -523,6 +525,7 @@ public static class TestdatenFactory
         m.Grundbuchblatt = "Blatt 18840";
         m.Grundstuecksart = Grundstuecksart.Einfamilienhaus;
         m.Grundstuecksflaeche = 610m;
+        m.Bodenrichtwert = 380m;                        // Bundesmodell: Pflichtangabe (E7403011)
         m.Wohnflaeche = 160m;
         m.Nutzflaeche = 0m;
         m.Baujahr = 1936;

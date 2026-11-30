@@ -118,20 +118,23 @@
         </MudItem>
     }
 
-    @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert)
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert
+         || Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwertFuerVorschau)
     {
         <MudItem xs="12" sm="6" md="4">
             <MudNumericField T="decimal?" Value="Sitzung.Meldung.Bodenrichtwert" ValueChanged="BodenrichtwertGeaendert"
-                             Label="Bodenrichtwert" Required="true"
+                             Label="Bodenrichtwert"
+                             Required="@Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert"
                              RequiredError="Für dieses Bundesland ist der Bodenrichtwert erforderlich."
                              Variant="Variant.Outlined" Min="0" Max="100000" Step="1" Format="N2"
                              Adornment="Adornment.End" AdornmentText="€/m²"
-                             HelperText="Aus dem Bodenrichtwertinformationssystem (BORIS)."
+                             HelperText="@(Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert
+                                 ? "Aus dem Bodenrichtwertinformationssystem (BORIS)."
+                                 : "Nur für die Vorschau des Lagefaktors – nicht Teil der Erklärung.")"
                              aria-label="Bodenrichtwert" />
         </MudItem>
 
-        @if (Sitzung.Meldung.BundeslandInfo.Modell is GrundsteuerModell.FlaechenFaktorVerfahren
-                or GrundsteuerModell.FlaechenLageModell)
+        @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwertFuerVorschau)
         {
             <MudItem xs="12" sm="6" md="4">
                 <MudNumericField T="decimal?" Value="Sitzung.Meldung.DurchschnittlicherBodenrichtwert"
@@ -159,12 +162,15 @@
         }
     }
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudNumericField T="int?" Value="Sitzung.Meldung.Baujahr" ValueChanged="BaujahrGeaendert"
-                         Label="Baujahr" Variant="Variant.Outlined" Min="1800" Max="2100"
-                         Error="@_baujahrFehler" ErrorText="@_baujahrFehlertext"
-                         aria-label="Baujahr" />
-    </MudItem>
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtBaujahr)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudNumericField T="int?" Value="Sitzung.Meldung.Baujahr" ValueChanged="BaujahrGeaendert"
+                             Label="Baujahr" Variant="Variant.Outlined" Min="1800" Max="2100"
+                             Error="@_baujahrFehler" ErrorText="@_baujahrFehlertext"
+                             aria-label="Baujahr" />
+        </MudItem>
+    }
 
     @if (Sitzung.Meldung.BundeslandInfo.BrauchtWohnlage)
     {
@@ -181,21 +187,24 @@
         </MudItem>
     }
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudSwitch T="bool" Value="Sitzung.Meldung.IstDenkmalgeschuetzt" ValueChanged="DenkmalGeaendert"
-                   Color="Color.Primary" Label="Baudenkmal (Denkmalschutz)"
-                   aria-label="Baudenkmal" />
-        <MudSwitch T="bool" Value="Sitzung.Meldung.IstSozialerWohnungsbau" ValueChanged="SozialbauGeaendert"
-                   Color="Color.Primary" Label="Geförderter Wohnungsbau"
-                   aria-label="Geförderter Wohnungsbau" />
-        @if (Sitzung.Meldung.IstDenkmalgeschuetzt || Sitzung.Meldung.IstSozialerWohnungsbau)
-        {
-            <MudText Typo="Typo.caption" Class="text-secondary">
-                Vergünstigungen werden bei der Steuermesszahl berücksichtigt und sind durch
-                Nachweise zu belegen.
-            </MudText>
-        }
-    </MudItem>
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtVerguenstigungen)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudSwitch T="bool" Value="Sitzung.Meldung.IstDenkmalgeschuetzt" ValueChanged="DenkmalGeaendert"
+                       Color="Color.Primary" Label="Baudenkmal (Denkmalschutz)"
+                       aria-label="Baudenkmal" />
+            <MudSwitch T="bool" Value="Sitzung.Meldung.IstSozialerWohnungsbau" ValueChanged="SozialbauGeaendert"
+                       Color="Color.Primary" Label="Geförderter Wohnungsbau"
+                       aria-label="Geförderter Wohnungsbau" />
+            @if (Sitzung.Meldung.IstDenkmalgeschuetzt || Sitzung.Meldung.IstSozialerWohnungsbau)
+            {
+                <MudText Typo="Typo.caption" Class="text-secondary">
+                    Vergünstigungen werden bei der Steuermesszahl berücksichtigt und sind durch
+                    Nachweise zu belegen.
+                </MudText>
+            }
+        </MudItem>
+    }
 
     <MudItem xs="12">
         <MudText Typo="Typo.overline">Weitere Flurstücke der wirtschaftlichen Einheit</MudText>

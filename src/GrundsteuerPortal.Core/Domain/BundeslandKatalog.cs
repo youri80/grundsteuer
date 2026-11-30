@@ -301,11 +301,35 @@ public sealed record BundeslandInfo
 
     public bool HatEigenesLandesmodell => Modell != GrundsteuerModell.Bundesmodell;
 
-    /// <summary>Erwartet das Land einen Bodenrichtwert als Pflichtangabe?</summary>
+    /// <summary>
+    /// Erwartet das Land einen Bodenrichtwert als <b>Pflichtangabe der Erklärung</b>?
+    /// Ja in Baden-Württemberg (einzige Bewertungsgrundlage) und im Bundesmodell (Bodenwert =
+    /// Fläche × Bodenrichtwert, ELSTER-Feld E7403011). Nein in Hessen und Niedersachsen - dort
+    /// bildet die Finanzverwaltung den Lagefaktor aus eigenen Daten; der Wert dient nur der
+    /// Vorschau (siehe <see cref="BrauchtBodenrichtwertFuerVorschau"/>).
+    /// </summary>
     public bool BrauchtBodenrichtwert =>
         Modell is GrundsteuerModell.ModifiziertesBodenwertmodell
-               or GrundsteuerModell.FlaechenFaktorVerfahren
+               or GrundsteuerModell.Bundesmodell;
+
+    /// <summary>
+    /// Bodenrichtwert ist nur für die Lagefaktor-Vorschau nötig (Hessen, Niedersachsen). Er geht
+    /// nicht in die Erklärung ein und ist deshalb kein Pflichtfeld.
+    /// </summary>
+    public bool BrauchtBodenrichtwertFuerVorschau =>
+        Modell is GrundsteuerModell.FlaechenFaktorVerfahren
                or GrundsteuerModell.FlaechenLageModell;
+
+    /// <summary>
+    /// Baujahr ist nur im Bundesmodell erklärungsrelevant (Ertrags-/Sachwertverfahren). Die reinen
+    /// Flächen- und Bodenwertmodelle bewerten es nicht.
+    /// </summary>
+    public bool BrauchtBaujahr => Modell == GrundsteuerModell.Bundesmodell;
+
+    /// <summary>
+    /// Denkmal- und Sozialbauvergünstigungen (§ 15 GrStG) sind nur im Bundesmodell vorgesehen.
+    /// </summary>
+    public bool BrauchtVerguenstigungen => Modell == GrundsteuerModell.Bundesmodell;
 
     /// <summary>Erwartet das Land Gebäudeflächen (Wohn-/Nutzfläche)?</summary>
     public bool BrauchtGebaeudeflaechen =>

@@ -175,28 +175,39 @@ public static class MeldungsValidator
         if (!istLandwirtschaft && !flaeche.IstGueltig)
             hinweise.Add(Fehler(nameof(m.Grundstuecksflaeche), flaeche.Meldung!, "§ 5 Abs. 1 HGrStG / Äquivalenzzahl"));
 
+        // Pflichtangabe nur dort, wo der Bodenrichtwert in die Erklärung eingeht:
+        // Baden-Württemberg und Bundesmodell.
         if (!istLandwirtschaft && info.BrauchtBodenrichtwert)
         {
             var brw = ElsterFormate.PruefeBodenrichtwert(m.Bodenrichtwert, "Der Bodenrichtwert");
             if (!brw.IstGueltig)
                 hinweise.Add(Fehler(nameof(m.Bodenrichtwert), brw.Meldung!,
                     "§ 196 BauGB / § 7 HGrStG"));
+        }
 
-            if (info.Modell is GrundsteuerModell.FlaechenFaktorVerfahren or GrundsteuerModell.FlaechenLageModell)
-            {
-                if (m.DurchschnittlicherBodenrichtwert is null or <= 0)
-                    hinweise.Add(Warnung(nameof(m.DurchschnittlicherBodenrichtwert),
-                        "Ohne den durchschnittlichen Bodenrichtwert der Gemeinde lässt sich der Lagefaktor "
-                        + "nicht bilden - der Messbetrag bleibt dann unbestimmt.",
-                        "§ 7 Abs. 3 HGrStG"));
+        // Hessen und Niedersachsen: Der Lagefaktor wird von der Finanzverwaltung aus eigenen Daten
+        // gebildet - der Bodenrichtwert ist nicht Erklärungsinhalt. Fehlt er, bleibt nur die
+        // Vorschau unbestimmt; das ist eine Warnung, kein Fehler.
+        if (!istLandwirtschaft && info.BrauchtBodenrichtwertFuerVorschau)
+        {
+            if (m.Bodenrichtwert is null or <= 0)
+                hinweise.Add(Warnung(nameof(m.Bodenrichtwert),
+                    "Ohne Bodenrichtwert lässt sich der Lagefaktor und damit der Messbetrag nicht "
+                    + "vorherschätzen. Für die Erklärung selbst ist er nicht erforderlich.",
+                    "§ 7 HGrStG"));
 
-                var faktor = MessbetragRechner.Lagefaktor(m.Bodenrichtwert, m.DurchschnittlicherBodenrichtwert);
-                if (faktor.HasValue && !MessbetragRechner.IstLagefaktorPlausibel(faktor))
-                    hinweise.Add(Warnung(nameof(m.Bodenrichtwert),
-                        $"Der Lagefaktor ergibt sich zu {faktor:0.00} und liegt damit ungewöhnlich weit vom "
-                        + "Durchschnitt der Gemeinde entfernt. Bitte Bodenrichtwert und Durchschnittswert prüfen.",
-                        "§ 7 HGrStG"));
-            }
+            if (m.DurchschnittlicherBodenrichtwert is null or <= 0)
+                hinweise.Add(Warnung(nameof(m.DurchschnittlicherBodenrichtwert),
+                    "Ohne den durchschnittlichen Bodenrichtwert der Gemeinde lässt sich der Lagefaktor "
+                    + "nicht bilden - der Messbetrag bleibt dann unbestimmt.",
+                    "§ 7 Abs. 3 HGrStG"));
+
+            var faktor = MessbetragRechner.Lagefaktor(m.Bodenrichtwert, m.DurchschnittlicherBodenrichtwert);
+            if (faktor.HasValue && !MessbetragRechner.IstLagefaktorPlausibel(faktor))
+                hinweise.Add(Warnung(nameof(m.Bodenrichtwert),
+                    $"Der Lagefaktor ergibt sich zu {faktor:0.00} und liegt damit ungewöhnlich weit vom "
+                    + "Durchschnitt der Gemeinde entfernt. Bitte Bodenrichtwert und Durchschnittswert prüfen.",
+                    "§ 7 HGrStG"));
         }
 
         var istBebaut = m.Grundstuecksart != Grundstuecksart.Unbebaut
