@@ -98,6 +98,15 @@ public sealed class GrundsteuerMeldungDto
     public string? FlurstueckNenner { get; set; }
     public string? Grundbuchblatt { get; set; }
     public Grundstuecksart Grundstuecksart { get; set; } = Grundstuecksart.Einfamilienhaus;
+
+    /// <summary>
+    /// Steuerart, abgeleitet aus der Grundstuecksart: Land- und forstwirtschaftliches Vermögen ist
+    /// Grundsteuer A (ELSTER „Art der Einheit" 3), alles übrige Grundvermögen Grundsteuer B.
+    /// Bewusst berechnet statt gespeichert - so kann es keinen Widerspruch geben.
+    /// </summary>
+    public Grundsteuerart Steuerart => Grundstuecksart == Grundstuecksart.LandForstwirtschaft
+        ? Grundsteuerart.A
+        : Grundsteuerart.B;
     public decimal? Grundstuecksflaeche { get; set; }
     public decimal? Wohnflaeche { get; set; }
     public decimal? Nutzflaeche { get; set; }

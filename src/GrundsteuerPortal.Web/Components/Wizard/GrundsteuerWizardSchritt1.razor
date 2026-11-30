@@ -13,7 +13,7 @@
 </MudText>
 
 <MudGrid Spacing="3">
-    <MudItem xs="12" md="6">
+    <MudItem xs="12" md="4">
         <MudSelect T="Bundesland" Value="Sitzung.Meldung.Bundesland" ValueChanged="BundeslandGeaendert"
                    Label="Bundesland des Grundstücks" Required="true" RequiredError="Bitte ein Bundesland wählen."
                    Variant="Variant.Outlined" aria-label="Bundesland des Grundstücks">
@@ -24,13 +24,27 @@
         </MudSelect>
     </MudItem>
 
-    <MudItem xs="12" md="6">
+    <MudItem xs="12" md="4">
         <MudSelect T="Erklaerungsart" Value="Sitzung.Meldung.Erklaerungsart"
                    ValueChanged="ErklaerungsartGeaendert"
                    Label="Erklärungsart" Variant="Variant.Outlined" aria-label="Erklärungsart">
             @foreach (var art in Enum.GetValues<Erklaerungsart>())
             {
                 <MudSelectItem T="Erklaerungsart" Value="@art">@art.AnzeigeName()</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+
+    @* Die Grundstücksart entscheidet nach ELSTER (E7401310 "Art der Einheit") über Grundsteuer A oder B. *@
+    <MudItem xs="12" md="4">
+        <MudSelect T="Grundstuecksart" Value="Sitzung.Meldung.Grundstuecksart"
+                   ValueChanged="GrundstuecksartGeaendert"
+                   Label="Art des Grundstücks" Required="true"
+                   HelperText="ELSTER-Grundstücksart – daraus folgt Grundsteuer A oder B."
+                   Variant="Variant.Outlined" aria-label="Art des Grundstücks">
+            @foreach (var art in Enum.GetValues<Grundstuecksart>())
+            {
+                <MudSelectItem T="Grundstuecksart" Value="@art">@art.AnzeigeName()</MudSelectItem>
             }
         </MudSelect>
     </MudItem>
@@ -43,6 +57,19 @@
             <MudText Typo="Typo.caption" Class="mt-1">
                 Datenart in ELSTER: @Sitzung.Meldung.BundeslandInfo.Datenart ·
                 Ordnungskriterium: @(Sitzung.Meldung.BundeslandInfo.Ordnungskriterium == Ordnungskriterium.Steuernummer ? "Steuernummer" : "Aktenzeichen")
+            </MudText>
+        </MudAlert>
+    </MudItem>
+
+    @* Ableitung sichtbar machen: A = Land-/Forstwirtschaft (GW3/GW3A), B = Grundvermögen (GW2). *@
+    <MudItem xs="12">
+        <MudAlert Severity="@(Sitzung.Meldung.Steuerart == Grundsteuerart.A ? Severity.Warning : Severity.Info)"
+                  Variant="Variant.Outlined" Dense="true">
+            <MudText Typo="Typo.subtitle2">@Sitzung.Meldung.Steuerart.AnzeigeName()</MudText>
+            <MudText Typo="Typo.caption">
+                @(Sitzung.Meldung.Steuerart == Grundsteuerart.A
+                    ? "Land- und forstwirtschaftliches Vermögen – Erklärung über die Anlagen GW3/GW3A (Ertragswertverfahren)."
+                    : "Grundvermögen – Erklärung über die Anlage GW2.")
             </MudText>
         </MudAlert>
     </MudItem>

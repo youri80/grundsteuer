@@ -86,6 +86,17 @@ public partial class GrundsteuerWizardSchritt1 : ComponentBase, IDisposable
         Sitzung.NeuValidieren();
     }
 
+    /// <summary>
+    /// Wechsel der ELSTER-Grundstücksart. Die Steuerart (A/B) wird daraus berechnet; die
+    /// B-Felder werden bei Grundsteuer A in Schritt 2 ausgeblendet, aber nicht gelöscht -
+    /// ein versehentlicher Wechsel soll keine Eingaben vernichten.
+    /// </summary>
+    private void GrundstuecksartGeaendert(Grundstuecksart art)
+    {
+        Sitzung.Meldung.Grundstuecksart = art;
+        Sitzung.NeuValidieren();
+    }
+
     private void HauptfeststellungGeaendert(int? jahr)
     {
         Sitzung.Meldung.Hauptfeststellungszeitpunkt = jahr;

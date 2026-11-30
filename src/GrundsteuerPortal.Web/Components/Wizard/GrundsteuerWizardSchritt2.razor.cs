@@ -78,12 +78,6 @@ public partial class GrundsteuerWizardSchritt2 : ComponentBase, IDisposable
         Sitzung.NeuValidieren();
     }
 
-    private void GrundstuecksartGeaendert(Grundstuecksart art)
-    {
-        Sitzung.Meldung.Grundstuecksart = art;
-        Sitzung.NeuValidieren();
-    }
-
     // ---- Adresse ---------------------------------------------------------------------------
     private void StrasseGeaendert(string? wert) { Sitzung.Meldung.Lage.Strasse = wert ?? string.Empty; Sitzung.NeuValidieren(); }
     private void HausnummerGeaendert(string? wert) { Sitzung.Meldung.Lage.Hausnummer = wert ?? string.Empty; Sitzung.NeuValidieren(); }

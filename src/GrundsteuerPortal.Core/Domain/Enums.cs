@@ -65,6 +65,19 @@ public enum Grundstuecksart
     [Display(Name = "Land- und forstwirtschaftliches Vermögen (Grundsteuer A)")] LandForstwirtschaft = 9
 }
 
+/// <summary>
+/// Steuerart nach ELSTER: <b>A</b> = Land- und forstwirtschaftliches Vermögen (Art der Einheit 3,
+/// Anlagen GW3/GW3A), <b>B</b> = Grundvermögen (Art der Einheit 1 oder 2, Anlage GW2).
+///
+/// Wird aus der <see cref="Grundstuecksart"/> abgeleitet und nicht getrennt erfasst - so kann es
+/// keinen Widerspruch zwischen Grundstücksart und Steuerart geben.
+/// </summary>
+public enum Grundsteuerart
+{
+    [Display(Name = "Grundsteuer A")] A = 0,
+    [Display(Name = "Grundsteuer B")] B = 1
+}
+
 /// <summary>Erklärungsart - unterscheidet erstmalige Abgabe, Änderung und Berichtigung.</summary>
 public enum Erklaerungsart
 {
