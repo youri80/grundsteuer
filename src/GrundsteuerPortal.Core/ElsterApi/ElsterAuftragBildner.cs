@@ -90,8 +90,27 @@ public static class ElsterAuftragBildner
                 },
                 Anteil = Bruch(e)
             }).ToList(),
+            Landwirtschaft = LandwirtschaftAus(meldung),
             // Das Zertifikat wird erst beim Absenden ergänzt - es gehört nicht in eine Vorschau.
             Zertifikat = null
+        };
+    }
+
+    /// <summary>Betriebsdaten nur bei Grundsteuer A - sonst bleibt der Block leer.</summary>
+    private static LandwirtschaftAuftrag? LandwirtschaftAus(GrundsteuerMeldungDto meldung)
+    {
+        if (meldung.Grundstuecksart != Grundstuecksart.LandForstwirtschaft) return null;
+
+        var luf = meldung.Landwirtschaft;
+        return new LandwirtschaftAuftrag
+        {
+            EigentumsflaecheM2 = luf?.EigentumsflaecheM2,
+            VerpachteteFlaecheM2 = luf?.VerpachteteFlaecheM2,
+            ZugepachteteFlaecheM2 = luf?.ZugepachteteFlaecheM2,
+            Tierbestand = (luf?.Tierbestand ?? new List<TierbestandDto>())
+                .Where(t => t.Anzahl > 0)
+                .Select(t => new TierbestandAuftrag { Art = t.Art.ToString(), Anzahl = t.Anzahl })
+                .ToList()
         };
     }
 
@@ -108,7 +127,15 @@ public static class ElsterAuftragBildner
                 FlaecheM2 = f.Flaeche,
                 Anteil = f.AnteilZaehler is > 0 && f.AnteilNenner is > 0
                     ? new BruchAuftrag { Zaehler = f.AnteilZaehler.Value, Nenner = f.AnteilNenner.Value }
-                    : BruchAus(f.Anteil)
+                    : BruchAus(f.Anteil),
+                Nutzungen = f.Nutzungen.Select(n => new NutzungAuftrag
+                {
+                    Art = n.Art.ToString(),
+                    FlaecheM2 = n.FlaecheM2,
+                    Ertragsmesszahl = n.Ertragsmesszahl,
+                    BruttogrundflaecheM2 = n.BruttogrundflaecheM2,
+                    DurchflussmengeLProSekunde = n.DurchflussmengeLProSekunde
+                }).ToList()
             }).ToList();
         }
 

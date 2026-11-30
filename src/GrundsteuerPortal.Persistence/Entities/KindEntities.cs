@@ -25,6 +25,46 @@ public class FlurstueckEntity
 
     /// <summary>Anteil, zu dem das Flurstück zur wirtschaftlichen Einheit gehört (1 = ganz).</summary>
     public decimal Anteil { get; set; } = 1m;
+
+    /// <summary>Nutzungen im Betrieb der Land- und Forstwirtschaft (Anlage GW3, nur Grundsteuer A).</summary>
+    public List<NutzungEntity> Nutzungen { get; set; } = new();
+}
+
+/// <summary>
+/// Eine Nutzung eines Flurstücks (Anlage GW3). Eigene Tabelle, weil ein Flurstück mehrere Nutzungen
+/// tragen kann (etwa Ackerland und Hofstelle) und jede eine eigene Fläche hat.
+/// </summary>
+public class NutzungEntity
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid FlurstueckId { get; set; }
+    public FlurstueckEntity? Flurstueck { get; set; }
+
+    public int Reihenfolge { get; set; }
+
+    public Core.Domain.NutzungsartLuF Art { get; set; } = Core.Domain.NutzungsartLuF.Landwirtschaft;
+
+    /// <summary>Fläche dieser Nutzung in m².</summary>
+    public decimal? Flaeche { get; set; }
+
+    public int? Ertragsmesszahl { get; set; }
+    public decimal? Bruttogrundflaeche { get; set; }
+    public decimal? Durchflussmenge { get; set; }
+}
+
+/// <summary>Anzahl Tiere einer Art im Betrieb (Anlage GW3A).</summary>
+public class TierbestandEntity
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid GrundsteuerMeldungId { get; set; }
+    public GrundsteuerMeldungEntity? GrundsteuerMeldung { get; set; }
+
+    public int Reihenfolge { get; set; }
+
+    public Core.Domain.TierartLuF Art { get; set; }
+    public int Anzahl { get; set; }
 }
 
 /// <summary>

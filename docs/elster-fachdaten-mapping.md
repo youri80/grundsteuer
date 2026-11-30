@@ -142,7 +142,37 @@ GW2/Ang_Wohn/Ang_WohnEinz                   E7423611 Bezeichnung, E7423615 Wohnf
 GW2/Ang_Wohn/Sum/E7423501
 ```
 
-### 3.4 Hessen (`GrundsteuerHE`)
+### 3.4 Grundsteuer A – Betrieb der Land- und Forstwirtschaft (Anlagen GW3 und GW3A)
+
+Grundsteuer A nutzt **dieselbe Datenart** wie das Grundvermögen des Landes, aber andere Vordrucke:
+`GW1` mit `E7401310 = 3`, dann `GW3` und `GW3A`. Ein `GW2` gibt es dafür nicht, und im
+Hauptvordruck entfallen die Flurstücke (`Gemarkungen` bzw. `Lage/Einz`) – sie stehen vollständig in
+GW3. Alle Flächen werden in der Notation **ha/a/m²** geführt: 1 ha 23 a 45 m² = `12345`. Weil m² die
+kleinste Einheit ist, entspricht der Wert numerisch den Quadratmetern.
+
+| Portal-Feld | Feldkennung |
+|---|---|
+| `Lage.Ort` (Gemeinde des Betriebs), `Bundesland` | `E7402118`, `Bundesland_GW3` |
+| `Flurstueck.Gemarkung` / `Gemarkungsnummer` | `E7402119` / `E7402111` |
+| `Flurstueck.Flur` | `E7402112` (**fehlt in BY und HH**) |
+| `Flurstueck.Zaehler` / `Nenner` | `E7402113` / `E7402114` |
+| `Flurstueck.Flaeche` (amtliche Fläche) | `E7402115` |
+| `Nutzung.Art` (`NutzungsartLuF`, 1–34) | `E7402121` |
+| `Nutzung.FlaecheM2` | `E7402122` |
+| `Nutzung.Ertragsmesszahl` (nur Landwirtschaft) | `E7402123` |
+| `Nutzung.BruttogrundflaecheM2` | `E7402124` |
+| `Nutzung.DurchflussmengeLProSekunde` (nur fließendes Gewässer) | `E7402125` |
+| `Landwirtschaft.EigentumsflaecheM2` | `E7402211` |
+| `Landwirtschaft.VerpachteteFlaecheM2` | `E7402212` |
+| `Landwirtschaft.ZugepachteteFlaecheM2` | `E7402213` |
+| `SelbstbewirtschaftetM2` (berechnet: Eigentum − Pacht + Zupacht) | `E7450401` |
+| `Tierbestand[].Art` + `Anzahl` | `E7402221`–`E7402241` (Bestand), `E7402251`–`E7402277` (Erzeugung), `E7402281`–`E7402285` (Zukauf) |
+
+Die Reihenfolge der Tierarten im Schema ist **nicht numerisch**: `E7402250` (Legehennen aus
+zugekauften Junghennen) steht zwischen `E7402224` und `E7402225`. Die Zuordnung steht deshalb als
+feste Liste in `ElsterLandwirtschaft.TierartenInSchemafolge`.
+
+### 3.5 Hessen (`GrundsteuerHE`)
 
 ```
 GW2/Ang_Grund/Gemarkungen (0…99999)

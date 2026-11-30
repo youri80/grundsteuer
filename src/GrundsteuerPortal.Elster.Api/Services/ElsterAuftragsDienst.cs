@@ -190,14 +190,12 @@ public sealed class ElsterAuftragsDienst
         if (a.Grundstueck.Flurstuecke.Count == 0)
             fehler.Add(Fehler("grundstueck.flurstuecke", "Es ist kein Flurstück erfasst.", "FLURSTUECK_FEHLT"));
 
-        // Grundsteuer A ist ein eigener Vordruck (GW3/GW3A) und nicht Teil dieser Erklärung.
-        // Lieber ablehnen als ein Grundvermögen-GW2 ohne Gebäudeflächen zu senden.
-        if (string.Equals(a.Grundstueck.Art, nameof(Grundstuecksart.LandForstwirtschaft),
-                StringComparison.OrdinalIgnoreCase))
-            fehler.Add(Fehler("grundstueck.art",
-                "Land- und forstwirtschaftliches Vermögen (Grundsteuer A) wird über die Vordrucke GW3/GW3A " +
-                "erklärt; diese sind nicht implementiert. Die Erklärung wurde nicht übermittelt.",
-                "GRUNDSTEUER_A_NICHT_UNTERSTUETZT"));
+        // Grundsteuer A hat eigene Vordrucke (GW3/GW3A) und wird nicht über GW2 erklärt.
+        var istLandwirtschaft = string.Equals(a.Grundstueck.Art,
+            nameof(Grundstuecksart.LandForstwirtschaft), StringComparison.OrdinalIgnoreCase);
+
+        if (istLandwirtschaft)
+            fehler.AddRange(PruefeLandwirtschaft(a));
 
         if (a.Eigentuemer.Count == 0)
             fehler.Add(Fehler("eigentuemer", "Es ist kein Eigentümer erfasst.", "EIGENTUEMER_FEHLT"));
@@ -206,12 +204,13 @@ public sealed class ElsterAuftragsDienst
                 "Die Eigentumsanteile ergeben zusammen nicht 1.", "ANTEILE_UNVOLLSTAENDIG"));
 
         // Bewertungsrelevante Pflichtangaben - bewusst nach Modell, nicht nach Katalog-Flag.
-        if (info.Modell is GrundsteuerModell.Bundesmodell or GrundsteuerModell.ModifiziertesBodenwertmodell
+        if (!istLandwirtschaft
+            && info.Modell is GrundsteuerModell.Bundesmodell or GrundsteuerModell.ModifiziertesBodenwertmodell
             && a.Gebaeude?.Bodenrichtwert is null)
             fehler.Add(Fehler("gebaeude.bodenrichtwert",
                 $"Der Bodenrichtwert ist in {info.AnzeigeName} Pflichtangabe.", "BODENRICHTWERT_FEHLT"));
 
-        if (info.Modell == GrundsteuerModell.ModifiziertesBodenwertmodell
+        if (!istLandwirtschaft && info.Modell == GrundsteuerModell.ModifiziertesBodenwertmodell
             && a.Grundstueck.GrundstuecksflaecheM2 is null)
             fehler.Add(Fehler("grundstueck.grundstuecksflaecheM2",
                 "Die Grundstücksfläche ist in Baden-Württemberg die Bewertungsgrundlage.",
@@ -219,7 +218,10 @@ public sealed class ElsterAuftragsDienst
 
         // Applikationsbedingung von ERiC: Summe(Flurstücksfläche × Anteil) muss die erklärte
         // Grundstücksfläche treffen. Ohne diese Prüfung fällt es erst beim Finanzamt auf.
-        var flaechen = ElsterAuftragPruefer.VergleicheBodenflaechen(a);
+        // Für Grundsteuer A gilt sie nicht - dort gibt es kein GW2 mit Flächenangabe.
+        var flaechen = istLandwirtschaft
+            ? new ElsterAuftragPruefer.Flaechenvergleich(false, 0m, null, string.Empty)
+            : ElsterAuftragPruefer.VergleicheBodenflaechen(a);
         if (!flaechen.Stimmig)
             fehler.Add(Fehler("grundstueck.grundstuecksflaecheM2",
                 $"Die Summe der Flurstücksflächen × Anteil ergibt {flaechen.SummeGewichtet:0.##} m², "
@@ -229,6 +231,50 @@ public sealed class ElsterAuftragsDienst
                 "BODENFLAECHEN_UNSTIMMIG"));
 
         return (land, fehler);
+    }
+
+    /// <summary>
+    /// Prüfungen für den Betrieb der Land- und Forstwirtschaft: ohne Nutzungen je Flurstück und ohne
+    /// Flächen- oder Tierangaben ist die Anlage GW3/GW3A nicht erklärbar.
+    /// </summary>
+    private static List<ElsterFeldHinweis> PruefeLandwirtschaft(ElsterAuftrag a)
+    {
+        var fehler = new List<ElsterFeldHinweis>();
+
+        if (a.Landwirtschaft is null)
+            fehler.Add(Fehler("landwirtschaft",
+                "Für Grundsteuer A fehlen die Betriebsangaben (Anlage GW3A).",
+                "LANDWIRTSCHAFT_FEHLT"));
+
+        for (var i = 0; i < a.Grundstueck.Flurstuecke.Count; i++)
+        {
+            var f = a.Grundstueck.Flurstuecke[i];
+            if (f.Nutzungen.Count == 0)
+            {
+                fehler.Add(Fehler($"grundstueck.flurstuecke[{i}].nutzungen",
+                    $"Flurstück {f.Zaehler ?? (i + 1).ToString()} hat keine Nutzung - "
+                    + "ELSTER verlangt für jedes Flurstück mindestens eine (Anlage GW3).",
+                    "NUTZUNG_FEHLT"));
+                continue;
+            }
+
+            if (f.Nutzungen.Any(n => n.FlaecheM2 is null or <= 0))
+                fehler.Add(Fehler($"grundstueck.flurstuecke[{i}].nutzungen",
+                    $"Flurstück {f.Zaehler ?? (i + 1).ToString()}: jede Nutzung braucht eine Fläche.",
+                    "NUTZUNGSFLAECHE_FEHLT"));
+        }
+
+        var hatFlaechen = a.Landwirtschaft is not null
+                          && (a.Landwirtschaft.EigentumsflaecheM2 is > 0
+                              || a.Landwirtschaft.ZugepachteteFlaecheM2 is > 0);
+        var hatTiere = a.Landwirtschaft?.Tierbestand.Any(t => t.Anzahl > 0) == true;
+
+        if (a.Landwirtschaft is not null && !hatFlaechen && !hatTiere)
+            fehler.Add(Fehler("landwirtschaft",
+                "Der Betrieb hat weder Flächen noch Tierbestand - eine der beiden Angaben ist erforderlich.",
+                "BETRIEB_OHNE_ANGABEN"));
+
+        return fehler;
     }
 
     /// <summary>Summe der Brüche exakt gegen 1 prüfen - ohne Rundung, sonst wäre 1/3 + 1/3 + 1/3 ≠ 1.</summary>

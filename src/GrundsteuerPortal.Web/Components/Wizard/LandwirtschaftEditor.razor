@@ -1,0 +1,258 @@
+@using GrundsteuerPortal.Core.Api
+@using GrundsteuerPortal.Core.Domain
+@using GrundsteuerPortal.Web.Services
+
+@* Grundsteuer A: Betrieb der Land- und Forstwirtschaft (Anlagen GW3 und GW3A).
+   Die Flurstücke selbst werden im Formular darüber erfasst - sie sind dieselben, nur mit anderen
+   Vordrucken. Hier kommt dazu, was GW3/GW3A zusätzlich verlangt: die Nutzung je Flurstück und die
+   Betriebsangaben (Flächenausstattung, Tierbestand). *@
+
+@inject GrundsteuerFormularSitzung Sitzung
+
+<MudText Typo="Typo.overline" Class="mt-6">Betrieb der Land- und Forstwirtschaft</MudText>
+<MudText Typo="Typo.caption" Class="text-secondary mb-3">
+    Grundsteuer A wird über die Anlagen GW3 (Flurstücke und Nutzungen) und GW3A (Flächen,
+    Tierbestand) erklärt. Jedes Flurstück braucht mindestens eine Nutzung.
+</MudText>
+
+@foreach (var (flurstueck, index) in Sitzung.Meldung.Flurstuecke.Select((f, i) => (f, i)))
+{
+    <MudPaper Class="pa-3 mb-2" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+        <MudText Typo="Typo.subtitle2">
+            Flurstück @(string.IsNullOrWhiteSpace(flurstueck.Zaehler) ? (index + 1).ToString() : flurstueck.Zaehler)
+            @(string.IsNullOrWhiteSpace(flurstueck.Nenner) ? "" : $"/{flurstueck.Nenner}")
+            <span class="text-secondary">– @flurstueck.Flaeche?.ToString("N0") m²</span>
+        </MudText>
+
+        @if (flurstueck.Nutzungen.Count == 0)
+        {
+            <MudText Typo="Typo.caption" Class="text-secondary">
+                Noch keine Nutzung erfasst.
+            </MudText>
+        }
+
+        @foreach (var (nutzung, nIndex) in flurstueck.Nutzungen.Select((n, i) => (n, i)))
+        {
+            <MudGrid Spacing="2" Class="align-center mt-1">
+                <MudItem xs="12" md="5">
+                    <MudSelect T="NutzungsartLuF" Value="nutzung.Art"
+                               ValueChanged="wert => NutzungsartGeaendert(nutzung, wert)"
+                               Label="Nutzung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               aria-label="@($"Nutzungsart {index + 1}.{nIndex + 1}")">
+                        @foreach (var art in Enum.GetValues<NutzungsartLuF>())
+                        {
+                            <MudSelectItem T="NutzungsartLuF" Value="@art">@art.AnzeigeName()</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <MudNumericField T="decimal?" Value="nutzung.FlaecheM2"
+                                     ValueChanged="wert => NutzungGeaendert(nutzung, wert)"
+                                     Label="Fläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Format="N0" Adornment="Adornment.End" AdornmentText="m²"
+                                     HideSpinButtons="true" />
+                </MudItem>
+                <MudItem xs="4" md="2">
+                    <MudNumericField T="int?" Value="nutzung.Ertragsmesszahl"
+                                     ValueChanged="wert => ErtragsmesszahlGeaendert(nutzung, wert)"
+                                     Label="EMZ" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Disabled="@(nutzung.Art != NutzungsartLuF.Landwirtschaft)"
+                                     HelperText="nur Ackerland" />
+                </MudItem>
+                <MudItem xs="2" md="2">
+                    <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Color="Color.Error"
+                                   OnClick="() => NutzungEntfernen(flurstueck, nutzung)"
+                                   aria-label="Nutzung entfernen" />
+                </MudItem>
+            </MudGrid>
+        }
+
+        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="() => NutzungHinzufuegen(flurstueck)">
+            Nutzung hinzufügen
+        </MudButton>
+    </MudPaper>
+}
+
+@if (Sitzung.Meldung.Flurstuecke.Count == 0)
+{
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-3">
+        Bitte zuerst oben die Flurstücke des Betriebs erfassen – die Nutzungen hängen an ihnen.
+    </MudAlert>
+}
+
+<MudPaper Class="pa-4 mt-3" Elevation="0">
+    <MudText Typo="Typo.overline">Flächenausstattung (Anlage GW3A)</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-3">
+        Alle Angaben in m². Die selbstbewirtschaftete Fläche ergibt sich aus Eigentum abzüglich
+        verpachteter und zuzüglich zugepachteter Flächen.
+    </MudText>
+
+    <MudGrid Spacing="2">
+        <MudItem xs="12" md="4">
+            <MudNumericField T="decimal?" Value="Landwirtschaft.EigentumsflaecheM2"
+                             ValueChanged="EigentumsflaecheGeaendert"
+                             Label="Eigentumsflächen" Variant="Variant.Outlined"
+                             Format="N0" Adornment="Adornment.End" AdornmentText="m²"
+                             HideSpinButtons="true" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudNumericField T="decimal?" Value="Landwirtschaft.VerpachteteFlaecheM2"
+                             ValueChanged="VerpachteteFlaecheGeaendert"
+                             Label="abzüglich verpachtet" Variant="Variant.Outlined"
+                             Format="N0" Adornment="Adornment.End" AdornmentText="m²"
+                             HideSpinButtons="true" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudNumericField T="decimal?" Value="Landwirtschaft.ZugepachteteFlaecheM2"
+                             ValueChanged="ZugepachteteFlaecheGeaendert"
+                             Label="zuzüglich zugepachtet" Variant="Variant.Outlined"
+                             Format="N0" Adornment="Adornment.End" AdornmentText="m²"
+                             HideSpinButtons="true" />
+        </MudItem>
+    </MudGrid>
+
+    @if (Landwirtschaft.SelbstbewirtschaftetM2 is { } selbst)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Selbstbewirtschaftete Fläche: <strong>@selbst.ToString("N0") m²</strong>
+            <span class="text-secondary">(@((selbst / 10_000m).ToString("N2")) ha)</span>
+        </MudText>
+    }
+</MudPaper>
+
+<MudPaper Class="pa-4 mt-3" Elevation="0">
+    <MudText Typo="Typo.overline">Tierbestand (Anlage GW3A)</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-3">
+        Durchschnittlicher Bestand je Tierart. Erzeugung und Zukauf (Veredlung) sind eigene Arten –
+        bitte die passende Zeile wählen.
+    </MudText>
+
+    @foreach (var (tier, index) in Landwirtschaft.Tierbestand.Select((t, i) => (t, i)))
+    {
+        <MudGrid Spacing="2" Class="align-center mb-1">
+            <MudItem xs="12" md="8">
+                <MudSelect T="TierartLuF" Value="tier.Art"
+                           ValueChanged="wert => TierartGeaendert(tier, wert)"
+                           Label="Tierart" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           aria-label="@($"Tierart {index + 1}")">
+                    @foreach (var block in Enum.GetValues<Tierbestandsblock>())
+                    {
+                        <MudSelectItem T="TierartLuF" Value="@((TierartLuF)(-1))" Disabled="true">
+                            — @(block switch
+                                {
+                                    Tierbestandsblock.Erzeugung => "Erzeugung (Veredlung)",
+                                    Tierbestandsblock.Zukauf => "Zukauf",
+                                    _ => "Durchschnittlicher Bestand"
+                                }) —
+                        </MudSelectItem>
+                        @foreach (var art in Enum.GetValues<TierartLuF>().Where(a => a.Block() == block))
+                        {
+                            <MudSelectItem T="TierartLuF" Value="@art">@art.AnzeigeName()</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="7" md="2">
+                <MudNumericField T="int" Value="tier.Anzahl"
+                                 ValueChanged="wert => AnzahlGeaendert(tier, wert)"
+                                 Label="Anzahl" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
+            <MudItem xs="3" md="2">
+                <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Color="Color.Error"
+                               OnClick="() => TierEntfernen(tier)" aria-label="Tierart entfernen" />
+            </MudItem>
+        </MudGrid>
+    }
+
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="TierHinzufuegen">
+        Tierart hinzufügen
+    </MudButton>
+</MudPaper>
+
+@code {
+    /// <summary>Betriebsangaben; wird beim ersten Zugriff angelegt, damit GW3A nie null ist.</summary>
+    private LandwirtschaftDto Landwirtschaft
+    {
+        get
+        {
+            Sitzung.Meldung.Landwirtschaft ??= new LandwirtschaftDto();
+            return Sitzung.Meldung.Landwirtschaft;
+        }
+    }
+
+    private void NutzungHinzufuegen(FlurstueckDto flurstueck)
+    {
+        flurstueck.Nutzungen.Add(new NutzungDto { Art = NutzungsartLuF.Landwirtschaft });
+        Sitzung.NeuValidieren();
+    }
+
+    private void NutzungEntfernen(FlurstueckDto flurstueck, NutzungDto nutzung)
+    {
+        flurstueck.Nutzungen.Remove(nutzung);
+        Sitzung.NeuValidieren();
+    }
+
+    private void NutzungsartGeaendert(NutzungDto nutzung, NutzungsartLuF art)
+    {
+        nutzung.Art = art;
+        // Die Ertragsmesszahl gilt nur für Ackerland - sonst würde sie im XML ohnehin verworfen.
+        if (art != NutzungsartLuF.Landwirtschaft) nutzung.Ertragsmesszahl = null;
+        Sitzung.NeuValidieren();
+    }
+
+    private void NutzungGeaendert(NutzungDto nutzung, decimal? flaeche)
+    {
+        nutzung.FlaecheM2 = flaeche;
+        Sitzung.NeuValidieren();
+    }
+
+    private void ErtragsmesszahlGeaendert(NutzungDto nutzung, int? emz)
+    {
+        nutzung.Ertragsmesszahl = emz;
+        Sitzung.NeuValidieren();
+    }
+
+    private void EigentumsflaecheGeaendert(decimal? wert)
+    {
+        Landwirtschaft.EigentumsflaecheM2 = wert;
+        Sitzung.NeuValidieren();
+    }
+
+    private void VerpachteteFlaecheGeaendert(decimal? wert)
+    {
+        Landwirtschaft.VerpachteteFlaecheM2 = wert;
+        Sitzung.NeuValidieren();
+    }
+
+    private void ZugepachteteFlaecheGeaendert(decimal? wert)
+    {
+        Landwirtschaft.ZugepachteteFlaecheM2 = wert;
+        Sitzung.NeuValidieren();
+    }
+
+    private void TierHinzufuegen()
+    {
+        Landwirtschaft.Tierbestand.Add(new TierbestandDto { Art = TierartLuF.Kuehe, Anzahl = 0 });
+        Sitzung.NeuValidieren();
+    }
+
+    private void TierEntfernen(TierbestandDto tier)
+    {
+        Landwirtschaft.Tierbestand.Remove(tier);
+        Sitzung.NeuValidieren();
+    }
+
+    private void TierartGeaendert(TierbestandDto tier, TierartLuF art)
+    {
+        if ((int)art < 0) return; // Gruppenüberschrift im Select
+        tier.Art = art;
+        Sitzung.NeuValidieren();
+    }
+
+    private void AnzahlGeaendert(TierbestandDto tier, int anzahl)
+    {
+        tier.Anzahl = anzahl;
+        Sitzung.NeuValidieren();
+    }
+}

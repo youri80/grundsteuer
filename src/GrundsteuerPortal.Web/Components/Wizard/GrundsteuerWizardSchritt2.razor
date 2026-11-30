@@ -55,16 +55,11 @@
     <MudItem xs="12" md="6">
         <MudSelect T="Grundstuecksart" Value="Sitzung.Meldung.Grundstuecksart" ValueChanged="GrundstuecksartGeaendert"
                    Label="Art des Grundstücks" Variant="Variant.Outlined" Required="true"
+                   ToStringFunc="@(art => art.AnzeigeName())"
                    aria-label="Art des Grundstücks">
             @foreach (var art in Enum.GetValues<Grundstuecksart>())
             {
-                @* Grundsteuer A (Land-/Forstwirtschaft) braucht die Vordrucke GW3/GW3A, die es hier
-                   noch nicht gibt. Die Auswahl bleibt sichtbar, ist aber gesperrt - mit Begründung
-                   statt kommentarlos zu fehlen. *@
-                var gesperrt = art == Grundstuecksart.LandForstwirtschaft;
-                <MudSelectItem T="Grundstuecksart" Value="@art" Disabled="@gesperrt">
-                    @art.AnzeigeName()@(gesperrt ? " – noch nicht unterstützt" : "")
-                </MudSelectItem>
+                <MudSelectItem T="Grundstuecksart" Value="@art">@art.AnzeigeName()</MudSelectItem>
             }
         </MudSelect>
     </MudItem>
@@ -252,6 +247,11 @@
                    OnClick="FlurstueckHinzufuegen">Flurstück hinzufügen</MudButton>
     </MudItem>
 </MudGrid>
+
+@if (Sitzung.Meldung.Grundstuecksart == Grundstuecksart.LandForstwirtschaft)
+{
+    <LandwirtschaftEditor />
+}
 
 @if (HinweiseFuerSchritt().Count > 0)
 {

@@ -19,6 +19,17 @@ public static class MessbetragRechner
         var info = BundeslandKatalog.Fuer(m.Bundesland);
         var ergebnis = new GrundsteuerBerechnungDto { Modell = info.Modell };
 
+        // Grundsteuer A rechnet das Finanzamt nach dem Ertragswertverfahren (Flächen und Tierbestand).
+        // Eine eigene Vorschau wäre geraten - deshalb hier keine Zahl, sondern der Hinweis darauf.
+        if (m.Grundstuecksart == Grundstuecksart.LandForstwirtschaft)
+        {
+            ergebnis.Berechnungsweg =
+                "Grundsteuer A: Der Grundsteuerwert wird vom Finanzamt nach dem Ertragswertverfahren "
+                + "ermittelt (Flächenausstattung und Tierbestand, Anlage GW3A). Das Portal zeigt "
+                + "deshalb keinen Steuermessbetrag.";
+            return ergebnis;
+        }
+
         var flaeche = m.Grundstuecksflaeche ?? 0m;
         var wohnflaeche = m.Wohnflaeche ?? 0m;
         var nutzflaeche = m.Nutzflaeche ?? 0m;

@@ -26,7 +26,9 @@ internal static class SchemaNachzug
             "Wirtschaftseinheiten",
             "EinheitFlurstuecke",
             "EinheitEigentuemer",
-            "ElsterZertifikate"
+            "ElsterZertifikate",
+            "FlurstueckNutzungen",
+            "Tierbestaende"
         })
         {
             await StelleTabelleSicherAsync(db, tabelle, ct);
@@ -36,6 +38,11 @@ internal static class SchemaNachzug
         await StelleSpalteSicherAsync(db, "Meldungen", "WirtschaftseinheitId", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "MeldendePersonId", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "MeldendePersonName", "TEXT", ct);
+
+        // Grundsteuer A: Flächenausstattung (Owned Type) am Datensatz.
+        await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_Eigentumsflaeche", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_VerpachteteFlaeche", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_ZugepachteteFlaeche", "TEXT", ct);
 
         // Eigene Wirtschafts-IdNr an der Person (früher im Sammelfeld "Steuernummer").
         await StelleSpalteSicherAsync(db, "Personen", "WirtschaftsIdNr", "TEXT", ct);

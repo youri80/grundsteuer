@@ -35,6 +35,8 @@ public class GrundsteuerDbContext : DbContext
     public DbSet<FinanzamtEntity> Finanzaemter => Set<FinanzamtEntity>();
     public DbSet<PlzZuordnungEntity> PlzZuordnungen => Set<PlzZuordnungEntity>();
     public DbSet<ElsterZertifikatEntity> ElsterZertifikate => Set<ElsterZertifikatEntity>();
+    public DbSet<NutzungEntity> FlurstueckNutzungen => Set<NutzungEntity>();
+    public DbSet<TierbestandEntity> Tierbestaende => Set<TierbestandEntity>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -99,6 +101,19 @@ public class GrundsteuerDbContext : DbContext
             });
 
             e.HasMany(x => x.Flurstuecke)
+                .WithOne(x => x.GrundsteuerMeldung!)
+                .HasForeignKey(x => x.GrundsteuerMeldungId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Grundsteuer A: Flächenausstattung als Owned Type, Tierbestand als eigene Tabelle.
+            e.OwnsOne(x => x.Landwirtschaft, luf =>
+            {
+                luf.Property(p => p.Eigentumsflaeche).HasColumnName("Landwirtschaft_Eigentumsflaeche").HasColumnType("TEXT");
+                luf.Property(p => p.VerpachteteFlaeche).HasColumnName("Landwirtschaft_VerpachteteFlaeche").HasColumnType("TEXT");
+                luf.Property(p => p.ZugepachteteFlaeche).HasColumnName("Landwirtschaft_ZugepachteteFlaeche").HasColumnType("TEXT");
+            });
+
+            e.HasMany(x => x.Tierbestand)
                 .WithOne(x => x.GrundsteuerMeldung!)
                 .HasForeignKey(x => x.GrundsteuerMeldungId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -264,6 +279,30 @@ public class GrundsteuerDbContext : DbContext
             e.Property(x => x.Nenner).HasMaxLength(20);
             e.Property(x => x.Flaeche).HasColumnType("TEXT");
             e.Property(x => x.Anteil).HasColumnType("TEXT");
+            e.HasIndex(x => new { x.GrundsteuerMeldungId, x.Reihenfolge });
+
+            e.HasMany(x => x.Nutzungen)
+                .WithOne(x => x.Flurstueck!)
+                .HasForeignKey(x => x.FlurstueckId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<NutzungEntity>(e =>
+        {
+            e.ToTable("FlurstueckNutzungen");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Art).HasConversion<int>();
+            e.Property(x => x.Flaeche).HasColumnType("TEXT");
+            e.Property(x => x.Bruttogrundflaeche).HasColumnType("TEXT");
+            e.Property(x => x.Durchflussmenge).HasColumnType("TEXT");
+            e.HasIndex(x => new { x.FlurstueckId, x.Reihenfolge });
+        });
+
+        b.Entity<TierbestandEntity>(e =>
+        {
+            e.ToTable("Tierbestaende");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Art).HasConversion<int>();
             e.HasIndex(x => new { x.GrundsteuerMeldungId, x.Reihenfolge });
         });
 

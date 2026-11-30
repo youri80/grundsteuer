@@ -85,7 +85,17 @@ public static class MeldungMapper
                 Zaehler = f.Zaehler,
                 Nenner = f.Nenner,
                 Flaeche = f.Flaeche,
-                Anteil = f.Anteil
+                Anteil = f.Anteil,
+                Nutzungen = f.Nutzungen
+                    .OrderBy(n => n.Reihenfolge)
+                    .Select(n => new NutzungDto
+                    {
+                        Art = n.Art,
+                        FlaecheM2 = n.Flaeche,
+                        Ertragsmesszahl = n.Ertragsmesszahl,
+                        BruttogrundflaecheM2 = n.Bruttogrundflaeche,
+                        DurchflussmengeLProSekunde = n.Durchflussmenge
+                    }).ToList()
             }));
 
         dto.Eigentuemer.AddRange(e.Eigentuemer
@@ -114,6 +124,20 @@ public static class MeldungMapper
                 Anteil = x.Anteil,
                 IstBevollmaechtigt = x.IstBevollmaechtigt
             }));
+
+        if (e.Landwirtschaft is { } luf)
+        {
+            dto.Landwirtschaft = new LandwirtschaftDto
+            {
+                EigentumsflaecheM2 = luf.Eigentumsflaeche,
+                VerpachteteFlaecheM2 = luf.VerpachteteFlaeche,
+                ZugepachteteFlaecheM2 = luf.ZugepachteteFlaeche,
+                Tierbestand = e.Tierbestand
+                    .OrderBy(t => t.Reihenfolge)
+                    .Select(t => new TierbestandDto { Art = t.Art, Anzahl = t.Anzahl })
+                    .ToList()
+            };
+        }
 
         dto.Hinweise.AddRange(e.Hinweise
             .OrderBy(h => h.Schritt)
@@ -235,7 +259,16 @@ public static class MeldungMapper
                 Zaehler = f.Zaehler,
                 Nenner = f.Nenner,
                 Flaeche = f.Flaeche,
-                Anteil = f.Anteil
+                Anteil = f.Anteil,
+                Nutzungen = f.Nutzungen.Select((n, index) => new NutzungEntity
+                {
+                    Reihenfolge = index,
+                    Art = n.Art,
+                    Flaeche = n.FlaecheM2,
+                    Ertragsmesszahl = n.Ertragsmesszahl,
+                    Bruttogrundflaeche = n.BruttogrundflaecheM2,
+                    Durchflussmenge = n.DurchflussmengeLProSekunde
+                }).ToList()
             });
         }
 
@@ -266,6 +299,34 @@ public static class MeldungMapper
                 Geburtsdatum = x.Geburtsdatum,
                 Anteil = x.Anteil,
                 IstBevollmaechtigt = x.IstBevollmaechtigt
+            });
+        }
+
+        // Grundsteuer A: Flächen als Owned Type (bei Grundvermögen wieder entfernen) und
+        // Tierbestand als eigene Tabelle.
+        if (dto.Landwirtschaft is { } luf)
+        {
+            e.Landwirtschaft = new Landwirtschaft
+            {
+                Eigentumsflaeche = luf.EigentumsflaecheM2,
+                VerpachteteFlaeche = luf.VerpachteteFlaecheM2,
+                ZugepachteteFlaeche = luf.ZugepachteteFlaecheM2
+            };
+        }
+        else
+        {
+            e.Landwirtschaft = null;
+        }
+
+        e.Tierbestand.Clear();
+        var tIndex = 0;
+        foreach (var tier in dto.Landwirtschaft?.Tierbestand ?? new List<TierbestandDto>())
+        {
+            e.Tierbestand.Add(new TierbestandEntity
+            {
+                Reihenfolge = tIndex++,
+                Art = tier.Art,
+                Anzahl = tier.Anzahl
             });
         }
 

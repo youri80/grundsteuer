@@ -82,6 +82,12 @@ public class GrundsteuerMeldungEntity
     /// <summary>Weitere Flurstücke der wirtschaftlichen Einheit (1:n).</summary>
     public List<FlurstueckEntity> Flurstuecke { get; set; } = new();
 
+    /// <summary>Flächenausstattung des Betriebs (nur Grundsteuer A).</summary>
+    public Landwirtschaft? Landwirtschaft { get; set; }
+
+    /// <summary>Tierbestand des Betriebs (nur Grundsteuer A).</summary>
+    public List<TierbestandEntity> Tierbestand { get; set; } = new();
+
     // ---- Schritt 3: Eigentümer --------------------------------------------------------------
     public List<EigentuemerEntity> Eigentuemer { get; set; } = new();
 

@@ -33,3 +33,14 @@ public class Messbetrag
     public decimal? Steuermessbetrag { get; set; }
     public string? Berechnungsweg { get; set; }
 }
+
+/// <summary>
+/// Flächenausstattung des Betriebs der Land- und Forstwirtschaft (Anlage GW3A). Owned Type wie die
+/// Lage: ohne die Meldung bedeutungslos. Alle Werte in m².
+/// </summary>
+public class Landwirtschaft
+{
+    public decimal? Eigentumsflaeche { get; set; }
+    public decimal? VerpachteteFlaeche { get; set; }
+    public decimal? ZugepachteteFlaeche { get; set; }
+}

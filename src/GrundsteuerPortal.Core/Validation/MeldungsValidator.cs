@@ -75,16 +75,7 @@ public static class MeldungsValidator
                 "§ 8 GrStG"));
         }
 
-        // Grundsteuer A ist ein eigener Vordruck (GW3/GW3A). Solange der nicht erzeugt wird, muss
-        // die Oberfläche das vor dem Absenden sagen - die API weist es sonst erst am Ende ab.
-        if (m.Grundstuecksart == Grundstuecksart.LandForstwirtschaft)
-        {
-            hinweise.Add(Fehler(nameof(m.Grundstuecksart),
-                "Land- und forstwirtschaftliches Vermögen (Grundsteuer A) wird über die Vordrucke "
-                + "GW3/GW3A erklärt; diese werden vom Portal noch nicht erzeugt. Bitte die Art des "
-                + "Grundstücks auf Grundvermögen ändern.",
-                "§ 2 GrStG, Anlagen GW3/GW3A"));
-        }
+
 
         if (string.IsNullOrWhiteSpace(m.Bundesfinanzamtsnummer))
         {
@@ -174,11 +165,17 @@ public static class MeldungsValidator
             }
         }
 
+        // Grundsteuer A kennt weder Grundstücksfläche im Sinne des Grundvermögens noch Bodenrichtwert.
+        var istLandwirtschaft = m.Grundstuecksart == Grundstuecksart.LandForstwirtschaft;
+
+        if (istLandwirtschaft)
+            PruefeLandwirtschaft(m, hinweise);
+
         var flaeche = ElsterFormate.PruefeFlaeche(m.Grundstuecksflaeche, "Die Grundstücksfläche");
-        if (!flaeche.IstGueltig)
+        if (!istLandwirtschaft && !flaeche.IstGueltig)
             hinweise.Add(Fehler(nameof(m.Grundstuecksflaeche), flaeche.Meldung!, "§ 5 Abs. 1 HGrStG / Äquivalenzzahl"));
 
-        if (info.BrauchtBodenrichtwert)
+        if (!istLandwirtschaft && info.BrauchtBodenrichtwert)
         {
             var brw = ElsterFormate.PruefeBodenrichtwert(m.Bodenrichtwert, "Der Bodenrichtwert");
             if (!brw.IstGueltig)
@@ -329,6 +326,60 @@ public static class MeldungsValidator
     // -----------------------------------------------------------------------------------------
     // Helfer
     // -----------------------------------------------------------------------------------------
+    /// <summary>
+    /// Grundsteuer A: Was die Anlagen GW3/GW3A verlangen und ohne das ELSTER nicht annimmt -
+    /// eine Nutzung je Flurstück und entweder Flächen oder Tierbestand.
+    /// </summary>
+    private static void PruefeLandwirtschaft(GrundsteuerMeldungDto m, List<ValidierungsHinweisDto> hinweise)
+    {
+        if (m.Flurstuecke.Count == 0)
+        {
+            hinweise.Add(Fehler(nameof(m.Flurstuecke),
+                "Für Grundsteuer A ist mindestens ein Flurstück des Betriebs anzugeben.",
+                "Anlage GW3"));
+        }
+
+        foreach (var (flurstueck, index) in m.Flurstuecke.Select((f, i) => (f, i)))
+        {
+            if (flurstueck.Nutzungen.Count == 0)
+            {
+                hinweise.Add(Fehler($"Flurstuecke[{index}].Nutzungen",
+                    $"Flurstück {index + 1}: Bitte mindestens eine Nutzung angeben (Acker, Wald, Hofstelle …).",
+                    "Anlage GW3, Spalte Nutzung"));
+                continue;
+            }
+
+            if (flurstueck.Nutzungen.Any(n => n.FlaecheM2 is null or <= 0))
+                hinweise.Add(Fehler($"Flurstuecke[{index}].Nutzungen",
+                    $"Flurstück {index + 1}: Jede Nutzung braucht eine Fläche.",
+                    "Anlage GW3, Spalte Fläche der Nutzung"));
+
+            var genutzt = flurstueck.Nutzungen.Sum(n => n.FlaecheM2 ?? 0m);
+            if (flurstueck.Flaeche is > 0 && genutzt > flurstueck.Flaeche.Value)
+                hinweise.Add(Fehler($"Flurstuecke[{index}].Nutzungen",
+                    $"Flurstück {index + 1}: Die Nutzungen ({genutzt:0} m²) überschreiten die amtliche "
+                    + $"Fläche des Flurstücks ({flurstueck.Flaeche:0} m²).",
+                    "Anlage GW3"));
+        }
+
+        var luf = m.Landwirtschaft;
+        var hatFlaechen = luf?.EigentumsflaecheM2 is > 0 || luf?.ZugepachteteFlaecheM2 is > 0;
+        var hatTiere = luf?.Tierbestand.Any(t => t.Anzahl > 0) == true;
+
+        if (!hatFlaechen && !hatTiere)
+        {
+            hinweise.Add(Fehler("Landwirtschaft",
+                "Bitte die Flächenausstattung (Anlage GW3A) oder den Tierbestand angeben - "
+                + "ohne beides lässt sich der Betrieb nicht bewerten.",
+                "Anlage GW3A"));
+        }
+
+        if (luf?.SelbstbewirtschaftetM2 is <= 0)
+            hinweise.Add(Warnung("Landwirtschaft",
+                "Die selbstbewirtschaftete Fläche ist 0 oder negativ - bitte Eigentums- und Pachtflächen prüfen.",
+                "Anlage GW3A, Zeile selbstbewirtschaftete Flächen"));
+    }
+
     private static ValidierungsHinweisDto Fehler(string feld, string meldung, string? grundlage = null, string? vorschlag = null) =>
         new() { Feld = feld, Meldung = meldung, Schwere = HinweisSchwere.Fehler, Rechtsgrundlage = grundlage, Vorschlag = vorschlag };
 

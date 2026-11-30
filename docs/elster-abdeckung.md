@@ -6,13 +6,13 @@ Stand: 30.11.2026 · Grundlage: die sechs Fachschemata in `src/GrundsteuerPortal
 
 ## 1. Ergebnis in drei Sätzen
 
-**Alle Modelle sind vorhanden, aber nicht alle Fälle.** Die sechs ELSTER-Datenarten für die
-Feststellungserklärung sind vollständig umgesetzt und den 16 Bundesländern korrekt zugeordnet; jede
-erzeugte Erklärung ist gegen das amtliche Schema validiert. In der fachlichen Tiefe deckt die
-Anwendung jedoch rund ein Drittel der Schemafelder ab: typische Wohnfälle ja, Sonderfälle (Erbbaurecht,
-Befreiungen, Nichtwohngebäude, Gemeinschaften, Auslandsanschriften) nein. **Grundsteuer A
-(Land- und Forstwirtschaft) und die Änderungsanzeige sind nicht abgedeckt** – die API lehnt
-Grundsteuer A ausdrücklich ab, statt ein unvollständiges GW3 zu senden.
+**Alle Modelle und die beiden großen Vermögensarten sind vorhanden – Sonderfälle nicht.**
+Die sechs Datenarten sind vollständig umgesetzt, den 16 Ländern korrekt zugeordnet und jede erzeugte
+Erklärung ist gegen das amtliche Schema validiert. **Grundsteuer A (Land- und Forstwirtschaft) ist
+seit dem 30.11.2026 enthalten**: Anlage GW3 (Flurstücke und Nutzungen) und GW3A (Flächenausstattung,
+Tierbestand) werden erzeugt, die API prüft sie fachlich. In der fachlichen Tiefe deckt die Anwendung
+56 % der Schemafelder ab; nicht abgedeckt sind weiterhin Erbbaurecht, Befreiungen/Ermäßigungen,
+Nichtwohngebäude, Gemeinschaften, Auslandsanschriften und die Änderungsanzeige.
 
 ## 2. Modelle und Länder
 
@@ -31,17 +31,17 @@ und `GET /healthz` der API listen genau diese sechs Schemata).
 ## 3. Feldabdeckung je Datenart
 
 Gezählt sind die Feldkennungen im Schema gegen die Feldkennungen, die der Builder tatsächlich
-erzeugen kann. GW3/GW3A (Land-/Forstwirtschaft) ist getrennt ausgewiesen, weil es nicht zum Umfang
-gehört.
+erzeugen kann - einschließlich GW3/GW3A (Land- und Forstwirtschaft) seit der Erweiterung.
 
-| Datenart | Felder im Schema | davon GW3/GW3A | GW1 + GW2 | erzeugt | Abdeckung |
-|---|---:|---:|---:|---:|---:|
-| Grundsteuerwert | 245 | 61 | 184 | 65 | 35 % |
-| GrundsteuerBW | 182 | 61 | 121 | 48 | 40 % |
-| GrundsteuerBY | 206 | 60 | 146 | 52 | 36 % |
-| GrundsteuerHE | 179 | 61 | 118 | 49 | 42 % |
-| GrundsteuerHH | 202 | 60 | 142 | 50 | 35 % |
-| GrundsteuerNI | 209 | 61 | 148 | 54 | 36 % |
+| Datenart | Felder im Schema | erzeugt | Abdeckung |
+|---|---:|---:|---:|
+| Grundsteuerwert | 245 | 127 | 52 % |
+| GrundsteuerBW | 182 | 110 | 60 % |
+| GrundsteuerBY | 206 | 113 | 55 % |
+| GrundsteuerHE | 179 | 111 | 62 % |
+| GrundsteuerHH | 202 | 111 | 55 % |
+| GrundsteuerNI | 209 | 116 | 56 % |
+| **gesamt** | **1223** | **688** | **56 %** |
 
 **Diese Zahl ist kein Qualitätsmaß.** Ein großer Teil der nicht erzeugten Felder sind Varianten
 desselben Sachverhalts (Postfach, Auslandsanschrift, Titel, Telefon, Steuerberater-Mitwirkung) oder
@@ -54,7 +54,6 @@ ist die Einordnung in 4.
 
 | Lücke | Umfang | Verhalten |
 |---|---|---|
-| **Grundsteuer A** (GW3 + GW3A: Betriebe der Land-/Forstwirtschaft) | 60–61 Felder je Datenart | wird von der API mit `422 GRUNDSTEUER_A_NICHT_UNTERSTUETZT` abgelehnt; es wird kein unvollständiges GW3/GW2 erzeugt |
 | **Änderungsanzeige** (`GrundsteuerAendAZ`, `…AendAZBW/BY/HE/HH/NI`) | eigene Datenarten | nicht implementiert; „Erklärung zur Änderung" läuft derzeit über die Feststellungserklärung mit `Grund der Feststellung` |
 | **Messbescheid-Daten der Gemeinden** (GMBX) | eigener Datenverbund | nicht Teil der Abgabe |
 
@@ -111,6 +110,12 @@ Beim Abgleich aufgefallen und korrigiert:
    Jetzt gewichtet.
 3. **Flächenregel wird geprüft.** `ElsterAuftragPruefer` + Prüfung in der API: Abweichung über 1 m²
    wird mit den konkreten Zahlen abgelehnt, statt erst bei der Finanzverwaltung aufzufallen.
+4. **Grundsteuer A ist umgesetzt.** Anlage GW3 (Flurstücke mit Nutzungsarten 1–34, Flächen in
+   ha/a/m², Ertragsmesszahl, Bruttogrundfläche, Durchflussmenge) und GW3A (Eigentums-/Pachtflächen,
+   selbstbewirtschaftete Fläche, Tierbestand über alle drei Blöcke mit 46 Tierarten in
+   Schemafolge). Im Hauptvordruck entfallen dafür die Flurstücke und das GW2; `E7401310` steht auf 3.
+   Die API lehnt unvollständige Betriebe ab (`NUTZUNG_FEHLT`, `LANDWIRTSCHAFT_FEHLT`,
+   `BETRIEB_OHNE_ANGABEN`).
 
 ## 7. Empfohlene Reihenfolge für die restlichen Lücken
 
@@ -123,8 +128,7 @@ Beim Abgleich aufgefallen und korrigiert:
 4. **Erbbaurecht** in allen sechs Datenarten.
 5. **Empfangsbevollmächtigter und Gemeinschaften** – verlangt ein Feld in der Meldung
    (`BevollmaechtigterAnschrift`), das es heute nicht gibt.
-6. **Grundsteuer A (GW3/GW3A)** als eigenes Vorhaben.
-7. **Änderungsanzeigen** als eigene Datenarten.
+6. **Änderungsanzeigen** als eigene Datenarten (`GrundsteuerAendAZ*`).
 
 ## 8. Grenzen dieser Prüfung
 

@@ -243,14 +243,18 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
-    public void LandUndForstwirtschaftGehoertNichtInDieGrundsteuerwertErklaerung()
+    public void LandwirtschaftOhneBetriebsangabenWirdAlsUnvollstaendigGemeldet()
     {
+        // Grundstücksart umgestellt, aber weder Nutzungen noch Betriebsangaben: der Builder baut
+        // GW3/GW3A und sagt, was fehlt - statt ein Grundvermögen-GW2 zu erzeugen.
         var m = Meldung(Bundesland.NordrheinWestfalen);
-        m.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+        m.Grundstuecksart = GrundsteuerPortal.Core.Domain.Grundstuecksart.LandForstwirtschaft;
 
         var ergebnis = GrundsteuerXmlBuilder.Erzeuge(m, Optionen());
 
-        Assert.Contains(ergebnis.Hinweise, h => h.Contains("GW3"));
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("Anlage GW3"));
+        Assert.Contains(ergebnis.Hinweise, h => h.Contains("GW3A"));
+        Assert.Contains("<GW3>", ergebnis.Xml);
         Assert.DoesNotContain("E7401322", ergebnis.Xml);
     }
 

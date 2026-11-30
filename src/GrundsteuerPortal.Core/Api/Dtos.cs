@@ -116,6 +116,9 @@ public sealed class GrundsteuerMeldungDto
     // ---- Schritt 3: Eigentümer ---------------------------------------------------------------
     public List<EigentuemerDto> Eigentuemer { get; set; } = new();
 
+    /// <summary>Angaben zum Betrieb der Land- und Forstwirtschaft (nur Grundsteuer A).</summary>
+    public LandwirtschaftDto? Landwirtschaft { get; set; }
+
     /// <summary>Identifikationsnummer des Vollmachtgebers, falls ein Bevollmächtigter übermittelt.</summary>
     public string? BevollmaechtigterName { get; set; }
     public string? BevollmaechtigterIdNr { get; set; }
@@ -150,6 +153,12 @@ public sealed class FlurstueckDto
 
     /// <summary>Anteil, zu dem das Flurstück zur wirtschaftlichen Einheit gehört (1 = ganz, 0,5 = zur Hälfte).</summary>
     public decimal Anteil { get; set; } = 1m;
+
+    /// <summary>
+    /// Nutzungen dieses Flurstücks im Betrieb der Land- und Forstwirtschaft (Anlage GW3). Nur bei
+    /// Grundsteuer A befüllt; beim Grundvermögen bleibt die Liste leer.
+    /// </summary>
+    public List<NutzungDto> Nutzungen { get; set; } = new();
 
     /// <summary>Exakter Anteil als Bruch - hat Vorrang vor <see cref="Anteil"/> (siehe EigentuemerDto).</summary>
     public int? AnteilZaehler { get; set; }
@@ -504,4 +513,63 @@ public sealed class AktiveMeldungInfoDto
     public MeldungStatus Status { get; set; }
 
     public string Anzeige => $"Meldung {Nummer ?? "ohne Nummer"} ({Status.AnzeigeName()})";
+}
+
+// =============================================================================================
+//  Grundsteuer A: Betrieb der Land- und Forstwirtschaft (Anlagen GW3 und GW3A)
+// =============================================================================================
+
+/// <summary>
+/// Eine Nutzung eines Flurstücks (Anlage GW3, Zeilen je Flurstück). Ein Flurstück kann mehrere
+/// Nutzungen tragen - etwa Ackerland und Hofstelle.
+/// </summary>
+public sealed class NutzungDto
+{
+    public NutzungsartLuF Art { get; set; } = NutzungsartLuF.Landwirtschaft;
+
+    /// <summary>Fläche dieser Nutzung in m² (ELSTER führt sie als ha/a/m²).</summary>
+    public decimal? FlaecheM2 { get; set; }
+
+    /// <summary>Ertragsmesszahl - nur bei landwirtschaftlicher Nutzung.</summary>
+    public int? Ertragsmesszahl { get; set; }
+
+    /// <summary>Bruttogrundfläche der Wirtschaftsgebäude in m² (nur bei Wirtschaftsgebäuden).</summary>
+    public decimal? BruttogrundflaecheM2 { get; set; }
+
+    /// <summary>Durchflussmenge in l/s - nur bei Wasserflächen mit fließendem Gewässer.</summary>
+    public decimal? DurchflussmengeLProSekunde { get; set; }
+
+    public string Anzeige => $"{Art.AnzeigeName()}: {FlaecheM2:0} m²";
+}
+
+/// <summary>
+/// Angaben zum Betrieb der Land- und Forstwirtschaft (Anlage GW3A): Flächenausstattung und
+/// Tierbestand. Alle Flächen in m²; ELSTER rechnet sie in ha/a/m² um.
+/// </summary>
+public sealed class LandwirtschaftDto
+{
+    /// <summary>Eigentumsflächen des Betriebs.</summary>
+    public decimal? EigentumsflaecheM2 { get; set; }
+
+    /// <summary>abzüglich verpachteter Flächen.</summary>
+    public decimal? VerpachteteFlaecheM2 { get; set; }
+
+    /// <summary>zuzüglich zugepachteter Flächen.</summary>
+    public decimal? ZugepachteteFlaecheM2 { get; set; }
+
+    /// <summary>Tierbestand je Tierart (durchschnittlicher Bestand, Erzeugung, Zukauf).</summary>
+    public List<TierbestandDto> Tierbestand { get; set; } = new();
+
+    /// <summary>Selbstbewirtschaftete Fläche: Eigentum − verpachtet + zugepachtet.</summary>
+    public decimal? SelbstbewirtschaftetM2 =>
+        EigentumsflaecheM2 is null && ZugepachteteFlaecheM2 is null && VerpachteteFlaecheM2 is null
+            ? null
+            : (EigentumsflaecheM2 ?? 0m) - (VerpachteteFlaecheM2 ?? 0m) + (ZugepachteteFlaecheM2 ?? 0m);
+}
+
+/// <summary>Anzahl Tiere einer Art.</summary>
+public sealed class TierbestandDto
+{
+    public TierartLuF Art { get; set; } = TierartLuF.Kuehe;
+    public int Anzahl { get; set; }
 }

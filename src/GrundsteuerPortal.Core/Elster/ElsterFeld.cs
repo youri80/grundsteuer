@@ -113,6 +113,28 @@ public static class ElsterFeld
     public const string HeWohnflaeche = "E7403615";
     public const string HeNutzflaeche = "E7403616";
 
+    // ---- GW3: Land- und Forstwirtschaft --------------------------------------------------------
+    public const string LufBundesland = "Bundesland_GW3";
+    public const string LufGemeinde = "E7402118";
+    public const string LufFlurstueckNr = "FlurstueckNr";       // laufende Nummer
+    public const string LufGemarkung = "E7402119";
+    public const string LufGemarkungsnummer = "E7402111";
+    public const string LufFlur = "E7402112";
+    public const string LufZaehler = "E7402113";
+    public const string LufNenner = "E7402114";
+    public const string LufAmtlicheFlaeche = "E7402115";         // in ha/a/m²
+    public const string LufNutzungArt = "E7402121";              // 1–34
+    public const string LufNutzungFlaeche = "E7402122";          // in ha/a/m²
+    public const string LufErtragsmesszahl = "E7402123";         // nur landwirtschaftliche Nutzung
+    public const string LufBruttogrundflaeche = "E7402124";      // Wirtschaftsgebäude, ha/a/m²
+    public const string LufDurchflussmenge = "E7402125";         // nur fließende Gewässer, l/s
+
+    // ---- GW3A: Flächen und Tierbestand ---------------------------------------------------------
+    public const string LufEigentumsflaeche = "E7402211";
+    public const string LufVerpachtet = "E7402212";
+    public const string LufZugepachtet = "E7402213";
+    public const string LufSelbstbewirtschaftet = "E7450401";
+
     // ---- Vorsatz (Steuerkopf des Nutzdatenblocks) ---------------------------------------------
     public const string Unterfallart = "Unterfallart";
     public const string Vorgang = "Vorgang";

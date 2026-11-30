@@ -413,6 +413,7 @@ Versicherung – und die einzige Stelle, an der doppelte Logik kurzzeitig toleri
 | XSD-Validierung im Betrieb (`ElsterSchemaPruefer`) | **umgesetzt**; die Schemata liegen jetzt in `src/GrundsteuerPortal.Elster.Api/Schemas/` und werden vom Test mitgenutzt (eine Quelle, kein Auseinanderlaufen) |
 | Idempotenz (`Idempotency-Key`) und Vorgangsabfrage | **umgesetzt** (Ablage im Arbeitsspeicher) |
 | JSON-Vorschau im Portal (Schritt 4 und im Bestätigungsdialog, mit Kopierfunktion) | **umgesetzt** – Auftrag entsteht aus `ElsterAuftragBildner`, serialisiert mit denselben Optionen, die die API liest |
+| Grundsteuer A (GW3/GW3A): Nutzungen je Flurstück, Flächenausstattung, Tierbestand | **umgesetzt** – im Portal als eigener Abschnitt in Schritt 2, im Vertrag als `landwirtschaft` und `flurstuecke[].nutzungen` |
 | Zertifikatsprüfung (PKCS#12, PIN, privater Schlüssel, Ablauf) | **umgesetzt**, ohne Speicherung |
 | Trockenlauf (`Elster:Trockenlauf=true`) | **umgesetzt**: prüft und baut, sendet nichts, sagt das auch |
 | ERiC-Anbindung (`liberic`) und echte Quittung | **offen** – `Elster:EricAktiv=true` antwortet bewusst mit `503 ERIC_NICHT_INTEGRIERT`, statt Erfolg zu behaupten |

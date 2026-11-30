@@ -47,11 +47,25 @@ public static partial class GrundsteuerXmlBuilder
         var hinweise = new List<string>();
         var fach = XNamespace.Get(FachNamespaceFuer(info.Datenart));
 
-        var e88 = new XElement(fach + "E88",
+        // Grundsteuer A (Betrieb der Land- und Forstwirtschaft) wird über GW3/GW3A erklärt - ein
+        // Grundvermögen-GW2 gibt es dafür nicht. Alles andere läuft über die Anlage Grundstück.
+        var istLandwirtschaft = meldung.Grundstuecksart == Grundstuecksart.LandForstwirtschaft;
+
+        var fachdaten = new XElement(fach + "E88",
             new XAttribute("version", "2"),
-            BaueGw1(meldung, info, opt, fach, hinweise),
-            BaueGw2(meldung, info, fach, hinweise),
-            BaueVorsatz(meldung, info, opt, fach, hinweise));
+            BaueGw1(meldung, info, opt, fach, hinweise));
+
+        if (istLandwirtschaft)
+        {
+            fachdaten.Add(BaueGw3(meldung, info, fach, hinweise));
+            fachdaten.Add(BaueGw3A(meldung, fach, hinweise));
+        }
+        else
+        {
+            fachdaten.Add(BaueGw2(meldung, info, fach, hinweise));
+        }
+
+        fachdaten.Add(BaueVorsatz(meldung, info, opt, fach, hinweise));
 
         var ticket = opt.NutzdatenTicket
                      ?? Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
@@ -92,7 +106,7 @@ public static partial class GrundsteuerXmlBuilder
                                 new XElement(Umschlag + "ProduktName", opt.ProduktName),
                                 new XElement(Umschlag + "ProduktVersion", opt.ProduktVersion)),
                             new XElement(Umschlag + "DatenLieferant", opt.DatenLieferant)),
-                        new XElement(Umschlag + "Nutzdaten", e88)))));
+                        new XElement(Umschlag + "Nutzdaten", fachdaten)))));
 
         return new ElsterXmlErgebnis(dokument, info.Datenart, fach.NamespaceName, hinweise);
     }
@@ -166,7 +180,10 @@ public static partial class GrundsteuerXmlBuilder
         gw1.Add(lage);
 
         // ---- Gemarkungen/Flurstücke im Hauptvordruck (Bundesmodell und BW) ------------------------
-        if (fam is Familie.Bundesmodell or Familie.BadenWuerttemberg)
+        // Bei Grundsteuer A stehen die Flurstücke vollständig in der Anlage GW3; im Hauptvordruck
+        // würden sie doppelt erklärt und die Flächenprüfung von ELSTER gegen GW2 fehlschlagen.
+        var istLandwirtschaft = m.Grundstuecksart == Grundstuecksart.LandForstwirtschaft;
+        if (!istLandwirtschaft && fam is Familie.Bundesmodell or Familie.BadenWuerttemberg)
             gw1.Add(BaueGemarkungenHauptvordruck(flurstuecke, m, fam, fach, hinweise));
 
         // ---- Eigentumsverhältnisse und Eigentümer -------------------------------------------------

@@ -82,8 +82,29 @@ public static class ElsterAuftragMapper
                 Flaeche = f.FlaecheM2,
                 AnteilZaehler = f.Anteil.Zaehler,
                 AnteilNenner = f.Anteil.Nenner,
-                Anteil = f.Anteil.Nenner == 0 ? 1m : (decimal)f.Anteil.Zaehler / f.Anteil.Nenner
+                Anteil = f.Anteil.Nenner == 0 ? 1m : (decimal)f.Anteil.Zaehler / f.Anteil.Nenner,
+                Nutzungen = f.Nutzungen.Select(n => new NutzungDto
+                {
+                    Art = NutzungsartAusName(n.Art),
+                    FlaecheM2 = n.FlaecheM2,
+                    Ertragsmesszahl = n.Ertragsmesszahl,
+                    BruttogrundflaecheM2 = n.BruttogrundflaecheM2,
+                    DurchflussmengeLProSekunde = n.DurchflussmengeLProSekunde
+                }).ToList()
             });
+        }
+
+        if (auftrag.Landwirtschaft is { } luf)
+        {
+            dto.Landwirtschaft = new LandwirtschaftDto
+            {
+                EigentumsflaecheM2 = luf.EigentumsflaecheM2,
+                VerpachteteFlaecheM2 = luf.VerpachteteFlaecheM2,
+                ZugepachteteFlaecheM2 = luf.ZugepachteteFlaecheM2,
+                Tierbestand = luf.Tierbestand
+                    .Select(t => new TierbestandDto { Art = TierartAusName(t.Art), Anzahl = t.Anzahl })
+                    .ToList()
+            };
         }
 
         foreach (var e in auftrag.Eigentuemer)
@@ -116,6 +137,12 @@ public static class ElsterAuftragMapper
 
     public static EigentuemerArt EigentuemerArtAusName(string? name) =>
         Enum.TryParse<EigentuemerArt>(name, ignoreCase: true, out var art) ? art : EigentuemerArt.NatuerlichePerson;
+
+    public static NutzungsartLuF NutzungsartAusName(string? name) =>
+        Enum.TryParse<NutzungsartLuF>(name, ignoreCase: true, out var art) ? art : NutzungsartLuF.Landwirtschaft;
+
+    public static TierartLuF TierartAusName(string? name) =>
+        Enum.TryParse<TierartLuF>(name, ignoreCase: true, out var art) ? art : TierartLuF.Kuehe;
 
     public static Anrede AnredeAusName(string? name) =>
         Enum.TryParse<Anrede>(name, ignoreCase: true, out var anrede) ? anrede : Anrede.Keine;

@@ -28,6 +28,9 @@ public sealed class ElsterAuftrag
 
     public List<EigentuemerAuftrag> Eigentuemer { get; set; } = new();
 
+    /// <summary>Betrieb der Land- und Forstwirtschaft (Anlage GW3A). Nur bei Grundsteuer A.</summary>
+    public LandwirtschaftAuftrag? Landwirtschaft { get; set; }
+
     /// <summary>Empfangsbevollmächtigter. Nur senden, wenn eine vollständige Anschrift vorliegt.</summary>
     public BevollmaechtigterAuftrag? Empfangsbevollmaechtigter { get; set; }
 
@@ -98,6 +101,9 @@ public sealed class FlurstueckAuftrag
 
     /// <summary>Amtliche Fläche des Flurstücks in m².</summary>
     public decimal? FlaecheM2 { get; set; }
+
+    /// <summary>Nutzungen im Betrieb der Land- und Forstwirtschaft (Anlage GW3, nur Grundsteuer A).</summary>
+    public List<NutzungAuftrag> Nutzungen { get; set; } = new();
 
     /// <summary>
     /// Anteil, zu dem das Flurstück zur wirtschaftlichen Einheit gehört (1 = ganz). Wird als
@@ -182,4 +188,42 @@ public sealed class ZertifikatAuftrag
 {
     public string PfxBase64 { get; set; } = string.Empty;
     public string Pin { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Eine Nutzung eines Flurstücks (Anlage GW3). Die Art wird als Enum-Name übertragen, nicht als
+/// ELSTER-Code - die Zuordnung 1–34 ist Sache der API.
+/// </summary>
+public sealed class NutzungAuftrag
+{
+    /// <summary>Enum-Name des Portals, z. B. "Landwirtschaft", "Forstwirtschaft", "Hofstelle".</summary>
+    public string Art { get; set; } = "Landwirtschaft";
+
+    /// <summary>Fläche dieser Nutzung in m² (ELSTER rechnet in ha/a/m² um).</summary>
+    public decimal? FlaecheM2 { get; set; }
+
+    /// <summary>Ertragsmesszahl - nur bei landwirtschaftlicher Nutzung.</summary>
+    public int? Ertragsmesszahl { get; set; }
+
+    public decimal? BruttogrundflaecheM2 { get; set; }
+    public decimal? DurchflussmengeLProSekunde { get; set; }
+}
+
+/// <summary>Flächen und Tierbestand des Betriebs (Anlage GW3A). Alle Flächen in m².</summary>
+public sealed class LandwirtschaftAuftrag
+{
+    public decimal? EigentumsflaecheM2 { get; set; }
+    public decimal? VerpachteteFlaecheM2 { get; set; }
+    public decimal? ZugepachteteFlaecheM2 { get; set; }
+
+    public List<TierbestandAuftrag> Tierbestand { get; set; } = new();
+}
+
+/// <summary>Tierbestand einer Art (durchschnittlicher Bestand, Erzeugung oder Zukauf).</summary>
+public sealed class TierbestandAuftrag
+{
+    /// <summary>Enum-Name der Tierart, z. B. "Kuehe", "Mastschweine", "ZukaufLeichteFerkel".</summary>
+    public string Art { get; set; } = string.Empty;
+
+    public int Anzahl { get; set; }
 }

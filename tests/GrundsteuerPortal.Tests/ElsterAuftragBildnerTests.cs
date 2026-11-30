@@ -120,6 +120,52 @@ public class ElsterAuftragBildnerTests
         Assert.Null(auftrag.Grundstueck.Flurstuecke[1].Nenner);
     }
 
+    [Fact]
+    public void GrundsteuerAWirdMitBetriebUndNutzungenUebertragen()
+    {
+        var meldung = Meldung(Bundesland.Hessen);
+        meldung.Grundstuecksart = GrundsteuerPortal.Core.Domain.Grundstuecksart.LandForstwirtschaft;
+        meldung.Landwirtschaft = new GrundsteuerPortal.Core.Api.LandwirtschaftDto
+        {
+            EigentumsflaecheM2 = 150_000m,
+            VerpachteteFlaecheM2 = 20_000m,
+            ZugepachteteFlaecheM2 = 5_000m,
+            Tierbestand =
+            {
+                new GrundsteuerPortal.Core.Api.TierbestandDto
+                {
+                    Art = GrundsteuerPortal.Core.Domain.TierartLuF.Kuehe, Anzahl = 60
+                }
+            }
+        };
+        meldung.Flurstuecke[0].Nutzungen.Add(new GrundsteuerPortal.Core.Api.NutzungDto
+        {
+            Art = GrundsteuerPortal.Core.Domain.NutzungsartLuF.Landwirtschaft,
+            FlaecheM2 = 100_000m,
+            Ertragsmesszahl = 45
+        });
+
+        var auftrag = ElsterAuftragBildner.Bilde(meldung);
+        var json = ElsterAuftragJson.Serialisiere(auftrag);
+
+        Assert.Equal("LandForstwirtschaft", auftrag.Grundstueck.Art);
+        Assert.NotNull(auftrag.Landwirtschaft);
+        Assert.Equal(150_000m, auftrag.Landwirtschaft!.EigentumsflaecheM2);
+        Assert.Single(auftrag.Landwirtschaft.Tierbestand);
+        Assert.Single(auftrag.Grundstueck.Flurstuecke[0].Nutzungen);
+        Assert.Contains("\"landwirtschaft\"", json);
+        Assert.Contains("\"nutzungen\"", json);
+    }
+
+    [Fact]
+    public void BeimGrundvermoegenGibtEsKeinenBetriebsblock()
+    {
+        var auftrag = ElsterAuftragBildner.Bilde(Meldung(Bundesland.Hessen));
+
+        Assert.Null(auftrag.Landwirtschaft);
+        Assert.DoesNotContain("landwirtschaft", ElsterAuftragJson.Serialisiere(auftrag));
+    }
+
     private static GrundsteuerMeldungDto Meldung(Bundesland land) => new()
     {
         Id = Guid.Parse("3f1c9d2e-0000-4000-8000-000000000001"),
