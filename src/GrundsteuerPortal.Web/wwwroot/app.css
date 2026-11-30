@@ -334,3 +334,16 @@
     white-space: pre;
     tab-size: 2;
 }
+
+/* JSON im Bestätigungsdialog: etwas flacher als im Prüfblatt, damit die Schaltflächen sichtbar
+   bleiben. */
+.elster-json--dialog {
+    max-height: 320px;
+    margin-top: 8px;
+}
+
+.dialog-titel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

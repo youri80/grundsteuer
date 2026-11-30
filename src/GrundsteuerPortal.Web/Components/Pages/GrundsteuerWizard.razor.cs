@@ -244,14 +244,19 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
 
     private async Task UebermittelnAsync(string pin)
     {
-        var bestaetigt = await DialogService.ShowMessageBoxAsync(
-            "Erklärung verbindlich übermitteln",
-            "Die Erklärung wird damit verbindlich an die Finanzverwaltung übermittelt. "
-            + "Nach der Übermittlung ist keine inhaltliche Änderung mehr möglich – "
-            + "Änderungen erfordern eine berichtigte Erklärung. Fortfahren?",
-            yesText: "Verbindlich übermitteln", cancelText: "Abbrechen");
+        // Statt einer reinen Ja/Nein-Rückfrage: der Dialog zeigt den Auftrag, der gleich rausgeht.
+        // Wer "verbindlich übermitteln" klickt, hat den Rumpf gesehen.
+        var parameter = new DialogParameters<ElsterUebermittlungDialog>
+        {
+            { x => x.Meldung, Sitzung.Meldung }
+        };
 
-        if (bestaetigt != true) return;
+        var dialog = await DialogService.ShowAsync<ElsterUebermittlungDialog>(
+            "Erklärung verbindlich übermitteln", parameter,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
+
+        var entscheidung = await dialog.Result;
+        if (entscheidung is null || entscheidung.Canceled) return;
 
         var antwort = await Sitzung.UebermittelnAsync(pin);
         if (antwort.Erfolg)
