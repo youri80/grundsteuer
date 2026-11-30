@@ -3,7 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Core.Elster;
-using GrundsteuerPortal.Elster.Api.Contracts;
+using GrundsteuerPortal.Core.ElsterApi;
 using GrundsteuerPortal.Elster.Api.Mapping;
 
 namespace GrundsteuerPortal.Elster.Api.Services;

@@ -1,5 +1,5 @@
 using GrundsteuerPortal.Core.Domain;
-using GrundsteuerPortal.Elster.Api.Contracts;
+using GrundsteuerPortal.Core.ElsterApi;
 using GrundsteuerPortal.Elster.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +13,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<ElsterSchemaPruefer>();
 builder.Services.AddSingleton<VorgangsAblage>();
 builder.Services.AddSingleton<ElsterAuftragsDienst>();
+
+// Dieselben JSON-Optionen wie in der Vorschau des Portals: was dort angezeigt wird, ist das, was
+// hier gelesen wird.
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+    o.SerializerOptions.DefaultIgnoreCondition =
+        System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+    o.SerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+});
 
 // Kein Request-Logging des Rumpfes: der Auftrag enthält Identifikationsnummern und den
 // Zertifikats-PIN. Protokolliert werden nur Vorgangs-ID, Datenart und Status.

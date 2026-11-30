@@ -1,0 +1,71 @@
+@using GrundsteuerPortal.Core.Api
+@using GrundsteuerPortal.Core.ElsterApi
+@inject IJSRuntime Js
+
+@* Zeigt den ELSTER-Auftrag so, wie er beim Absenden an die API geht (JSON-Vertrag v1).
+   Zweck: vor der unwiderruflichen Übermittlung sichtbar machen, welche Daten das Haus verlassen -
+   und im Supportfall genau das zeigen, was übertragen wurde.
+   Das Zertifikat fehlt hier bewusst: es wird erst beim Absenden ergänzt und darf nie in einer
+   Vorschau oder einem Screenshot auftauchen. *@
+
+<MudPaper Class="pa-4 mt-4" Elevation="0">
+    <MudExpansionPanels Elevation="0" Dense="true">
+        <MudExpansionPanel Text="ELSTER-Auftrag: diese Daten gehen an die API"
+                           Icon="@Icons.Material.Filled.DataObject" Dense="true">
+            <MudText Typo="Typo.caption" Class="text-secondary mb-3">
+                JSON nach Vertrag v1 (@_auftrag.SchemaVersion). Die API leitet daraus die Datenart
+                (@BundeslandDatenart) ab, erzeugt das ELSTER-XML und prüft es gegen das amtliche Schema.
+                Das Übermittlungszertifikat und die PIN sind hier nicht enthalten – sie werden erst
+                beim Absenden ergänzt.
+            </MudText>
+
+            <div class="json-kopf">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined"
+                         Icon="@Icons.Material.Filled.Article">
+                    @_auftrag.Erklaerung.Bundesland · @_auftrag.Grundstueck.Flurstuecke.Count Flurstück(e)
+                    · @_auftrag.Eigentuemer.Count Eigentümer
+                </MudChip>
+                <MudButton Variant="Variant.Text" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.ContentCopy"
+                           OnClick="KopiereAsync">JSON kopieren</MudButton>
+            </div>
+
+            <pre class="elster-json" aria-label="ELSTER-Auftrag als JSON">@_json</pre>
+
+            @if (_kopiert)
+            {
+                <MudText Typo="Typo.caption" Class="text-secondary mt-2">
+                    In die Zwischenablage kopiert.
+                </MudText>
+            }
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</MudPaper>
+
+@code {
+    /// <summary>Die Meldung, deren Auftrag angezeigt wird.</summary>
+    [Parameter, EditorRequired] public GrundsteuerMeldungDto Meldung { get; set; } = new();
+
+    private ElsterAuftrag _auftrag = new();
+    private string _json = string.Empty;
+    private bool _kopiert;
+
+    /// <summary>Datenart, die die API aus dem Bundesland ableitet - hier nur zur Erläuterung.</summary>
+    private string BundeslandDatenart => Meldung.BundeslandInfo.Datenart;
+
+    /// <summary>
+    /// Der Auftrag wird bei jeder Parameteränderung neu gebildet - reine Funktion, kein Zustand.
+    /// Bewusst nicht im Getter: der würde bei jedem Rendern erneut serialisieren.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        _auftrag = ElsterAuftragBildner.Bilde(Meldung);
+        _json = ElsterAuftragJson.Serialisiere(_auftrag);
+        _kopiert = false;
+    }
+
+    private async Task KopiereAsync()
+    {
+        _kopiert = await Js.InvokeAsync<bool>("portalZwischenablage.kopiere", _json);
+    }
+}

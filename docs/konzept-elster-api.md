@@ -208,6 +208,8 @@ Die API führt einen eigenen Vorgangsstatus; das Portal bildet ihn auf `MeldungS
 2. Portal: `POST /uebermittlungen` mit `Idempotency-Key: <clientReferenz>:<version>` und dem
    Zertifikat (PFX + PIN) im Rumpf. Die API prüft das PKCS#12 (PIN, privater Schlüssel, Ablaufdatum)
    und verwirft den Schlüssel nach dem ERiC-Aufruf.
+   Den Rumpf zeigt die Oberfläche vorher an (Schritt 4, „ELSTER-Auftrag: diese Daten gehen an die
+   API"); das Zertifikat fehlt dort bewusst und wird erst beim Absenden ergänzt.
 3. API: Schema prüfen → XML bauen → gegen XSD validieren → verschlüsseln → ERiC → Quittung.
 4. Antwort `201` mit `vorgangsId` und Status `Uebermittelt` (Normalfall, < 10 s).
    Läuft ERiC länger als `Elster:SynchroneGrenzeSekunden` (Vorgabe 20), antwortet die API mit
@@ -322,6 +324,8 @@ Danach arbeitet der Builder direkt auf `ElsterAuftrag` und `GrundsteuerPortal.El
 | `Core/Elster/*` (5 Dateien) | **entfällt** – umziehen nach `GrundsteuerPortal.Elster`; das Projekt `GrundsteuerPortal.Elster.Api` ist angelegt |
 | `Core/Api/IGrundsteuerApiService.cs` | `SubmitToElsterAsync(Guid id, ElsterZertifikatDto?)` → `UebermittleAsync(ElsterAuftrag auftrag, string idempotenzSchluessel, CancellationToken)`; Rückgabe `UebermittlungsErgebnisDto` statt `ApiResponse` |
 | `Web/Services/GrundsteuerApiService.cs` | neuer Aufruf `POST api/elster/v1/uebermittlungen`, Übersetzung Antwort → `UebermittlungsErgebnisDto`; Fehlerbehandlung wie heute (keine Exception in die UI) |
+| `Core/ElsterApi/ElsterAuftragBildner.cs` | **umgesetzt** – baut den Auftrag aus der Meldung (Portalseite des Vertrags) |
+| `Web/Components/Shared/ElsterAuftragVorschau.razor` | **umgesetzt** – zeigt das JSON im letzten Wizard-Schritt vor dem Absenden |
 | `Web/Services/GrundsteuerService.cs` | lokaler Pfad: darf bauen, aber nur für die Vorschau – oder ersatzlos auf den Mock umstellen |
 | `Web/Services/MockGrundsteuerApiService.cs` | erzeugt ein **festes** Beispiel-XML (Kopie eines Golden Files aus dem ELSTER-Testprojekt), damit die Oberfläche ohne API vollständig bedienbar bleibt |
 | `MeldungMapper` / Entities | neue Felder `ElsterVorgangsId`, `ElsterQuittung`, `ElsterFehlerCode` (Schema über `SchemaNachzug.cs`, kein Migrationsordner) |
@@ -406,6 +410,7 @@ Versicherung – und die einzige Stelle, an der doppelte Logik kurzzeitig toleri
 | XML-Erzeugung über den vorhandenen Builder | **umgesetzt** |
 | XSD-Validierung im Betrieb (`ElsterSchemaPruefer`) | **umgesetzt**; die Schemata liegen jetzt in `src/GrundsteuerPortal.Elster.Api/Schemas/` und werden vom Test mitgenutzt (eine Quelle, kein Auseinanderlaufen) |
 | Idempotenz (`Idempotency-Key`) und Vorgangsabfrage | **umgesetzt** (Ablage im Arbeitsspeicher) |
+| JSON-Vorschau im Portal (Schritt 4, mit Kopierfunktion) | **umgesetzt** – Auftrag entsteht aus `ElsterAuftragBildner`, serialisiert mit denselben Optionen, die die API liest |
 | Zertifikatsprüfung (PKCS#12, PIN, privater Schlüssel, Ablauf) | **umgesetzt**, ohne Speicherung |
 | Trockenlauf (`Elster:Trockenlauf=true`) | **umgesetzt**: prüft und baut, sendet nichts, sagt das auch |
 | ERiC-Anbindung (`liberic`) und echte Quittung | **offen** – `Elster:EricAktiv=true` antwortet bewusst mit `503 ERIC_NICHT_INTEGRIERT`, statt Erfolg zu behaupten |

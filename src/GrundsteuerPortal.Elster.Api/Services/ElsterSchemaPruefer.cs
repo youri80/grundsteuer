@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using System.Xml.Schema;
-using GrundsteuerPortal.Elster.Api.Contracts;
+using GrundsteuerPortal.Core.ElsterApi;
 
 namespace GrundsteuerPortal.Elster.Api.Services;
 

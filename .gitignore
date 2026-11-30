@@ -35,3 +35,8 @@ appsettings.*.Local.json
 ## OS
 .DS_Store
 Thumbs.db
+
+# Lokale Entwicklungsdatenbank (entsteht beim Start im Arbeitsverzeichnis)
+src/GrundsteuerPortal.Web/data/
+*.db-wal
+*.db-shm

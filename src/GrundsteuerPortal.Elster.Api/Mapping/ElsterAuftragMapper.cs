@@ -1,6 +1,6 @@
 using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Core.Domain;
-using GrundsteuerPortal.Elster.Api.Contracts;
+using GrundsteuerPortal.Core.ElsterApi;
 
 namespace GrundsteuerPortal.Elster.Api.Mapping;
 

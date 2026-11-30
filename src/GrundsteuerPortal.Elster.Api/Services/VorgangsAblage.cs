@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using GrundsteuerPortal.Elster.Api.Contracts;
+using GrundsteuerPortal.Core.ElsterApi;
 
 namespace GrundsteuerPortal.Elster.Api.Services;
 

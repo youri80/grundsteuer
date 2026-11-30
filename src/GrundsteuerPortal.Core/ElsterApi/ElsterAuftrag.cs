@@ -1,4 +1,4 @@
-namespace GrundsteuerPortal.Elster.Api.Contracts;
+namespace GrundsteuerPortal.Core.ElsterApi;
 
 /// <summary>
 /// Der ELSTER-Auftrag, den das Portal an die API schickt (Vertrag v1).

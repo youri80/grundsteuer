@@ -1,4 +1,4 @@
-namespace GrundsteuerPortal.Elster.Api.Contracts;
+namespace GrundsteuerPortal.Core.ElsterApi;
 
 /// <summary>Antwort der API auf Prüfung oder Übermittlung (Vertrag v1).</summary>
 public sealed class ElsterAntwort

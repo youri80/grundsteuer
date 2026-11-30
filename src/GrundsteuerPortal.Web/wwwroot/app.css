@@ -308,3 +308,29 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ELSTER-Auftrag als JSON: monospace, scrollbar, damit lange Flurstückslisten das Prüfblatt
+   nicht auseinanderziehen. */
+.json-kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.elster-json {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    max-height: 420px;
+    overflow: auto;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--mud-palette-lines-default, #e0e0e0);
+    border-radius: 6px;
+    background: var(--mud-palette-background-gray, #f7f7f7);
+    white-space: pre;
+    tab-size: 2;
+}

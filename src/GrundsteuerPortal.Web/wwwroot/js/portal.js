@@ -23,3 +23,17 @@ window.portalDownload = {
         setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 };
+
+// PortalZwischenablage – kopiert Text in die Zwischenablage.
+// Die Clipboard-API gibt es nur in sicheren Kontexten (HTTPS oder localhost); scheitert der
+// Aufruf, meldet die Oberfläche das ehrlich, statt "kopiert" zu behaupten.
+window.portalZwischenablage = {
+    kopiere: async function (text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+};
