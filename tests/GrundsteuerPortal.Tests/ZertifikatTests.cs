@@ -1,8 +1,10 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using GrundsteuerPortal.Core.Api;
+using GrundsteuerPortal.Persistence;
 using GrundsteuerPortal.Persistence.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace GrundsteuerPortal.Tests;
@@ -122,6 +124,73 @@ public class ZertifikatTests : PersistenzTestBasis
         var pfxZurueck = await Repo.GetZertifikatPfxAsync();
         Assert.NotNull(pfxZurueck);
         Assert.Equal(pfx, pfxZurueck);
+    }
+
+    [Fact]
+    public async Task Repository_ZertifikatUeberlebtEinenNeuenKontext()
+    {
+        await Repo.InitialisierenAsync();
+        var (pfx, pin) = ErzeugeZertifikat("1234");
+        Assert.True((await Repo.SpeichereZertifikatAsync(new ZertifikatUploadDto
+        {
+            PfxBytes = pfx,
+            Pin = pin
+        })).Erfolg);
+
+        // Neuer DbContext auf derselben Datei - entspricht dem Neuladen nach einem Neustart.
+        var verbindung = Db.Database.GetConnectionString()!;
+        var optionen = new DbContextOptionsBuilder<GrundsteuerDbContext>().UseSqlite(verbindung).Options;
+        await using var zweiterContext = new GrundsteuerDbContext(optionen);
+        var zweitesRepo = new GrundsteuerRepository(zweiterContext, NullLogger<GrundsteuerRepository>.Instance);
+
+        var info = await zweitesRepo.GetZertifikatInfoAsync();
+        Assert.NotNull(info);
+        Assert.True(info!.Vorhanden);
+        Assert.Equal(pfx, await zweitesRepo.GetZertifikatPfxAsync());
+    }
+
+    [Fact]
+    public async Task Bestandsdatenbank_OhneZertifikatstabelle_WirdNachgezogen()
+    {
+        await Repo.InitialisierenAsync();
+
+        // Bestand simulieren: die Tabelle existiert noch nicht.
+        await Db.Database.ExecuteSqlRawAsync("DROP TABLE \"ElsterZertifikate\"");
+
+        await Repo.InitialisierenAsync();
+
+        var (pfx, pin) = ErzeugeZertifikat("1234");
+        var antwort = await Repo.SpeichereZertifikatAsync(new ZertifikatUploadDto
+        {
+            PfxBytes = pfx,
+            Pin = pin
+        });
+
+        Assert.True(antwort.Erfolg, $"{antwort.FehlerCode}: {antwort.Meldung}");
+        Assert.True((await Repo.GetZertifikatInfoAsync())!.Vorhanden);
+    }
+
+    [Fact]
+    public async Task Bestandsdatenbank_MitAlterZertifikatstabelle_BekommtFehlendeSpalten()
+    {
+        await Repo.InitialisierenAsync();
+
+        // Alte Tabelle ohne die später ergänzten Spalten.
+        await Db.Database.ExecuteSqlRawAsync("DROP TABLE \"ElsterZertifikate\"");
+        await Db.Database.ExecuteSqlRawAsync(
+            "CREATE TABLE \"ElsterZertifikate\" (\"Id\" TEXT NOT NULL PRIMARY KEY, \"Subject\" TEXT NULL)");
+
+        await Repo.InitialisierenAsync();
+
+        var (pfx, pin) = ErzeugeZertifikat("1234");
+        var antwort = await Repo.SpeichereZertifikatAsync(new ZertifikatUploadDto
+        {
+            PfxBytes = pfx,
+            Pin = pin
+        });
+
+        Assert.True(antwort.Erfolg, $"{antwort.FehlerCode}: {antwort.Meldung}");
+        Assert.Equal(pfx, await Repo.GetZertifikatPfxAsync());
     }
 
     [Fact]

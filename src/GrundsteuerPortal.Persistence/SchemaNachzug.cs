@@ -32,6 +32,7 @@ internal static class SchemaNachzug
         })
         {
             await StelleTabelleSicherAsync(db, tabelle, ct);
+            await StelleModellspaltenSicherAsync(db, tabelle, ct);
         }
 
         // Neue Spalten an der bestehenden Tabelle Meldungen.
@@ -87,6 +88,37 @@ internal static class SchemaNachzug
         foreach (var stmt in AnweisungenFuer(skript, tabelle))
         {
             await db.Database.ExecuteSqlRawAsync(MachIdempotent(stmt), ct);
+        }
+    }
+
+    /// <summary>
+    /// Ergänzt Spalten, die im Modell stehen, in einer bestehenden Tabelle aber fehlen. Ältere
+    /// Installationen haben Tabellen mit weniger Spalten; <c>EnsureCreated</c> ändert bestehende
+    /// Tabellen nicht, und ein fehlendes Feld fällt sonst erst beim Lesen oder Speichern auf
+    /// ("no such column"). Owned Types liegen in derselben Tabelle und werden mitgeprüft.
+    /// </summary>
+    private static async Task StelleModellspaltenSicherAsync(GrundsteuerDbContext db, string tabelle,
+        CancellationToken ct)
+    {
+        var typen = db.Model.GetEntityTypes()
+            .Where(e => string.Equals(e.GetTableName(), tabelle, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (var typ in typen)
+        {
+            foreach (var eigenschaft in typ.GetProperties())
+            {
+                var spalte = eigenschaft.GetColumnName();
+                if (string.IsNullOrWhiteSpace(spalte)) continue;
+
+                var sqlTyp = eigenschaft.ClrType == typeof(byte[]) ? "BLOB"
+                    : eigenschaft.ClrType == typeof(bool) || eigenschaft.ClrType == typeof(int)
+                      || eigenschaft.ClrType == typeof(long) || eigenschaft.ClrType == typeof(short)
+                        ? "INTEGER"
+                        : "TEXT";
+
+                await StelleSpalteSicherAsync(db, tabelle, spalte, sqlTyp, ct);
+            }
         }
     }
 
