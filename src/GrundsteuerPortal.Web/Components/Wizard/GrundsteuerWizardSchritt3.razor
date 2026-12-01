@@ -257,10 +257,36 @@
                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummer = wert; Sitzung.NeuValidieren(); })"
                               Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4" />
             </MudItem>
-            <MudItem xs="4" md="2">
-                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl"
-                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl = wert; Sitzung.NeuValidieren(); })"
-                              Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5" />
+            @if (!Sitzung.Meldung.Zusatzangaben.GemeinschaftImAusland)
+            {
+                <MudItem xs="4" md="2">
+                    <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl"
+                                  ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl = wert; Sitzung.NeuValidieren(); })"
+                                  Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5" />
+                </MudItem>
+            }
+            else
+            {
+                <MudItem xs="6" md="3">
+                    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftLand"
+                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftLand = wert; Sitzung.NeuValidieren(); })"
+                               Label="Land" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7413801">
+                        @foreach (var land in GrundsteuerPortal.Core.Api.Laender.Alle)
+                        {
+                            <MudSelectItem T="string?" Value="@land.Code">@($"{land.Bezeichnung} ({land.Code})")</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftAuslandsPlz"
+                                  ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftAuslandsPlz = wert; Sitzung.NeuValidieren(); })"
+                                  Label="PLZ (Ausland)" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="12" />
+                </MudItem>
+            }
+            <MudItem xs="12" md="2">
+                <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftImAusland"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftImAusland = wert; Sitzung.NeuValidieren(); })"
+                           Color="Color.Primary" Label="Ausland" />
             </MudItem>
             <MudItem xs="4" md="4">
                 <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftOrt"

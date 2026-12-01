@@ -466,6 +466,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void GemeinschaftAusland_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstGemeinschaft = true;
+        meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Dupont";
+        meldung.Zusatzangaben.GemeinschaftImAusland = true;
+        meldung.Zusatzangaben.GemeinschaftAuslandsPlz = "75001";
+        meldung.Zusatzangaben.GemeinschaftOrt = "Paris";
+        meldung.Zusatzangaben.GemeinschaftLand = "001";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7403901>75001</E7403901>", ergebnis.Xml);
+        Assert.Contains("<E7413801>001</E7413801>", ergebnis.Xml);
+        Assert.DoesNotContain("<E7413701>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

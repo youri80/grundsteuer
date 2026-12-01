@@ -79,6 +79,11 @@ public sealed class ZusatzangabenDto
     public string? GemeinschaftStrasse { get; set; }
     public string? GemeinschaftHausnummer { get; set; }
     public string? GemeinschaftPostleitzahl { get; set; }
+
+    /// <summary>Anschrift der Gemeinschaft im Ausland (E7403901/E7413801).</summary>
+    public bool GemeinschaftImAusland { get; set; }
+    public string? GemeinschaftAuslandsPlz { get; set; }
+    public string? GemeinschaftLand { get; set; }
     public string? GemeinschaftOrt { get; set; }
 
     // ---- Wohnungs-/Teileigentum ------------------------------------------------------------

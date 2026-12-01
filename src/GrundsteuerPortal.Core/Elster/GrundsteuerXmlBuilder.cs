@@ -230,8 +230,15 @@ public static partial class GrundsteuerXmlBuilder
         Feld(e, fach, "E7404592", z.GemeinschaftName2, hinweise, 25);
         Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
         Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
-        Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
+        if (!z.GemeinschaftImAusland)
+            Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
         Feld(e, fach, "E7413703", z.GemeinschaftOrt, hinweise, 25);
+        if (z.GemeinschaftImAusland)
+        {
+            Feld(e, fach, "E7403901", z.GemeinschaftAuslandsPlz, hinweise, 12);
+            if (Laender.IstGueltig(z.GemeinschaftLand))
+                Feld(e, fach, "E7413801", z.GemeinschaftLand, hinweise);
+        }
         return e;
     }
 
