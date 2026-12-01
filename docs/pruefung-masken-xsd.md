@@ -48,15 +48,13 @@ folgende Liste trennt Standardfall von Sonderfall.
 | Miteigentumsanteil am Flurstück fehlte in den Landesaufstellungen | `E7423517/18` in Hessen und der Aufstellung (BY/HH/NI); im Bundesmodell `E7410702/03` in GW1 |
 | Gemeinschaften fehlten | Schalter in Schritt 3 mit Name und Anschrift (`E7404591/92`, `E7413501–3703`), Ausgabe in GW1 vor den Eigentümern |
 | Wohnungs-/Teileigentum: Neueintragung fehlte | Datumsfeld `E7423601` (Zus_Angaben) |
+| Grundsteuer A: Befreiungen fehlten | eigener Katalog (Codes 6/16/17/18) und Select im Landwirtschafts-Editor, Ausgabe `GW3/Ang_Befreiung/Gesamt/E7431362` |
 
 Die Gebäudeangaben liegen als zusammenhängendes `Zusatzangaben`-Objekt in einer JSON-Spalte
 der Meldung – dreißig Einzelspalten wären für Felder, die nur im Bundesmodell gelten,
 unverhältnismäßig.
 
 ## Offene Lücken (Stand 01.12.2026)
-
-**Grundsteuer A:** Befreiungen der Anlage GW3 (`E7431362/1364`) fehlen; die Nutzungen und
-der Tierbestand sind vollständig.
 
 **Wohnraumförderung (BY/HH/NI):** Ablaufdaten der Förderzeiträume (`E7443501/3601`) und
 Wohnbaugesellschaft (`E7443701`).

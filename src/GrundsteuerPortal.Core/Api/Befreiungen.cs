@@ -28,3 +28,21 @@ public static class Befreiungen
     public static bool IstGueltig(string? code) =>
         !string.IsNullOrWhiteSpace(code) && Alle.Any(e => e.Code == code);
 }
+
+/// <summary>
+/// Befreiungen der Anlage GW3 (Land- und Forstwirtschaft) nach E7431362. Eigener Katalog,
+/// weil die Codes sich von denen des Grundvermögens unterscheiden (nur 6, 16, 17, 18).
+/// </summary>
+public static class BefreiungenGw3
+{
+    public static readonly IReadOnlyList<(string Code, string Bezeichnung)> Alle = new[]
+    {
+        ("6", "Grundbesitz der Religionsgesellschaften, die Körperschaften des öffentlichen Rechts sind"),
+        ("16", "Grundbesitz, der Lehr- oder Versuchszwecken dient (§ 6 Nr. 1 GrStG)"),
+        ("17", "Grundbesitz der Bundeswehr, ausländischer Streitkräfte oder internationaler militärischer Einrichtungen"),
+        ("18", "Grundbesitz, der unter § 4 Nr. 1 bis 4 GrStG fällt (§ 6 Nr. 3 GrStG)")
+    };
+
+    public static bool IstGueltig(string? code) =>
+        !string.IsNullOrWhiteSpace(code) && Alle.Any(e => e.Code == code);
+}

@@ -15,6 +15,21 @@
     Tierbestand) erklärt. Jedes Flurstück braucht mindestens eine Nutzung.
 </MudText>
 
+@* Befreiung der Anlage GW3 (E7431362) - eigener Code-Katalog für Land-/Forstwirtschaft. *@
+<MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.BefreiungArtGw3"
+           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.BefreiungArtGw3 = wert; Sitzung.NeuValidieren(); })"
+           Label="Steuerbefreiung (Anlage GW3)" Variant="Variant.Outlined" Margin="Margin.Dense"
+           HelperText="E7431362 – nur wenn der Betrieb befreit ist."
+           Class="mt-2" Style="max-width: 560px">
+    <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+    @foreach (var befreiuung in BefreiungenGw3.Alle)
+    {
+        <MudSelectItem T="string?" Value="@befreiuung.Code">
+            @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+        </MudSelectItem>
+    }
+</MudSelect>
+
 @foreach (var (flurstueck, index) in Sitzung.Meldung.Flurstuecke.Select((f, i) => (f, i)))
 {
     <MudPaper Class="pa-3 mb-2" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">

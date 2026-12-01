@@ -90,6 +90,14 @@ public static partial class GrundsteuerXmlBuilder
             grundsteuerwert.Add(liste);
         }
 
+        // Befreiung der Anlage GW3 (E7431362) - steht vor Ang_Grundsteuerwert.
+        if (BefreiungenGw3.IstGueltig(m.Zusatzangaben.BefreiungArtGw3))
+        {
+            gw3.Add(new XElement(fach + "Ang_Befreiung",
+                new XElement(fach + "Gesamt",
+                    new XElement(fach + "E7431362", m.Zusatzangaben.BefreiungArtGw3))));
+        }
+
         gw3.Add(grundsteuerwert);
         return gw3;
     }

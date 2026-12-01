@@ -198,6 +198,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gw3Befreiung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.Niedersachsen);
+        meldung.Grundstuecksart = Grundstuecksart.LandForstwirtschaft;
+        meldung.Zusatzangaben.BefreiungArtGw3 = "16";
+        meldung.Flurstuecke[0].Nutzungen.Add(new NutzungDto
+        {
+            Art = NutzungsartLuF.Landwirtschaft,
+            FlaecheM2 = 48000
+        });
+        meldung.Landwirtschaft = new LandwirtschaftDto { EigentumsflaecheM2 = 48000 };
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7431362>16</E7431362>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerNI", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

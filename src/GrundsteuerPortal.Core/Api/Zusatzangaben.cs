@@ -80,6 +80,9 @@ public sealed class ZusatzangabenDto
     // ---- Wohnungs-/Teileigentum ------------------------------------------------------------
     /// <summary>E7423601 - Antrag auf Neueintragung beim Grundbuchamt eingereicht am.</summary>
     public DateTime? AntragNeueintragungAm { get; set; }
+
+    /// <summary>E7431362 - Befreiung der Anlage GW3 (Land-/Forstwirtschaft), Code aus <see cref="BefreiungenGw3"/>.</summary>
+    public string? BefreiungArtGw3 { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>
