@@ -194,6 +194,36 @@ public class ZertifikatTests : PersistenzTestBasis
     }
 
     [Fact]
+    public async Task Zertifikat_NachKeyWechsel_BleibtVorhandenAberNichtLesbar()
+    {
+        await Repo.InitialisierenAsync();
+        var urspruenglicherKey = ZertifikatVerschluesselung.MasterKey;
+        try
+        {
+            var (pfx, pin) = ErzeugeZertifikat("1234");
+            Assert.True((await Repo.SpeichereZertifikatAsync(new ZertifikatUploadDto
+            {
+                PfxBytes = pfx,
+                Pin = pin
+            })).Erfolg);
+
+            // Neuer Master-Key (z. B. neues Secret beim Deployment).
+            ZertifikatVerschluesselung.MasterKey =
+                Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray());
+
+            // Die Info bleibt lesbar (keine Entschlüsselung), das PFX nicht mehr.
+            var info = await Repo.GetZertifikatInfoAsync();
+            Assert.True(info!.Vorhanden);
+            Assert.False(info.Lesbar);
+            Assert.Null(await Repo.GetZertifikatPfxAsync());
+        }
+        finally
+        {
+            ZertifikatVerschluesselung.MasterKey = urspruenglicherKey;
+        }
+    }
+
+    [Fact]
     public async Task Repository_FalschePin_SpeichertNichts()
     {
         await Repo.InitialisierenAsync();

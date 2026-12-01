@@ -132,10 +132,23 @@ public sealed class GrundsteuerService : IGrundsteuerApiService
 
         var pfx = await _repo.GetZertifikatPfxAsync(ct);
         if (pfx is null)
+        {
+            // Zwei Ursachen unterscheiden: kein Zertifikat hinterlegt ODER vorhanden, aber mit dem
+            // aktuellen Master-Key nicht entschlüsselbar (Key geändert). Sonst sucht der Anwender
+            // ein Zertifikat, das in der Datenbank liegt.
+            var info = await _repo.GetZertifikatInfoAsync(ct);
+            if (info is { Vorhanden: true })
+                return ApiResponse.Fehler(
+                    "Das hinterlegte Zertifikat lässt sich mit dem aktuellen Master-Key nicht "
+                    + "entschlüsseln. Wurde Datenbank__ZertifikatMasterKey geändert? Bitte das "
+                    + "Zertifikat im Bereich „Zertifikat“ erneut hinterlegen.",
+                    "ZERTIFIKAT_NICHT_LESBAR");
+
             return ApiResponse.Fehler(
                 "Es ist kein ELSTER-Zertifikat hinterlegt. Bitte im Bereich „Zertifikat“ ein "
                 + "Übermittlungszertifikat (.pfx/.p12) bereitstellen.",
                 "ZERTIFIKAT_FEHLT");
+        }
 
         try
         {

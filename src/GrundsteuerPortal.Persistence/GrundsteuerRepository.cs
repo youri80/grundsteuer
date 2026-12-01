@@ -564,6 +564,7 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
         return new ZertifikatInfoDto
         {
             Vorhanden = true,
+            Lesbar = IstLesbar(e.PfxVerschluesselt),
             Subject = e.Subject,
             Aussteller = e.Aussteller,
             GueltigBis = e.GueltigBis,
@@ -644,6 +645,20 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
             _logger.LogError(ex,
                 "Das gespeicherte Zertifikat lässt sich nicht entschlüsseln (Master-Key geändert?).");
             return null;
+        }
+    }
+
+    /// <summary>Prüft ohne Seiteneffekt, ob das Chiffrat mit dem aktuellen Key lesbar ist.</summary>
+    private static bool IstLesbar(byte[] geheim)
+    {
+        try
+        {
+            ZertifikatVerschluesselung.Entschluesseln(geheim);
+            return true;
+        }
+        catch (Exception ex) when (ex is CryptographicException or InvalidOperationException)
+        {
+            return false;
         }
     }
 

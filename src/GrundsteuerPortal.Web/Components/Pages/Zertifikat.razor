@@ -37,11 +37,30 @@
         <div class="d-flex align-center gap-2 mb-2">
             <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" Color="@(_info.IstGueltig ? Color.Success : Color.Error)" />
             <MudText Typo="Typo.h6">Hinterlegtes Zertifikat</MudText>
-            <MudChip T="string" Size="Size.Small"
-                     Color="@(_info.IstGueltig ? Color.Success : Color.Error)">
-                @(_info.IstGueltig ? "gültig" : "abgelaufen")
-            </MudChip>
+            @if (!_info.Lesbar)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Error">nicht lesbar</MudChip>
+            }
+            else
+            {
+                <MudChip T="string" Size="Size.Small"
+                         Color="@(_info.IstGueltig ? Color.Success : Color.Error)">
+                    @(_info.IstGueltig ? "gültig" : "abgelaufen")
+                </MudChip>
+            }
         </div>
+
+        @if (!_info.Lesbar)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="my-2">
+                <MudText Typo="Typo.body2">
+                    Das Zertifikat ist hinterlegt, lässt sich aber mit dem aktuellen Master-Key
+                    nicht entschlüsseln – eine Übermittlung ist damit nicht möglich. Wurde
+                    <code>Datenbank__ZertifikatMasterKey</code> geändert? Bitte das Zertifikat
+                    erneut hinterlegen.
+                </MudText>
+            </MudAlert>
+        }
 
         <MudGrid Spacing="2">
             <MudItem xs="12" md="8">

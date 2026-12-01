@@ -10,6 +10,12 @@ public sealed class ZertifikatInfoDto
     /// <summary>Gibt es überhaupt ein hinterlegtes Zertifikat?</summary>
     public bool Vorhanden { get; set; }
 
+    /// <summary>
+    /// Lässt sich der gespeicherte Inhalt mit dem aktuellen Master-Key entschlüsseln? Nach einem
+    /// Keywechsel bleibt das Zertifikat vorhanden, ist aber für die Übermittlung unbrauchbar.
+    /// </summary>
+    public bool Lesbar { get; set; }
+
     /// <summary>Subject des Zertifikats (z. B. "CN=Max Mustermann, O=...").
     public string? Subject { get; set; }
 
