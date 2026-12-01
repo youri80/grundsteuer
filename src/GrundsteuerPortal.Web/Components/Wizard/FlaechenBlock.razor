@@ -31,7 +31,8 @@
                              HelperText="Gewerbe, Büro, Lager – nur wenn vorhanden."
                              aria-label="Nutzfläche in Quadratmetern" />
         </MudItem>
-        @if (Sitzung.Meldung.Nutzflaeche is > 0)
+        @if (Sitzung.Meldung.Nutzflaeche is > 0
+             && Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert")
         {
             <MudItem xs="6" sm="3" md="2">
                 <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreitFlaeche"

@@ -35,12 +35,17 @@
                   aria-label="Flurstücknenner" />
 </MudItem>
 
-<MudItem xs="12" md="6">
-    <MudTextField T="string" Value="Sitzung.Meldung.Grundbuchblatt" ValueChanged="GrundbuchblattGeaendert"
-                  Label="Grundbuchblatt" Variant="Variant.Outlined"
-                  HelperText="Angabe aus dem Grundbuchauszug; im Erbbaurecht das Blatt des Erbbauberechtigten."
-                  aria-label="Grundbuchblatt" />
-</MudItem>
+@* Grundbuchblatt: E7401142 im Bundesmodell und in BW, E7423512 in BY/HH/NI -
+   Hessen kennt kein eigenes Feld dafür. *@
+@if (Sitzung.Meldung.BundeslandInfo.Datenart != "GrundsteuerHE")
+{
+    <MudItem xs="12" md="6">
+        <MudTextField T="string" Value="Sitzung.Meldung.Grundbuchblatt" ValueChanged="GrundbuchblattGeaendert"
+                      Label="Grundbuchblatt" Variant="Variant.Outlined"
+                      HelperText="Angabe aus dem Grundbuchauszug; im Erbbaurecht das Blatt des Erbbauberechtigten."
+                      aria-label="Grundbuchblatt" />
+    </MudItem>
+}
 
 <MudItem xs="12" md="6">
     <MudText Typo="Typo.body2">

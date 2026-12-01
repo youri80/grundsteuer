@@ -38,18 +38,22 @@
     </MudItem>
 }
 
-<MudItem xs="12" sm="6" md="4">
-    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.VerguenstigungArt"
-               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
-               Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense"
-               HelperText="E7441201 – z. B. Wohnraumförderung oder Wohnungsbaugesellschaft."
-               aria-label="Vergünstigung">
-        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
-        @foreach (var verg in GrundsteuerPortal.Core.Api.Verguenstigungen.Alle)
-        {
-            <MudSelectItem T="string?" Value="@verg.Code">
-                @($"{verg.Code} – {verg.Bezeichnung}")
-            </MudSelectItem>
-        }
-    </MudSelect>
-</MudItem>
+@* Die Vergünstigung (E7441201) gibt es nur im Bundesmodell und in Hessen. *@
+@if (Sitzung.Meldung.BundeslandInfo.Datenart is "Grundsteuerwert" or "GrundsteuerHE")
+{
+    <MudItem xs="12" sm="6" md="4">
+        <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.VerguenstigungArt"
+                   ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+                   Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   HelperText="E7441201 – z. B. Wohnraumförderung oder Wohnungsbaugesellschaft."
+                   aria-label="Vergünstigung">
+            <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+            @foreach (var verg in GrundsteuerPortal.Core.Api.Verguenstigungen.Alle)
+            {
+                <MudSelectItem T="string?" Value="@verg.Code">
+                    @($"{verg.Code} – {verg.Bezeichnung}")
+                </MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+}
