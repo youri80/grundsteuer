@@ -58,6 +58,22 @@ public sealed class BeispieldatenDienst
 
         ziel.Flurstuecke = vorlage.Flurstuecke;
         ziel.Eigentuemer = vorlage.Eigentuemer;
+
+        // Der Betrieb erklärt ausschließlich für juristische Personen: Firmenname in Zeile 1,
+        // keine IdNr (die wird für juristische Personen nicht übermittelt).
+        for (var i = 0; i < ziel.Eigentuemer.Count; i++)
+        {
+            var eigentuemer = ziel.Eigentuemer[i];
+            eigentuemer.Art = EigentuemerArt.JuristischePerson;
+            eigentuemer.Anrede = Anrede.Firma;
+            eigentuemer.Vorname = null;
+            eigentuemer.Name = ziel.Eigentuemer.Count == 1
+                ? "Beispiel Grundbesitz GmbH"
+                : $"Beispiel Grundbesitz {i + 1} GmbH";
+            eigentuemer.IdNummer = null;
+            eigentuemer.WirtschaftsIdNr = $"DE12345678{i % 10}";
+        }
+
         ziel.Zusatzangaben = vorlage.Zusatzangaben;
 
         // Identifikation nur ergänzen, nichts Überschriebenes verlieren.

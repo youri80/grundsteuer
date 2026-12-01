@@ -68,9 +68,12 @@ Automatisch geprüft (`JsonUndPersistenzRoundtrip_ErhaltenAlleEingaben`, sechs M
 | DTO → Entity → DTO | `Zusatzangaben`, Lage, Flurstücke und Eigentümer vollständig – **außer der IdNr** |
 | XML aus gespeicherter Meldung | **unvollständig**: `E7404519` fehlt, weil die IdNr bewusst nur als Hash gespeichert wird |
 
-**Offener Punkt:** Eine gespeicherte Meldung ist ohne erneute Eingabe der IdNr nicht sendefähig.
-Die Sicherheitsentscheidung („IdNr nie im Klartext") ist eingehalten; für den Versand müsste die
-IdNr entweder verschlüsselt persistiert oder beim Senden abgefragt werden.
+**Erledigt:** Der Betrieb erklärt ausschließlich für **juristische Personen**. Damit ist die IdNr
+kein Thema mehr – sie ist nur bei natürlichen Personen Erklärungsinhalt und wird bei juristischen
+Personen weder erfasst (das Feld erscheint im Wizard nicht) noch übermittelt (`E7404519` bleibt
+leer, auch wenn ein Altwert gesetzt ist). Die Firma steht dafür in `E7404513` (Zeile 1), die Anrede
+ist `07`, der Ausweis erfolgt über `E7404595` (Wirtschafts-IdNr) oder `E7404573` (Steuernummer).
+Die Persistenz speichert die IdNr weiterhin nur als Hash – für juristische Personen irrelevant.
 
 Dabei gefunden und behoben: `Erg_Angaben` stand in BY, HH und NI vor den Eigentümern, das Schema
 verlangt den Block dort **danach** – jedes XML dieser drei Länder war schema-invalid.

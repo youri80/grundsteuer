@@ -301,7 +301,9 @@ public static class MeldungsValidator
                             $"Eigentümer {index + 1}: {idNr.Meldung}", "§ 139 AO"));
                 }
             }
-            else if (string.IsNullOrWhiteSpace(e.Steuernummer) && string.IsNullOrWhiteSpace(e.IdNummer))
+            else if (string.IsNullOrWhiteSpace(e.Steuernummer)
+                     && string.IsNullOrWhiteSpace(e.WirtschaftsIdNr)
+                     && string.IsNullOrWhiteSpace(e.IdNummer))
             {
                 hinweise.Add(Fehler($"{praefix}.Steuernummer",
                     $"Eigentümer {index + 1}: Für juristische Personen ist die Steuernummer oder die "

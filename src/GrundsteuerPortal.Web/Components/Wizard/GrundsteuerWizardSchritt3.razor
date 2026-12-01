@@ -101,16 +101,19 @@
                     </MudItem>
                 }
 
-                <MudItem xs="12" sm="6" md="4">
-                    <MudTextField T="string" Value="eigentuemer.IdNummer"
-                                  ValueChanged="wert => IdNrGeaendert(eigentuemer, wert)"
-                                  Label="Steuer-Identifikationsnummer"
-                                  Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="11" Immediate="false"
-                                  HelperText="11-stellig; steht auf dem Einkommensteuerbescheid."
-                                  Error="@IdNrFehler(eigentuemer)"
-                                  ErrorText="@IdNrFehlertext(eigentuemer)"
-                                  aria-label="@($"Identifikationsnummer Eigentümer {i + 1}")" />
-                </MudItem>
+                @if (eigentuemer.Art == EigentuemerArt.NatuerlichePerson)
+                {
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField T="string" Value="eigentuemer.IdNummer"
+                                      ValueChanged="wert => IdNrGeaendert(eigentuemer, wert)"
+                                      Label="Steuer-Identifikationsnummer"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="11" Immediate="false"
+                                      HelperText="11-stellig; steht auf dem Einkommensteuerbescheid."
+                                      Error="@IdNrFehler(eigentuemer)"
+                                      ErrorText="@IdNrFehlertext(eigentuemer)"
+                                      aria-label="@($"Identifikationsnummer Eigentümer {i + 1}")" />
+                    </MudItem>
+                }
 
                 @if (eigentuemer.Art != EigentuemerArt.NatuerlichePerson)
                 {

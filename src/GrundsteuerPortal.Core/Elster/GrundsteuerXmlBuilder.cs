@@ -411,11 +411,14 @@ public static partial class GrundsteuerXmlBuilder
             Feld(element, fach, ElsterFeld.Beteiligter, nummer.ToString(CultureInfo.InvariantCulture), hinweise);
 
             // Werte je Feldkennung sammeln und in der Reihenfolge der Datenart ausgeben.
+            // Natürliche Personen: Vorname (Zeile 1) + Name (Zeile 2) + IdNr.
+            // Juristische Personen und Gesellschaften: Firma in Zeile 1, keine IdNr.
+            var istNatuerlichePerson = x.Art == EigentuemerArt.NatuerlichePerson;
             var werte = new Dictionary<string, (string? Wert, int MaxLaenge)>
             {
                 [ElsterFeld.EigentuemerAnrede] = (ElsterWerte.AnredeCode(x.Anrede, x.Art), 0),
-                [ElsterFeld.EigentuemerVorname] = (x.Art == EigentuemerArt.NatuerlichePerson ? x.Vorname : null, 25),
-                [ElsterFeld.EigentuemerName] = (x.Name, 25),
+                [ElsterFeld.EigentuemerVorname] = (istNatuerlichePerson ? x.Vorname : x.Name, 25),
+                [ElsterFeld.EigentuemerName] = (istNatuerlichePerson ? x.Name : null, 25),
                 [ElsterFeld.EigentuemerGeburtsdatum] = (x.Geburtsdatum is null ? null : ElsterWerte.Datum(x.Geburtsdatum.Value), 0),
                 [ElsterFeld.EigentuemerStrasse] = (x.Strasse, 25),
                 [ElsterFeld.EigentuemerHausnummer] = (x.Hausnummer, 4),
@@ -428,14 +431,18 @@ public static partial class GrundsteuerXmlBuilder
                     (ElsterWerte.IstElsterSteuernummer(x.Steuernummer, m.Bundesland) ? ElsterFormate.NurZiffern(x.Steuernummer) : null, 0),
                 [ElsterFeld.EigentuemerWirtschaftsIdNr] =
                     (x.Art == EigentuemerArt.JuristischePerson ? ElsterWerte.WirtschaftsIdNr(x.WirtschaftsIdNr) : null, 11),
-                [ElsterFeld.EigentuemerIdNr] = (ElsterWerte.IstEchteIdNr(x.IdNummer) ? ElsterFormate.NurZiffern(x.IdNummer) : null, 0)
+                [ElsterFeld.EigentuemerIdNr] =
+                    (istNatuerlichePerson && ElsterWerte.IstEchteIdNr(x.IdNummer)
+                        ? ElsterFormate.NurZiffern(x.IdNummer) : null, 0)
             };
 
             if (x.Steuernummer is not null && werte[ElsterFeld.EigentuemerSteuernummer].Wert is null)
                 hinweise.Add($"Steuernummer des Eigentümers \"{x.Name}\" entspricht nicht dem 13-stelligen " +
                              "ELSTER-Format und wurde nicht übernommen.");
 
-            if (werte[ElsterFeld.EigentuemerIdNr].Wert is null)
+            // Die IdNr ist nur bei natürlichen Personen Erklärungsinhalt; juristische Personen
+            // weisen sich über Wirtschafts-IdNr oder Steuernummer aus.
+            if (istNatuerlichePerson && werte[ElsterFeld.EigentuemerIdNr].Wert is null)
                 hinweise.Add($"Identifikationsnummer des Eigentümers \"{x.Name}\" liegt nicht im Klartext vor " +
                              "(nur Hash und letzte drei Stellen) - E7404519 bleibt leer, ELSTER verlangt sie aber.");
 

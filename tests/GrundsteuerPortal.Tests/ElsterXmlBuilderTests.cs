@@ -792,6 +792,30 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void JuristischePerson_WirdOhneIdNrUndMitFirmaUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        foreach (var eigentuemer in meldung.Eigentuemer)
+        {
+            eigentuemer.Art = EigentuemerArt.JuristischePerson;
+            eigentuemer.Anrede = Anrede.Firma;
+            eigentuemer.Vorname = null;
+            eigentuemer.Name = "Beispiel Grundbesitz GmbH";
+            eigentuemer.IdNummer = "02476291358"; // absichtlich gesetzt - darf nicht ins XML
+            eigentuemer.WirtschaftsIdNr = "DE123456789";
+        }
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen()).Xml;
+
+        Assert.Contains("<E7404510>07</E7404510>", xml);
+        Assert.Contains("<E7404513>Beispiel Grundbesitz GmbH</E7404513>", xml);
+        Assert.Contains("<E7404595>DE123456789</E7404595>", xml);
+        Assert.DoesNotContain("<E7404519>", xml);
+        var fehler = Validiere("Grundsteuerwert", xml);
+        Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
