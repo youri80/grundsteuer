@@ -65,6 +65,13 @@ public static partial class GrundsteuerXmlBuilder
             fachdaten.Add(BaueGw2(meldung, info, fach, hinweise));
         }
 
+        // Baden-Württemberg: Anlage GW4 (Befreiung, Vergünstigung, Denkmal).
+        if (info.Datenart == "GrundsteuerBW")
+        {
+            var gw4 = BaueGw4Bw(meldung, fach);
+            if (gw4.HasElements) fachdaten.Add(gw4);
+        }
+
         fachdaten.Add(BaueVorsatz(meldung, info, opt, fach, hinweise));
 
         var ticket = opt.NutzdatenTicket
@@ -430,6 +437,31 @@ public static partial class GrundsteuerXmlBuilder
     // =============================================================================================
     //  Vorsatz - Steuerkopf des Nutzdatenblocks
     // =============================================================================================
+
+    /// <summary>Anlage GW4 (Baden-Württemberg): Befreiung, Vergünstigung und Denkmal.</summary>
+    private static XElement BaueGw4Bw(GrundsteuerMeldungDto m, XNamespace fach)
+    {
+        var z = m.Zusatzangaben;
+        var gw4 = new XElement(fach + "GW4");
+
+        if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt))
+        {
+            gw4.Add(new XElement(fach + "Befreiung",
+                new XElement(fach + "Gesamt",
+                    new XElement(fach + "E7401362", z.Gw4BefreiungArt))));
+        }
+
+        var gesamt = new XElement(fach + "Gesamt");
+        if (!string.IsNullOrWhiteSpace(z.Gw4VerguenstigungArt))
+            gesamt.Add(new XElement(fach + "E7440401", z.Gw4VerguenstigungArt));
+        if (z.Gw4Baudenkmal)
+            gesamt.Add(new XElement(fach + "E7421365", "1"));
+
+        if (gesamt.HasElements)
+            gw4.Add(new XElement(fach + "Verguenstigung", gesamt));
+
+        return gw4;
+    }
 
     private static XElement BaueVorsatz(GrundsteuerMeldungDto m, BundeslandInfo info, ElsterXmlOptionen opt,
         XNamespace fach, List<string> hinweise)

@@ -280,6 +280,22 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gw4_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.BadenWuerttemberg);
+        meldung.Zusatzangaben.Gw4BefreiungArt = "6";
+        meldung.Zusatzangaben.Gw4VerguenstigungArt = "3";
+        meldung.Zusatzangaben.Gw4Baudenkmal = true;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7401362>6</E7401362>", ergebnis.Xml);
+        Assert.Contains("<E7440401>3</E7440401>", ergebnis.Xml);
+        Assert.Contains("<E7421365>1</E7421365>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBW", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

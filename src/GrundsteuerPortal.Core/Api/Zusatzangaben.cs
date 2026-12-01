@@ -113,6 +113,16 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7401190 - Grundstück/Betrieb erstreckt sich über mehrere hebeberechtigte Gemeinden.</summary>
     public bool BetriebInMehrerenGemeinden { get; set; }
+
+    // ---- Anlage GW4 (Baden-Württemberg) -----------------------------------------------------
+    /// <summary>E7401362 - Nummer der Nutzungsart bei Befreiung (GW4).</summary>
+    public string? Gw4BefreiungArt { get; set; }
+
+    /// <summary>E7440401 - Nummer der Vergünstigung bei Wohnraumförderung (GW4).</summary>
+    public string? Gw4VerguenstigungArt { get; set; }
+
+    /// <summary>E7421365 - Baudenkmal im Sinne des Denkmalschutzgesetzes (GW4).</summary>
+    public bool Gw4Baudenkmal { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

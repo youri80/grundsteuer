@@ -287,6 +287,51 @@
         <WohnraumfoerderungEditor />
     }
 
+    @if (Sitzung.Meldung.BundeslandInfo.Datenart == "GrundsteuerBW")
+    {
+        <MudPaper Class="pa-3 mt-4" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+            <MudText Typo="Typo.overline">Anlage GW4 – Befreiung und Vergünstigung</MudText>
+            <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+                Nur ausfüllen, wenn eine Befreiung, eine Ermäßigung nach dem Landesgrundsteuergesetz
+                oder ein Baudenkmal vorliegt.
+            </MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="4">
+                    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4BefreiungArt"
+                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4BefreiungArt = wert; Sitzung.NeuValidieren(); })"
+                               Label="Befreiung (Nutzungsart)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               HelperText="E7401362">
+                        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                        @foreach (var befreiung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                        {
+                            <MudSelectItem T="string?" Value="@befreiung.Code">
+                                @($"{befreiung.Code} – {befreiung.Bezeichnung}")
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungArt"
+                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+                               Label="Vergünstigung Wohnraumförderung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               HelperText="E7440401">
+                        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                        <MudSelectItem T="string?" Value="@("1")">1 – Förderzusage nach § 40 Abs. 4 Nr. 3/4 LGrStG</MudSelectItem>
+                        <MudSelectItem T="string?" Value="@("2")">2 – Förderzusage nach § 40 Abs. 4 Nr. 1/2 LGrStG</MudSelectItem>
+                        <MudSelectItem T="string?" Value="@("3")">3 – Wohnungsbaugesellschaft (Abs. 5 Nr. 1)</MudSelectItem>
+                        <MudSelectItem T="string?" Value="@("4")">4 – Wohnungsbaugesellschaft (Abs. 5 Nr. 2)</MudSelectItem>
+                        <MudSelectItem T="string?" Value="@("5")">5 – Genossenschaft (Abs. 5 Nr. 3)</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.Gw4Baudenkmal"
+                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4Baudenkmal = wert; Sitzung.NeuValidieren(); })"
+                               Color="Color.Primary" Label="Baudenkmal (E7421365)" />
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
     <MudItem xs="12">
         <MudText Typo="Typo.overline">Weitere Flurstücke der wirtschaftlichen Einheit</MudText>
         <MudText Typo="Typo.caption" Class="text-secondary mb-2">
