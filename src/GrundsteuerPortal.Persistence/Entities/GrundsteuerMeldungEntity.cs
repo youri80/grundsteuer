@@ -76,6 +76,12 @@ public class GrundsteuerMeldungEntity
     public bool IstDenkmalgeschuetzt { get; set; }
     public bool IstSozialerWohnungsbau { get; set; }
 
+    /// <summary>
+    /// Gebäudeangaben (Wohn-/Nichtwohngebäude) und Entwicklungszustand als JSON. Bewusst eine
+    /// Spalte statt dreißig: die Felder gehören fachlich zusammen und ändern sich mit dem Modell.
+    /// </summary>
+    public string? ZusatzangabenJson { get; set; }
+
     /// <summary>Lageadresse des Grundstücks (Owned Type, Same-Table).</summary>
     public LageAdresse Lage { get; set; } = new();
 

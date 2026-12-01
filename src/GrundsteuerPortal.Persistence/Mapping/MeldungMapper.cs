@@ -3,6 +3,8 @@ using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Persistence.Entities;
 using GrundsteuerPortal.Persistence.Security;
 
+using System.Text.Json;
+
 namespace GrundsteuerPortal.Persistence.Mapping;
 
 /// <summary>
@@ -14,6 +16,14 @@ namespace GrundsteuerPortal.Persistence.Mapping;
 /// </summary>
 public static class MeldungMapper
 {
+    private static readonly JsonSerializerOptions ZusatzJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Liest die Zusatzangaben; ein fehlender oder leerer Wert ergibt ein leeres Objekt.</summary>
+    private static ZusatzangabenDto LiesZusatzangaben(string? json) =>
+        string.IsNullOrWhiteSpace(json)
+            ? new ZusatzangabenDto()
+            : JsonSerializer.Deserialize<ZusatzangabenDto>(json, ZusatzJson) ?? new ZusatzangabenDto();
+
     // -----------------------------------------------------------------------------------------
     //  Entity -> DTO
     // -----------------------------------------------------------------------------------------
@@ -52,6 +62,7 @@ public static class MeldungMapper
             Wohnlage = e.Wohnlage,
             IstDenkmalgeschuetzt = e.IstDenkmalgeschuetzt,
             IstSozialerWohnungsbau = e.IstSozialerWohnungsbau,
+            Zusatzangaben = LiesZusatzangaben(e.ZusatzangabenJson),
 
             Lage = new AdresseDto
             {
@@ -222,6 +233,7 @@ public static class MeldungMapper
         e.Wohnlage = dto.Wohnlage;
         e.IstDenkmalgeschuetzt = dto.IstDenkmalgeschuetzt;
         e.IstSozialerWohnungsbau = dto.IstSozialerWohnungsbau;
+        e.ZusatzangabenJson = JsonSerializer.Serialize(dto.Zusatzangaben, ZusatzJson);
 
         e.Lage.Strasse = dto.Lage.Strasse;
         e.Lage.Hausnummer = dto.Lage.Hausnummer;

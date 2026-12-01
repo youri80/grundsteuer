@@ -1,0 +1,148 @@
+@using GrundsteuerPortal.Core.Api
+@using GrundsteuerPortal.Core.Domain
+@using GrundsteuerPortal.Web.Services
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Gebäudeangaben des Bundesmodells: Wohngebäude (Größenklassen, Baujahr, Kernsanierung,
+   Abbruch, Garagen), Nichtwohngebäude (Gebäudeart, Bruttogrundfläche) und der
+   Entwicklungszustand unbebauter Grundstücke. Erscheint nur in der Datenart Grundsteuerwert. *@
+
+<MudItem xs="12">
+    <MudDivider Class="my-1" />
+    <MudText Typo="Typo.overline" Class="mt-2">Gebäude (Anlage GW2)</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+        Angaben zum Gebäude. Für ein Geschäftsgrundstück den Nichtwohngebäude-Block ausfüllen,
+        für Wohngebäude die Flächen nach Größenklassen.
+    </MudText>
+</MudItem>
+
+@if (Sitzung.Meldung.Grundstuecksart == Grundstuecksart.Unbebaut)
+{
+    <MudItem xs="12" sm="6" md="4">
+        <MudSelect T="string?" Value="@Z.Entwicklungszustand"
+                   ValueChanged="@(wert => { Z.Entwicklungszustand = wert; Sitzung.NeuValidieren(); })"
+                   Label="Entwicklungszustand" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   HelperText="E7403051 – nur bei unbebauten Grundstücken.">
+            <MudSelectItem T="string?" Value="@((string?)null)">Kein abweichender Zustand</MudSelectItem>
+            <MudSelectItem T="string?" Value="@("1")">1 – Bauerwartungsland</MudSelectItem>
+            <MudSelectItem T="string?" Value="@("2")">2 – Rohbauland</MudSelectItem>
+        </MudSelect>
+    </MudItem>
+}
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSwitch T="bool" Value="@(Z.Vor1949Bezugsfertig == true)"
+               ValueChanged="@(wert => { Z.Vor1949Bezugsfertig = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary" Label="Vor 1949 erstmalig bezugsfertig" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="2">
+    <MudNumericField T="int?" Value="@Z.KernsanierungJahr"
+                     ValueChanged="@(wert => { Z.KernsanierungJahr = wert; Sitzung.NeuValidieren(); })"
+                     Label="Kernsanierung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Min="1900" Max="2100" Format="N0" HelperText="Jahr" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="2">
+    <MudNumericField T="int?" Value="@Z.AbbruchverpflichtungJahr"
+                     ValueChanged="@(wert => { Z.AbbruchverpflichtungJahr = wert; Sitzung.NeuValidieren(); })"
+                     Label="Abbruch bis" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Min="1900" Max="2100" Format="N0" HelperText="Jahr" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="2">
+    <MudNumericField T="int?" Value="@Z.Garagenstellplaetze"
+                     ValueChanged="@(wert => { Z.Garagenstellplaetze = wert; Sitzung.NeuValidieren(); })"
+                     Label="Garagen" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Min="0" Format="N0" HelperText="Stellplätze" />
+</MudItem>
+
+@* ---- Wohnflächen nach Größenklassen ------------------------------------------------------ *@
+<MudItem xs="12">
+    <MudText Typo="Typo.subtitle2" Class="mt-2">Wohnflächen nach Größenklassen</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary">
+        Anzahl der Wohnungen und ihre Gesamtfläche je Klasse (E7403131/32, E7403141/42,
+        E7403151/52). Die Summe ergibt die Wohnfläche.
+    </MudText>
+</MudItem>
+
+@foreach (var klasse in Klassen)
+{
+    <MudItem xs="6" sm="3" md="2">
+        <MudNumericField T="int?" Value="@klasse.Anzahl()"
+                         ValueChanged="@(wert => { klasse.SetzeAnzahl(wert); Sitzung.NeuValidieren(); })"
+                         Label="@($"{klasse.Titel} – Anzahl")" Variant="Variant.Outlined"
+                         Margin="Margin.Dense" Min="0" Format="N0" />
+    </MudItem>
+    <MudItem xs="6" sm="3" md="2">
+        <MudNumericField T="decimal?" Value="@klasse.Flaeche()"
+                         ValueChanged="@(wert => { klasse.SetzeFlaeche(wert); Sitzung.NeuValidieren(); })"
+                         Label="@($"{klasse.Titel} – m²")" Variant="Variant.Outlined"
+                         Margin="Margin.Dense" Min="0" Format="N0" />
+    </MudItem>
+}
+
+@* ---- Nichtwohngebäude --------------------------------------------------------------------- *@
+<MudItem xs="12">
+    <MudDivider Class="my-2" />
+    <MudSwitch T="bool" Value="@Z.IstNichtwohngebaeude"
+               ValueChanged="@(wert => { Z.IstNichtwohngebaeude = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary" Label="Nichtwohngebäude (Geschäftsgrundstück, Betriebsgebäude)" />
+</MudItem>
+
+@if (Z.IstNichtwohngebaeude)
+{
+    <MudItem xs="12" sm="6" md="6">
+        <MudSelect T="string?" Value="@Z.Gebaeudeart"
+                   ValueChanged="@(wert => { Z.Gebaeudeart = wert; Sitzung.NeuValidieren(); })"
+                   Label="Gebäudeart" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   HelperText="E7403212 – der Code wird übermittelt.">
+            @foreach (var art in Gebaeudearten.Alle)
+            {
+                <MudSelectItem T="string?" Value="@art.Code">@($"{art.Code} – {art.Bezeichnung}")</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudTextField T="string" Value="@Z.LageplanNummer"
+                      ValueChanged="@(wert => { Z.LageplanNummer = wert; Sitzung.NeuValidieren(); })"
+                      Label="Lageplan-Nr." Variant="Variant.Outlined" Margin="Margin.Dense"
+                      MaxLength="8" HelperText="E7403210" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudNumericField T="int?" Value="@Z.BaujahrNichtwohn"
+                         ValueChanged="@(wert => { Z.BaujahrNichtwohn = wert; Sitzung.NeuValidieren(); })"
+                         Label="Baujahr" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="1800" Max="2100" Format="N0" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudNumericField T="int?" Value="@Z.KernsanierungNichtwohnJahr"
+                         ValueChanged="@(wert => { Z.KernsanierungNichtwohnJahr = wert; Sitzung.NeuValidieren(); })"
+                         Label="Kernsanierung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="1900" Max="2100" Format="N0" HelperText="Jahr" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudNumericField T="int?" Value="@Z.AbbruchNichtwohnJahr"
+                         ValueChanged="@(wert => { Z.AbbruchNichtwohnJahr = wert; Sitzung.NeuValidieren(); })"
+                         Label="Abbruch bis" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="1900" Max="2100" Format="N0" HelperText="Jahr" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudNumericField T="decimal?" Value="@Z.Bruttogrundflaeche"
+                         ValueChanged="@(wert => { Z.Bruttogrundflaeche = wert; Sitzung.NeuValidieren(); })"
+                         Label="Bruttogrundfläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" />
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="2">
+        <MudNumericField T="decimal?" Value="@Z.Zivilschutzflaeche"
+                         ValueChanged="@(wert => { Z.Zivilschutzflaeche = wert; Sitzung.NeuValidieren(); })"
+                         Label="davon Zivilschutz" Variant="Variant.Outlined" Margin="Margin.Dense"
+                         Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" />
+    </MudItem>
+}

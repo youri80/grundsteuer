@@ -1,0 +1,78 @@
+namespace GrundsteuerPortal.Core.Api;
+
+/// <summary>
+/// Modellspezifische Zusatzangaben, die nicht zu den Kernfeldern der Meldung gehören:
+/// Gebäudeangaben im Bundesmodell (Wohn- und Nichtwohngebäude) und der Entwicklungszustand
+/// unbebauter Grundstücke. Sie liegen bewusst als zusammenhängendes Objekt vor - die Zahl
+/// der Einzelfelder würde sonst dreißig Spalten in der Meldungstabelle erfordern.
+/// </summary>
+public sealed class ZusatzangabenDto
+{
+    // ---- Wohngebäude (Bundesmodell, Ang_Wohn) ---------------------------------------------
+    /// <summary>E7403113 - das Gebäude war vor 1949 erstmalig bezugsfertig.</summary>
+    public bool? Vor1949Bezugsfertig { get; set; }
+
+    /// <summary>E7403115 - Jahr, in dem eine Kernsanierung abgeschlossen wurde.</summary>
+    public int? KernsanierungJahr { get; set; }
+
+    /// <summary>E7403116 - Jahr, bis zu dem eine Abbruchverpflichtung besteht.</summary>
+    public int? AbbruchverpflichtungJahr { get; set; }
+
+    /// <summary>E7403171 - Anzahl der Garagen-/Tiefgaragenstellplätze.</summary>
+    public int? Garagenstellplaetze { get; set; }
+
+    /// <summary>Wohnflächen nach Größenklassen (E7403131/32, E7403141/42, E7403151/52).</summary>
+    public WohnflaechenDto Wohnflaechen { get; set; } = new();
+
+    // ---- Nichtwohngebäude (Bundesmodell, AngabenNichtwohn) --------------------------------
+    public bool IstNichtwohngebaeude { get; set; }
+
+    /// <summary>E7403212 - Code aus <see cref="Gebaeudearten"/>.</summary>
+    public string? Gebaeudeart { get; set; }
+
+    /// <summary>E7403210 - (Lageplan-)Nummer.</summary>
+    public string? LageplanNummer { get; set; }
+
+    /// <summary>E7403220 - Baujahr des Nichtwohngebäudes.</summary>
+    public int? BaujahrNichtwohn { get; set; }
+
+    /// <summary>E7403221 - Kernsanierung abgeschlossen im Jahr.</summary>
+    public int? KernsanierungNichtwohnJahr { get; set; }
+
+    /// <summary>E7403222 - Abbruchverpflichtung im Jahr.</summary>
+    public int? AbbruchNichtwohnJahr { get; set; }
+
+    /// <summary>E7403230 - Bruttogrundfläche in m².</summary>
+    public decimal? Bruttogrundflaeche { get; set; }
+
+    /// <summary>E7403241 - davon für den Zivilschutz in m².</summary>
+    public decimal? Zivilschutzflaeche { get; set; }
+
+    // ---- Unbebaute Grundstücke -------------------------------------------------------------
+    /// <summary>E7403051 - 1 Bauerwartungsland, 2 Rohbauland; leer = kein abweichender Zustand.</summary>
+    public string? Entwicklungszustand { get; set; }
+}
+
+/// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>
+public sealed class WohnflaechenDto
+{
+    public int? AnzahlUnter60 { get; set; }
+    public decimal? FlaecheUnter60 { get; set; }
+
+    public int? Anzahl60Bis100 { get; set; }
+    public decimal? Flaeche60Bis100 { get; set; }
+
+    public int? AnzahlAb100 { get; set; }
+    public decimal? FlaecheAb100 { get; set; }
+
+    /// <summary>E7403121/22 - weitere Wohnräume, die keiner Klasse zugeordnet werden.</summary>
+    public int? AnzahlWeitere { get; set; }
+    public decimal? FlaecheWeitere { get; set; }
+
+    public bool HatKlassen =>
+        AnzahlUnter60 is not null || FlaecheUnter60 is not null
+        || Anzahl60Bis100 is not null || Flaeche60Bis100 is not null
+        || AnzahlAb100 is not null || FlaecheAb100 is not null;
+
+    public bool HatWeitere => AnzahlWeitere is not null || FlaecheWeitere is not null;
+}

@@ -80,25 +80,75 @@ public static partial class GrundsteuerXmlBuilder
             hinweise.Add("Bodenrichtwert fehlt - im Bundesmodell ist er Pflichtangabe (E7403011).");
 
         grund.Add(flaeche);
+
+        // Unbebaute Grundstücke: abweichender Entwicklungszustand (E7403051).
+        if (m.Grundstuecksart == Grundstuecksart.Unbebaut
+            && !string.IsNullOrWhiteSpace(m.Zusatzangaben.Entwicklungszustand))
+        {
+            grund.Add(new XElement(fach + "Entw_Zust",
+                new XElement(fach + ElsterFeld.Entwicklungszustand,
+                    m.Zusatzangaben.Entwicklungszustand)));
+        }
+
         gw2.Add(grund);
 
         // Gebäudeflächen: das Bundesmodell fragt Wohnflächen je Größenklasse und Nutzflächen je Raum.
+        var z = m.Zusatzangaben;
         var wohn = new XElement(fach + "Ang_Wohn");
+
+        if (z.Vor1949Bezugsfertig == true)
+            Feld(wohn, fach, ElsterFeld.Vor1949Bezugsfertig, "1", hinweise);
 
         if (m.Baujahr is not null)
             Feld(wohn, fach, ElsterFeld.Baujahr, ElsterWerte.Jahr(m.Baujahr.Value), hinweise);
 
-        if (m.Wohnflaeche is > 0m && m.Wohnflaeche is not null)
+        if (z.KernsanierungJahr is not null)
+            Feld(wohn, fach, ElsterFeld.KernsanierungJahr,
+                ElsterWerte.Jahr(z.KernsanierungJahr.Value), hinweise);
+
+        if (z.AbbruchverpflichtungJahr is not null)
+            Feld(wohn, fach, ElsterFeld.AbbruchverpflichtungJahr,
+                ElsterWerte.Jahr(z.AbbruchverpflichtungJahr.Value), hinweise);
+
+        if (z.Garagenstellplaetze is not null)
         {
-            var durchschnitt = new XElement(fach + "Ang_Durchschn",
+            wohn.Add(new XElement(fach + "Garagen",
+                new XElement(fach + ElsterFeld.Garagenstellplaetze,
+                    z.Garagenstellplaetze.Value.ToString(CultureInfo.InvariantCulture))));
+        }
+
+        var wf = z.Wohnflaechen;
+        if (wf.HatKlassen || wf.HatWeitere)
+        {
+            var durchschnitt = new XElement(fach + "Ang_Durchschn");
+            Wohnklasse(durchschnitt, fach, "Wohn_unter60", ElsterFeld.WohnUnter60Anzahl,
+                ElsterFeld.WohnUnter60Flaeche, wf.AnzahlUnter60, wf.FlaecheUnter60, hinweise);
+            Wohnklasse(durchschnitt, fach, "Wohn_60bis100", ElsterFeld.Wohn60Bis100Anzahl,
+                ElsterFeld.Wohn60Bis100Flaeche, wf.Anzahl60Bis100, wf.Flaeche60Bis100, hinweise);
+            Wohnklasse(durchschnitt, fach, "Wohn_ab100", ElsterFeld.WohnAb100Anzahl,
+                ElsterFeld.WohnAb100Flaeche, wf.AnzahlAb100, wf.FlaecheAb100, hinweise);
+
+            if (wf.HatWeitere)
+            {
+                var weitere = new XElement(fach + "Weitere_Wohn");
+                if (wf.AnzahlWeitere is not null)
+                    Feld(weitere, fach, ElsterFeld.WeitereWohnraeumeAnzahl,
+                        wf.AnzahlWeitere.Value.ToString(CultureInfo.InvariantCulture), hinweise);
+                if (wf.FlaecheWeitere is not null)
+                    Feld(weitere, fach, ElsterFeld.WeitereWohnraeumeFlaeche,
+                        ElsterWerte.Ganzzahl(wf.FlaecheWeitere.Value), hinweise);
+                durchschnitt.Add(weitere);
+            }
+
+            if (durchschnitt.HasElements) wohn.Add(durchschnitt);
+        }
+        else if (m.Wohnflaeche is > 0m && m.Wohnflaeche is not null)
+        {
+            // Fallback für Meldungen, die noch keine Größenklassen pflegen.
+            wohn.Add(new XElement(fach + "Ang_Durchschn",
                 new XElement(fach + "Weitere_Wohn",
                     new XElement(fach + ElsterFeld.WeitereWohnraeumeFlaeche,
-                        ElsterWerte.Ganzzahl(m.Wohnflaeche.Value))));
-            wohn.Add(durchschnitt);
-
-            hinweise.Add("Wohnfläche wurde als Gesamtfläche in \"weitere Wohnräume\" (E7403122) eingetragen. " +
-                         "Das Formular erwartet sie getrennt nach Größenklassen (<60, 60–100, ≥100 m²) und " +
-                         "zusätzlich die Anzahl der Wohnräume (E7403121).");
+                        ElsterWerte.Ganzzahl(m.Wohnflaeche.Value)))));
         }
 
         if (m.Nutzflaeche is > 0m && m.Nutzflaeche is not null)
@@ -118,6 +168,36 @@ public static partial class GrundsteuerXmlBuilder
 
         if (wohn.HasElements) gw2.Add(wohn);
 
+        // Nichtwohngebäude haben einen eigenen Block (E7403210-3241) - erst mit Gebäudeart
+        // und Bruttogrundfläche ist ein Geschäftsgrundstück vollständig erklärt.
+        if (z.IstNichtwohngebaeude)
+        {
+            var nw = new XElement(fach + "AngabenNichtwohn");
+            if (!string.IsNullOrWhiteSpace(z.LageplanNummer))
+                Feld(nw, fach, ElsterFeld.NichtwohnLageplanNummer, z.LageplanNummer.Trim(), hinweise, 8);
+            if (Gebaeudearten.IstGueltig(z.Gebaeudeart))
+                Feld(nw, fach, ElsterFeld.NichtwohnGebaeudeart, z.Gebaeudeart, hinweise);
+            if (z.BaujahrNichtwohn is not null)
+                Feld(nw, fach, ElsterFeld.NichtwohnBaujahr,
+                    ElsterWerte.Jahr(z.BaujahrNichtwohn.Value), hinweise);
+            if (z.KernsanierungNichtwohnJahr is not null)
+                Feld(nw, fach, ElsterFeld.NichtwohnKernsanierung,
+                    ElsterWerte.Jahr(z.KernsanierungNichtwohnJahr.Value), hinweise);
+            if (z.AbbruchNichtwohnJahr is not null)
+                Feld(nw, fach, ElsterFeld.NichtwohnAbbruch,
+                    ElsterWerte.Jahr(z.AbbruchNichtwohnJahr.Value), hinweise);
+            if (z.Bruttogrundflaeche is not null)
+                Feld(nw, fach, ElsterFeld.NichtwohnBruttogrundflaeche,
+                    ElsterWerte.Ganzzahl(z.Bruttogrundflaeche.Value), hinweise);
+            if (z.Zivilschutzflaeche is not null)
+                Feld(nw, fach, ElsterFeld.NichtwohnZivilschutz,
+                    ElsterWerte.Ganzzahl(z.Zivilschutzflaeche.Value), hinweise);
+
+            if (nw.HasElements) gw2.Add(nw);
+            else hinweise.Add("Nichtwohngebäude ist markiert, aber ohne Gebäudeart und Fläche - "
+                              + "der Block bleibt leer.");
+        }
+
         if (m.Wohnlage is not null)
             hinweise.Add("Wohnlage hat in keiner Datenart ein ELSTER-Feld; die Wohnlage berücksichtigt " +
                          "das Finanzamt aus eigenen Daten.");
@@ -127,10 +207,22 @@ public static partial class GrundsteuerXmlBuilder
                          "Bodenrichtwertdatenbank der Finanzverwaltung.");
     }
 
+    /// <summary>Eine Wohnflächen-Größenklasse: Anzahl und Gesamtfläche mit ihren Feldkennungen.</summary>
+    private static void Wohnklasse(XElement eltern, XNamespace fach, string element,
+        string anzahlFeld, string flaecheFeld, int? anzahl, decimal? flaeche, List<string> hinweise)
+    {
+        if (anzahl is null && flaeche is null) return;
+        var e = new XElement(fach + element);
+        if (anzahl is not null)
+            Feld(e, fach, anzahlFeld, anzahl.Value.ToString(CultureInfo.InvariantCulture), hinweise);
+        if (flaeche is not null)
+            Feld(e, fach, flaecheFeld, ElsterWerte.Ganzzahl(flaeche.Value), hinweise);
+        eltern.Add(e);
+    }
+
     // =============================================================================================
     //  Baden-Württemberg (modifiziertes Bodenwertmodell)
     // =============================================================================================
-
     private static void Gw2BadenWuerttemberg(XElement gw2, GrundsteuerMeldungDto m, XNamespace fach,
         List<string> hinweise)
     {

@@ -91,6 +91,26 @@ public static class ElsterFeld
     /// <summary>Art der Vergünstigung im Bundesmodell (1/2 = Wohnraumförderung).</summary>
     public const string VerguenstigungWohnraumfoerderung = "E7441201";
 
+    // ---- GW2 Bundesmodell: Wohngebäude ---------------------------------------------------------
+    public const string Vor1949Bezugsfertig = "E7403113";
+    public const string KernsanierungJahr = "E7403115";
+    public const string AbbruchverpflichtungJahr = "E7403116";
+    public const string WohnUnter60Anzahl = "E7403131";
+    public const string WohnUnter60Flaeche = "E7403132";
+    public const string Wohn60Bis100Anzahl = "E7403141";
+    public const string Wohn60Bis100Flaeche = "E7403142";
+    public const string WohnAb100Anzahl = "E7403151";
+    public const string WohnAb100Flaeche = "E7403152";
+
+    // ---- GW2 Bundesmodell: Nichtwohngebäude ----------------------------------------------------
+    public const string NichtwohnLageplanNummer = "E7403210";
+    public const string NichtwohnGebaeudeart = "E7403212";
+    public const string NichtwohnBaujahr = "E7403220";
+    public const string NichtwohnKernsanierung = "E7403221";
+    public const string NichtwohnAbbruch = "E7403222";
+    public const string NichtwohnBruttogrundflaeche = "E7403230";
+    public const string NichtwohnZivilschutz = "E7403241";
+
     // ---- GW2 Baden-Württemberg ----------------------------------------------------------------
     public const string BwBebautUndWohnzwecke = "E7421322";     // Ja/Nein: bebaut und überwiegend zu Wohnzwecken genutzt
 

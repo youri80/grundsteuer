@@ -129,7 +129,8 @@ public sealed class GrundsteuerMeldungDto
     public bool IstDenkmalgeschuetzt { get; set; }
     public bool IstSozialerWohnungsbau { get; set; }
 
-    /// <summary>Mehrere Flurstücke je wirtschaftlicher Einheit (§ 5 Abs. 1 HGrStG, Zeilen 9-21 GW-1).</summary>
+    /// <summary>Gebäudeangaben und Entwicklungszustand (Bundesmodell); siehe <see cref="ZusatzangabenDto"/>.</summary>
+    public ZusatzangabenDto Zusatzangaben { get; set; } = new();
     public List<FlurstueckDto> Flurstuecke { get; set; } = new();
 
     public AdresseDto Lage { get; set; } = new();

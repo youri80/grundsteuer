@@ -43,6 +43,7 @@ internal static class SchemaNachzug
         await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_Eigentumsflaeche", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_VerpachteteFlaeche", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_ZugepachteteFlaeche", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Meldungen", "ZusatzangabenJson", "TEXT", ct);
 
         // Eigene Wirtschafts-IdNr an der Person (früher im Sammelfeld "Steuernummer").
         await StelleSpalteSicherAsync(db, "Personen", "WirtschaftsIdNr", "TEXT", ct);

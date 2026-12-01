@@ -81,6 +81,57 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Nichtwohngebaeude_WirdVollstaendigUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Grundstuecksart = Grundstuecksart.Geschaeftsgrundstueck;
+        meldung.Zusatzangaben.IstNichtwohngebaeude = true;
+        meldung.Zusatzangaben.Gebaeudeart = "3";
+        meldung.Zusatzangaben.BaujahrNichtwohn = 1985;
+        meldung.Zusatzangaben.Bruttogrundflaeche = 1200;
+        meldung.Zusatzangaben.Zivilschutzflaeche = 40;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7403212>3</E7403212>", ergebnis.Xml);
+        Assert.Contains("<E7403220>1985</E7403220>", ergebnis.Xml);
+        Assert.Contains("<E7403230>1200</E7403230>", ergebnis.Xml);
+        Assert.Contains("<E7403241>40</E7403241>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
+    public void WohnflaechenGroessenklassen_WerdenUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.Wohnflaechen.AnzahlUnter60 = 2;
+        meldung.Zusatzangaben.Wohnflaechen.FlaecheUnter60 = 95;
+        meldung.Zusatzangaben.Wohnflaechen.AnzahlAb100 = 1;
+        meldung.Zusatzangaben.Wohnflaechen.FlaecheAb100 = 130;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7403131>2</E7403131>", ergebnis.Xml);
+        Assert.Contains("<E7403132>95</E7403132>", ergebnis.Xml);
+        Assert.Contains("<E7403151>1</E7403151>", ergebnis.Xml);
+        Assert.Contains("<E7403152>130</E7403152>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
+    public void Entwicklungszustand_BeiUnbebautemGrundstueck()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Grundstuecksart = Grundstuecksart.Unbebaut;
+        meldung.Zusatzangaben.Entwicklungszustand = "1";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7403051>1</E7403051>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

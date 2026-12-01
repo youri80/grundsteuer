@@ -224,7 +224,13 @@
             }
         </MudItem>
     }
+    }
 
+    @* Gebäudeangaben des Bundesmodells (Wohn-/Nichtwohngebäude, Größenklassen). *@
+    @if (Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
+         && Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+    {
+        <GebaeudeEditor />
     }
 
     <MudItem xs="12">
