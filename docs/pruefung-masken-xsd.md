@@ -68,19 +68,18 @@ Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** – jetzt nachgeho
 
 | Modell | Schemafelder | vom Builder referenziert | Quote |
 |---|---:|---:|---:|
-| Bundesmodell | 245 | 156 | 63,7 % |
-| Baden-Württemberg | 182 | 135 | 74,2 % |
-| Bayern | 206 | 144 | 69,9 % |
+| Bundesmodell | 245 | 193 | 78,8 % |
+| Baden-Württemberg | 182 | 142 | 78,0 % |
+| Bayern | 206 | 151 | 73,3 % |
 | Hessen | 179 | 120 | 67,0 % |
-| Hamburg | 202 | 141 | 69,8 % |
-| Niedersachsen | 209 | 146 | 69,9 % |
-| **Gesamt** | **1223** | **842** | **68,8 %** |
+| Hamburg | 202 | 148 | 73,3 % |
+| Niedersachsen | 209 | 153 | 73,2 % |
+| **Gesamt** | **1223** | **907** | **74,2 %** |
 
 Die Quote zählt Feldkennungen, die der Builder überhaupt schreiben kann – nicht die Felder
-eines konkreten Falls. Die 89 offenen Felder des Bundesmodells verteilen sich auf
-`Ang_Wohn` (34, überwiegend alternative Flächenklassen), `Unterschrift` (10) und
-`Empfangsv` (7, Verfahrensfelder ohne Eingabe), `Eigentuemer` (9), `Erbbaurecht` (8),
-`Ang_Gemeinschaften` (6), `AngabenNichtwohn` (4) und `Erg_Angaben` (3).
+eines konkreten Falls. Die 52 offenen Felder des Bundesmodells sind überwiegend
+`Unterschrift` (10) und `Empfangsv` (7, Verfahrensfelder ohne Eingabe), Auslands-/Postfach­varianten
+und die weitere Nutzflächen-Aufteilung.
 
 ### Historische Liste (erledigt)
 
