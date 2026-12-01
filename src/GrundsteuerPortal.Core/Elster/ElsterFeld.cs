@@ -46,6 +46,7 @@ public static class ElsterFeld
     public const string EigentuemerHausnummer = "E7404525";
     public const string EigentuemerHausnummerZusatz = "E7404526";
     public const string EigentuemerPostleitzahl = "E7404540";
+    public const string EigentuemerAuslandsPostleitzahl = "E7404520";
     public const string EigentuemerOrt = "E7404522";
     public const string EigentuemerLand = "E7404530";
     public const string EigentuemerFinanzamt = "E7404574";      // Wohnsitz-/Betriebsstätten-Finanzamt

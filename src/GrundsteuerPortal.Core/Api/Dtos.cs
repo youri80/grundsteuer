@@ -235,6 +235,13 @@ public sealed class EigentuemerDto
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
     public string Postleitzahl { get; set; } = string.Empty;
+
+    /// <summary>Anschrift liegt im Ausland - dann E7404520 statt E7404540.</summary>
+    public bool ImAusland { get; set; }
+
+    /// <summary>Postleitzahl bei Auslandsanschrift (E7404520).</summary>
+    public string? AuslandsPostleitzahl { get; set; }
+
     public string Ort { get; set; } = string.Empty;
     public string? Land { get; set; } = "Deutschland";
     public DateTime? Geburtsdatum { get; set; }

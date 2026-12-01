@@ -449,6 +449,23 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void EigentuemerAuslandsanschrift_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        foreach (var eigentuemer in meldung.Eigentuemer)
+        {
+            eigentuemer.ImAusland = true;
+            eigentuemer.AuslandsPostleitzahl = "75001";
+        }
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7404520>75001</E7404520>", ergebnis.Xml);
+        Assert.DoesNotContain("<E7404540>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

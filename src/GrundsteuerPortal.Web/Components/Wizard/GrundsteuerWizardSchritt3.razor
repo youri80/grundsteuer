@@ -152,14 +152,31 @@
                                   Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense"
                                   aria-label="@($"Hausnummer Eigentümer {i + 1}")" />
                 </MudItem>
-                <MudItem xs="6" sm="3" md="2">
-                    <MudTextField T="string" Value="eigentuemer.Postleitzahl"
-                                  ValueChanged="wert => PlzGeaendert(eigentuemer, wert)"
-                                  Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5"
-                                  Immediate="false"
-                                  Error="@PlzFehler(eigentuemer)"
-                                  ErrorText="@PlzFehlertext(eigentuemer)"
-                                  aria-label="@($"Postleitzahl Eigentümer {i + 1}")" />
+                @if (!eigentuemer.ImAusland)
+                {
+                    <MudItem xs="6" sm="3" md="2">
+                        <MudTextField T="string" Value="eigentuemer.Postleitzahl"
+                                      ValueChanged="wert => PlzGeaendert(eigentuemer, wert)"
+                                      Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5"
+                                      Immediate="false"
+                                      Error="@PlzFehler(eigentuemer)"
+                                      ErrorText="@PlzFehlertext(eigentuemer)"
+                                      aria-label="@($"Postleitzahl Eigentümer {i + 1}")" />
+                    </MudItem>
+                }
+                else
+                {
+                    <MudItem xs="6" sm="3" md="2">
+                        <MudTextField T="string" Value="@eigentuemer.AuslandsPostleitzahl"
+                                      ValueChanged="@(wert => { eigentuemer.AuslandsPostleitzahl = wert; Sitzung.NeuValidieren(); })"
+                                      Label="PLZ (Ausland)" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="12"
+                                      HelperText="E7404520" />
+                    </MudItem>
+                }
+                <MudItem xs="12" sm="3" md="2">
+                    <MudSwitch T="bool" Value="@eigentuemer.ImAusland"
+                               ValueChanged="@(wert => { eigentuemer.ImAusland = wert; Sitzung.NeuValidieren(); })"
+                               Color="Color.Primary" Label="Ausland" />
                 </MudItem>
                 <MudItem xs="12" sm="6" md="3">
                     <MudTextField T="string" Value="eigentuemer.Ort"

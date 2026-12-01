@@ -48,6 +48,8 @@ internal static class SchemaNachzug
         // Eigene Wirtschafts-IdNr an der Person (früher im Sammelfeld "Steuernummer").
         await StelleSpalteSicherAsync(db, "Personen", "WirtschaftsIdNr", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Eigentuemer", "WirtschaftsIdNr", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Eigentuemer", "ImAusland", "INTEGER NOT NULL DEFAULT 0", ct);
+        await StelleSpalteSicherAsync(db, "Eigentuemer", "AuslandsPostleitzahl", "TEXT", ct);
 
         // Identifikationsfelder am Bestand (ganz links in der Übersicht).
         await StelleSpalteSicherAsync(db, "Wirtschaftseinheiten", "ProfitCenter", "TEXT", ct);

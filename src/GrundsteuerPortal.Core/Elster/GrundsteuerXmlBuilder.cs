@@ -337,7 +337,8 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt, ElsterFeld.EigentuemerLand,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerFinanzamt, ElsterFeld.EigentuemerSteuernummer
         },
         Familie.Hessen => new[]
@@ -345,7 +346,8 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerAnrede, ElsterFeld.EigentuemerTitel,
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt, ElsterFeld.EigentuemerLand,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerFinanzamt, ElsterFeld.EigentuemerSteuernummer,
             ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr
         },
@@ -354,7 +356,8 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerAnrede, ElsterFeld.EigentuemerTitel, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt, ElsterFeld.EigentuemerLand,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerSteuernummer, ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr
         }
     };
@@ -383,7 +386,8 @@ public static partial class GrundsteuerXmlBuilder
                 [ElsterFeld.EigentuemerGeburtsdatum] = (x.Geburtsdatum is null ? null : ElsterWerte.Datum(x.Geburtsdatum.Value), 0),
                 [ElsterFeld.EigentuemerStrasse] = (x.Strasse, 25),
                 [ElsterFeld.EigentuemerHausnummer] = (x.Hausnummer, 4),
-                [ElsterFeld.EigentuemerPostleitzahl] = (ElsterFormate.NurZiffern(x.Postleitzahl), 5),
+                [ElsterFeld.EigentuemerPostleitzahl] = (x.ImAusland ? null : ElsterFormate.NurZiffern(x.Postleitzahl), 5),
+                [ElsterFeld.EigentuemerAuslandsPostleitzahl] = (x.ImAusland ? x.AuslandsPostleitzahl : null, 12),
                 [ElsterFeld.EigentuemerOrt] = (x.Ort, 25),
                 [ElsterFeld.EigentuemerLand] = (null, 0),
                 [ElsterFeld.EigentuemerSteuernummer] =
