@@ -444,7 +444,8 @@ public static partial class GrundsteuerXmlBuilder
         var z = m.Zusatzangaben;
         var gw4 = new XElement(fach + "GW4");
 
-        if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt) || z.Befreiungsflaechen.Count > 0)
+        if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt) || z.Befreiungsflaechen.Count > 0
+            || Befreiungen.IstGueltig(z.Gw4BefreiungNichtAbgrenzbarArt))
         {
             var befreiuung = new XElement(fach + "Befreiung");
 
@@ -471,6 +472,12 @@ public static partial class GrundsteuerXmlBuilder
 
                 if (grundbesitz.HasElements)
                     befreiuung.Add(new XElement(fach + "Abgrenzbar", grundbesitz));
+            }
+
+            if (Befreiungen.IstGueltig(z.Gw4BefreiungNichtAbgrenzbarArt))
+            {
+                befreiuung.Add(new XElement(fach + "Nicht_abgrenzbar",
+                    new XElement(fach + "E7440301", z.Gw4BefreiungNichtAbgrenzbarArt)));
             }
 
             gw4.Add(befreiuung);

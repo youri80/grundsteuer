@@ -345,6 +345,20 @@
                                ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4Baudenkmal = wert; Sitzung.NeuValidieren(); })"
                                Color="Color.Primary" Label="Baudenkmal (E7421365)" />
                 </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4BefreiungNichtAbgrenzbarArt"
+                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4BefreiungNichtAbgrenzbarArt = wert; Sitzung.NeuValidieren(); })"
+                               Label="Befreiung – nicht abgrenzbar" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               HelperText="E7440301 – Nutzungsart ohne Flächenzuordnung.">
+                        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                        @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                        {
+                            <MudSelectItem T="string?" Value="@befreiuung.Code">
+                                @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
             </MudGrid>
 
             <MudText Typo="Typo.caption" Class="text-secondary mt-3">

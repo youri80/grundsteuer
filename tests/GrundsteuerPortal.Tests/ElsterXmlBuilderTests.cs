@@ -328,6 +328,18 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gw4NichtAbgrenzbar_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.BadenWuerttemberg);
+        meldung.Zusatzangaben.Gw4BefreiungNichtAbgrenzbarArt = "9";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7440301>9</E7440301>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBW", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

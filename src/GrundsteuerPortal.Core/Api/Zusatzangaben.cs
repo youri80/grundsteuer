@@ -129,6 +129,9 @@ public sealed class ZusatzangabenDto
 
     /// <summary>Abgrenzbare Befreiungsflächen (GW4: Befreiung/Abgrenzbar/Grundbesitz/Einz).</summary>
     public List<BefreiungsflaecheDto> Befreiungsflaechen { get; set; } = new();
+
+    /// <summary>E7440301 - Nutzungsart der Befreiung, soweit nicht abgrenzbar (GW4).</summary>
+    public string? Gw4BefreiungNichtAbgrenzbarArt { get; set; }
 }
 
 /// <summary>Eine abgrenzbare Befreiungsfläche: Bezeichnung/Lage, Fläche und Nutzungsart.</summary>
