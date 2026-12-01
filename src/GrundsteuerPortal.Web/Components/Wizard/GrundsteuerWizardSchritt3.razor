@@ -117,10 +117,18 @@
                     <MudItem xs="12" sm="6" md="4">
                         <MudTextField T="string" Value="eigentuemer.Steuernummer"
                                       ValueChanged="wert => FeldGeaendert(eigentuemer, e => e.Steuernummer = wert)"
-                                      Label="Steuernummer / Wirtschafts-IdNr."
+                                      Label="Steuernummer"
                                       Variant="Variant.Outlined" Margin="Margin.Dense"
-                                      HelperText="Bei juristischen Personen statt der IdNr."
+                                      HelperText="13-stellig, wie beim Finanzamt geführt."
                                       aria-label="@($"Steuernummer Eigentümer {i + 1}")" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudTextField T="string" Value="eigentuemer.WirtschaftsIdNr"
+                                      ValueChanged="wert => FeldGeaendert(eigentuemer, e => e.WirtschaftsIdNr = wert)"
+                                      Label="Wirtschafts-IdNr."
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="20"
+                                      HelperText="Falls vergeben (optional); E7404595."
+                                      aria-label="@($"Wirtschafts-IdNr Eigentümer {i + 1}")" />
                     </MudItem>
                 }
 

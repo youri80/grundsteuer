@@ -230,6 +230,7 @@ public sealed class EigentuemerDto
     public string? IdNummer { get; set; }
 
     public string? Steuernummer { get; set; }
+    public string? WirtschaftsIdNr { get; set; }
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
     public string Postleitzahl { get; set; } = string.Empty;

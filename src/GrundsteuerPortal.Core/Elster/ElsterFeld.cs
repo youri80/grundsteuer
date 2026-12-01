@@ -88,6 +88,9 @@ public static class ElsterFeld
     public const string NutzflaechenSumme = "E7423162";
     public const string Baudenkmal = "E7421365";
 
+    /// <summary>Art der Vergünstigung im Bundesmodell (1/2 = Wohnraumförderung).</summary>
+    public const string VerguenstigungWohnraumfoerderung = "E7441201";
+
     // ---- GW2 Baden-Württemberg ----------------------------------------------------------------
     public const string BwBebautUndWohnzwecke = "E7421322";     // Ja/Nein: bebaut und überwiegend zu Wohnzwecken genutzt
 

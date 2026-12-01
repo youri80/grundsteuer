@@ -95,6 +95,7 @@ public static class MeldungAusEinheit
                 Vorname = person.Vorname,
                 IdNummer = person.IdNummer,
                 Steuernummer = person.Steuernummer,
+                WirtschaftsIdNr = person.WirtschaftsIdNr,
                 Strasse = person.Strasse,
                 Hausnummer = person.Hausnummer,
                 Postleitzahl = person.Postleitzahl,

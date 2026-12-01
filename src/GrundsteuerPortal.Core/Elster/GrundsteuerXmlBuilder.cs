@@ -351,6 +351,8 @@ public static partial class GrundsteuerXmlBuilder
                 [ElsterFeld.EigentuemerLand] = (null, 0),
                 [ElsterFeld.EigentuemerSteuernummer] =
                     (ElsterWerte.IstElsterSteuernummer(x.Steuernummer, m.Bundesland) ? ElsterFormate.NurZiffern(x.Steuernummer) : null, 0),
+                [ElsterFeld.EigentuemerWirtschaftsIdNr] =
+                    (x.Art == EigentuemerArt.JuristischePerson ? ElsterWerte.WirtschaftsIdNr(x.WirtschaftsIdNr) : null, 11),
                 [ElsterFeld.EigentuemerIdNr] = (ElsterWerte.IstEchteIdNr(x.IdNummer) ? ElsterFormate.NurZiffern(x.IdNummer) : null, 0)
             };
 

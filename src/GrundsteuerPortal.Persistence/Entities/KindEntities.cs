@@ -99,6 +99,9 @@ public class EigentuemerEntity
     public string? IdNrLetzteDrei { get; set; }
 
     public string? Steuernummer { get; set; }
+
+    /// <summary>Wirtschafts-Identifikationsnummer (E7404595) - nur bei juristischen Personen.</summary>
+    public string? WirtschaftsIdNr { get; set; }
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
     public string Postleitzahl { get; set; } = string.Empty;

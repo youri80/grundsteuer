@@ -150,4 +150,18 @@ public static class ElsterWerte
 
     /// <summary>Kürzel des Bundeslandes, wie es GW3 und einzelne Länderfelder erwarten.</summary>
     public static string BundeslandKuerzel(Bundesland land) => land.KurzName();
+
+    /// <summary>
+    /// Wirtschafts-Identifikationsnummer (E7404595): 11 Zeichen, „DE" plus neun Ziffern.
+    /// Anders als die IdNr wird sie nicht auf Ziffern reduziert - das Schema verlangt das
+    /// vollständige Kennzeichen mit Länderpräfix.
+    /// </summary>
+    public static string? WirtschaftsIdNr(string? wert)
+    {
+        if (string.IsNullOrWhiteSpace(wert)) return null;
+        var v = wert.Trim().Replace(" ", string.Empty).ToUpperInvariant();
+        return v.Length == 11 && v.StartsWith("DE", StringComparison.Ordinal) && v[2..].All(char.IsDigit)
+            ? v
+            : null;
+    }
 }

@@ -52,6 +52,35 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void SozialerWohnungsbau_WirdAlsVerguenstigungUebermittelt()
+    {
+        // Vorher wurde der Schalter in der Maske erfasst, aber nicht ins XML geschrieben.
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.IstSozialerWohnungsbau = true;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7441201>1</E7441201>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
+    public void JuristischePerson_UebernimmtWirtschaftsIdNr()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        var eigentuemer = meldung.Eigentuemer[0];
+        eigentuemer.Art = EigentuemerArt.JuristischePerson;
+        eigentuemer.Name = "Beispiel Verwaltungs GmbH";
+        eigentuemer.Vorname = null;
+        eigentuemer.WirtschaftsIdNr = "DE123456789";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.True(ergebnis.Xml.Contains("<E7404595>DE123456789</E7404595>"), ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

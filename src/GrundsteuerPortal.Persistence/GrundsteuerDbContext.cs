@@ -317,6 +317,7 @@ public class GrundsteuerDbContext : DbContext
             e.Property(x => x.IdNrHash).HasMaxLength(64);
             e.Property(x => x.IdNrLetzteDrei).HasMaxLength(3);
             e.Property(x => x.Steuernummer).HasMaxLength(20);
+            e.Property(x => x.WirtschaftsIdNr).HasMaxLength(20);
             e.Property(x => x.Strasse).HasMaxLength(120).HasDefaultValue(string.Empty);
             e.Property(x => x.Hausnummer).HasMaxLength(20).HasDefaultValue(string.Empty);
             e.Property(x => x.Postleitzahl).HasMaxLength(10).HasDefaultValue(string.Empty);

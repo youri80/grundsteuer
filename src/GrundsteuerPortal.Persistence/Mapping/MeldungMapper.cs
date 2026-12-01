@@ -115,6 +115,7 @@ public static class MeldungMapper
                     : $"…{x.IdNrLetzteDrei}",
 
                 Steuernummer = x.Steuernummer,
+                WirtschaftsIdNr = x.WirtschaftsIdNr,
                 Strasse = x.Strasse,
                 Hausnummer = x.Hausnummer,
                 Postleitzahl = x.Postleitzahl,
@@ -291,6 +292,7 @@ public static class MeldungMapper
                 IdNrHash = istPlatzhalter ? null : vorhandenerHash,
                 IdNrLetzteDrei = istPlatzhalter ? x.IdNummer![1..] : IdNrHasher.LetzteDrei(x.IdNummer),
                 Steuernummer = x.Steuernummer,
+                WirtschaftsIdNr = x.WirtschaftsIdNr,
                 Strasse = x.Strasse,
                 Hausnummer = x.Hausnummer,
                 Postleitzahl = x.Postleitzahl,

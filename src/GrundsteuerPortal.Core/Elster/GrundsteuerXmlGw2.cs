@@ -58,11 +58,14 @@ public static partial class GrundsteuerXmlBuilder
         Feld(grundstuecksart, fach, ElsterFeld.Grundstuecksart, art, hinweise);
         gw2.Add(grundstuecksart);
 
-        if (m.IstDenkmalgeschuetzt)
+        if (m.IstDenkmalgeschuetzt || m.IstSozialerWohnungsbau)
         {
-            gw2.Add(new XElement(fach + "Ang_Verguenstigung",
-                new XElement(fach + "Gesamt",
-                    new XElement(fach + ElsterFeld.Baudenkmal, "1"))));
+            var gesamt = new XElement(fach + "Gesamt");
+            if (m.IstDenkmalgeschuetzt)
+                gesamt.Add(new XElement(fach + ElsterFeld.Baudenkmal, "1"));
+            if (m.IstSozialerWohnungsbau)
+                gesamt.Add(new XElement(fach + ElsterFeld.VerguenstigungWohnraumfoerderung, "1"));
+            gw2.Add(new XElement(fach + "Ang_Verguenstigung", gesamt));
         }
 
         var grund = new XElement(fach + "Ang_Grund");
