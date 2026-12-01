@@ -254,14 +254,16 @@ public class ElsterXmlBuilderTests
         var meldung = Meldung(Bundesland.NordrheinWestfalen);
         meldung.Zusatzangaben.VertreterVorname = "Hans";
         meldung.Zusatzangaben.VertreterName = "Müller";
-        meldung.Zusatzangaben.VertreterStrasse = "Hauptstraße 5";
+        meldung.Zusatzangaben.VertreterStrasse = "Hauptstraße";
+        meldung.Zusatzangaben.VertreterHausnummer = "5";
         meldung.Zusatzangaben.VertreterPostleitzahl = "40217";
         meldung.Zusatzangaben.VertreterOrt = "Düsseldorf";
 
         var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
 
         Assert.Contains("<E7415301>Müller</E7415301>", ergebnis.Xml);
-        Assert.Contains("<E7415401>Hauptstraße 5</E7415401>", ergebnis.Xml);
+        Assert.Contains("<E7415401>Hauptstraße</E7415401>", ergebnis.Xml);
+        Assert.Contains("<E7415501>5</E7415501>", ergebnis.Xml);
         Assert.Contains("<E7415601>40217</E7415601>", ergebnis.Xml);
         Assert.Contains("<E7415603>Düsseldorf</E7415603>", ergebnis.Xml);
         Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));

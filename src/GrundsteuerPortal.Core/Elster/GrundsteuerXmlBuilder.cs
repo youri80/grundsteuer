@@ -424,6 +424,7 @@ public static partial class GrundsteuerXmlBuilder
                 Feld(vertreter, fach, "E7415201", m.Zusatzangaben.VertreterVorname, hinweise, 25);
                 Feld(vertreter, fach, "E7415301", m.Zusatzangaben.VertreterName, hinweise, 25);
                 Feld(vertreter, fach, "E7415401", m.Zusatzangaben.VertreterStrasse, hinweise, 25);
+                Feld(vertreter, fach, "E7415501", m.Zusatzangaben.VertreterHausnummer, hinweise, 4);
                 Feld(vertreter, fach, "E7415601",
                     ElsterFormate.NurZiffern(m.Zusatzangaben.VertreterPostleitzahl), hinweise, 5);
                 Feld(vertreter, fach, "E7415603", m.Zusatzangaben.VertreterOrt, hinweise, 25);

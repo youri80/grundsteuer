@@ -108,6 +108,7 @@ public sealed class ZusatzangabenDto
     public string? VertreterVorname { get; set; }
     public string? VertreterName { get; set; }
     public string? VertreterStrasse { get; set; }
+    public string? VertreterHausnummer { get; set; }
     public string? VertreterPostleitzahl { get; set; }
     public string? VertreterOrt { get; set; }
 

@@ -267,7 +267,12 @@
         <MudItem xs="12" md="3">
             <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterStrasse"
                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterStrasse = wert; Sitzung.NeuValidieren(); })"
-                          Label="Straße und Hausnummer" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+                          Label="Straße" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+        <MudItem xs="6" md="1">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterHausnummer"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterHausnummer = wert; Sitzung.NeuValidieren(); })"
+                          Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4" />
         </MudItem>
         <MudItem xs="4" md="2">
             <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterPostleitzahl"
