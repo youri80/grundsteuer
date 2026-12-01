@@ -56,6 +56,25 @@ Die Gebäudeangaben liegen als zusammenhängendes `Zusatzangaben`-Objekt in eine
 der Meldung – dreißig Einzelspalten wären für Felder, die nur im Bundesmodell gelten,
 unverhältnismäßig.
 
+## Roundtrip Eingabe → JSON → XML (Stand 01.12.2026)
+
+Automatisch geprüft (`JsonUndPersistenzRoundtrip_ErhaltenAlleEingaben`, sechs Modelle):
+
+| Stufe | Ergebnis |
+|---|---|
+| Wizard-Bindungen → DTO | alle Bindungen lösen sich gegen eine DTO-Eigenschaft auf; keine Bindung ohne Gegenstück (`ArtDerEinheit` ist abgeleitet) |
+| DTO → JSON → DTO | byte-identisch; jede Eigenschaft inklusive `Zusatzangaben` überlebt die Serialisierung |
+| JSON → XML | identisch zum XML aus dem Original-DTO und schema-valide |
+| DTO → Entity → DTO | `Zusatzangaben`, Lage, Flurstücke und Eigentümer vollständig – **außer der IdNr** |
+| XML aus gespeicherter Meldung | **unvollständig**: `E7404519` fehlt, weil die IdNr bewusst nur als Hash gespeichert wird |
+
+**Offener Punkt:** Eine gespeicherte Meldung ist ohne erneute Eingabe der IdNr nicht sendefähig.
+Die Sicherheitsentscheidung („IdNr nie im Klartext") ist eingehalten; für den Versand müsste die
+IdNr entweder verschlüsselt persistiert oder beim Senden abgefragt werden.
+
+Dabei gefunden und behoben: `Erg_Angaben` stand in BY, HH und NI vor den Eigentümern, das Schema
+verlangt den Block dort **danach** – jedes XML dieser drei Länder war schema-invalid.
+
 ## Offene Lücken (Stand 01.12.2026)
 
 **Alle zuvor hier geführten Maskenlücken sind geschlossen:** gesetzlicher Vertreter

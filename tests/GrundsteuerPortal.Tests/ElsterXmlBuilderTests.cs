@@ -5,6 +5,8 @@ using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Core.Elster;
 using GrundsteuerPortal.Core.Testdaten;
 using GrundsteuerPortal.Core.Validation;
+using GrundsteuerPortal.Persistence.Entities;
+using GrundsteuerPortal.Persistence.Mapping;
 using Xunit;
 
 namespace GrundsteuerPortal.Tests;
@@ -688,6 +690,105 @@ public class ElsterXmlBuilderTests
         var heXml = GrundsteuerXmlBuilder.Erzeuge(he, Optionen()).Xml;
         Assert.Contains("<E7413001>1</E7413001>", heXml);
         Assert.Empty(Validiere("GrundsteuerHE", heXml));
+    }
+
+    /// <summary>
+    /// Nimmt eine vollständige Meldung und ergänzt die Felder, die im Einzeltest sonst nicht
+    /// vorkommen (ergänzende Angaben, Nichtwohngebäude im Bundesmodell).
+    /// </summary>
+    private static GrundsteuerMeldungDto VolleMeldung(Bundesland land)
+    {
+        var meldung = Meldung(land);
+        var zusatz = meldung.Zusatzangaben;
+
+        zusatz.ErgAngabenGrund = "2";
+        zusatz.ErgAngabenAbweichend = true;
+        zusatz.ErgAngabenText = "Ergänzende Angabe aus dem Roundtrip-Test.";
+
+        if (meldung.BundeslandInfo.Datenart == "Grundsteuerwert" && zusatz.Nichtwohngebaeude.Count == 0)
+        {
+            zusatz.IstNichtwohngebaeude = true;
+            zusatz.Nichtwohngebaeude.Add(new NichtwohngebaeudeDto
+            {
+                Gebaeudeart = "1",
+                LageplanNummer = "7",
+                Baujahr = 1990,
+                Bruttogrundflaeche = 500
+            });
+        }
+
+        return meldung;
+    }
+
+    /// <summary>
+    /// Prüft die Kette Eingabe → JSON → Persistenz → XML: Was der Wizard erfasst, muss die
+    /// Serialisierung und den Mapper unverändert überstehen und im XML identisch ankommen.
+    /// </summary>
+    [Theory]
+    [InlineData(Bundesland.NordrheinWestfalen)]
+    [InlineData(Bundesland.BadenWuerttemberg)]
+    [InlineData(Bundesland.Bayern)]
+    [InlineData(Bundesland.Hessen)]
+    [InlineData(Bundesland.Hamburg)]
+    [InlineData(Bundesland.Niedersachsen)]
+    public void JsonUndPersistenzRoundtrip_ErhaltenAlleEingaben(Bundesland land)
+    {
+        var original = VolleMeldung(land);
+        var jsonOptionen = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+
+        // 1) JSON: jede Eigenschaft überlebt Serialisierung und Deserialisierung.
+        var json = System.Text.Json.JsonSerializer.Serialize(original, jsonOptionen);
+        var ausJson = System.Text.Json.JsonSerializer.Deserialize<GrundsteuerMeldungDto>(json, jsonOptionen)!;
+        Assert.Equal(json, System.Text.Json.JsonSerializer.Serialize(ausJson, jsonOptionen));
+
+        // 2) Persistenz: DTO -> Entity -> DTO. Die IdNr wird bewusst nur als Hash und letzte drei
+        //    Stellen gespeichert (Sicherheitsentscheidung); sie kommt als Platzhalter zurück und
+        //    wird deshalb separat geprüft, nicht im Gleichheitsvergleich.
+        var entity = new GrundsteuerMeldungEntity();
+        MeldungMapper.Uebernehme(original, entity);
+        var ausEntity = MeldungMapper.ZuDto(entity);
+
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Serialize(original.Zusatzangaben, jsonOptionen),
+            System.Text.Json.JsonSerializer.Serialize(ausEntity.Zusatzangaben, jsonOptionen));
+        Assert.Equal(original.Lage.Strasse, ausEntity.Lage.Strasse);
+        Assert.Equal(original.Flurstuecke.Count, ausEntity.Flurstuecke.Count);
+        Assert.Equal(original.Eigentuemer.Count, ausEntity.Eigentuemer.Count);
+        Assert.All(ausEntity.Eigentuemer, e => Assert.StartsWith("…", e.IdNummer ?? "…"));
+
+        // 3) API: XML aus dem JSON ist identisch zum Original und schema-valide. Aus der
+        //    gespeicherten Meldung fehlt die IdNr (nur Hash) - das XML ist dort unvollständig.
+        var erwartet = GrundsteuerXmlBuilder.Erzeuge(original, Optionen());
+        Assert.Equal(erwartet.Xml, GrundsteuerXmlBuilder.Erzeuge(ausJson, Optionen()).Xml);
+        var fehler = Validiere(original.BundeslandInfo.Datenart, erwartet.Xml);
+        Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
+
+        var ausSpeicher = GrundsteuerXmlBuilder.Erzeuge(ausEntity, Optionen()).Xml;
+        Assert.DoesNotContain("<E7404519>", ausSpeicher);
+        Assert.False(string.IsNullOrWhiteSpace(entity.Eigentuemer.First().IdNrHash));
+    }
+
+    [Theory]
+    [InlineData(Bundesland.NordrheinWestfalen, "Grundsteuerwert", "E7486500")]
+    [InlineData(Bundesland.BadenWuerttemberg, "GrundsteuerBW", "E7411707")]
+    [InlineData(Bundesland.Bayern, "GrundsteuerBY", "E7486500")]
+    [InlineData(Bundesland.Hessen, "GrundsteuerHE", "E7413001")]
+    [InlineData(Bundesland.Hamburg, "GrundsteuerHH", "E7411707")]
+    [InlineData(Bundesland.Niedersachsen, "GrundsteuerNI", "E7486500")]
+    public void ErgaenzendeAngaben_SindInAllenModellenSchemaValide(
+        Bundesland land, string datenart, string kopfKennung)
+    {
+        var meldung = Meldung(land);
+        meldung.Zusatzangaben.ErgAngabenGrund = "2";
+        meldung.Zusatzangaben.ErgAngabenAbweichend = true;
+        meldung.Zusatzangaben.ErgAngabenText = "Abweichende Angaben.";
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen()).Xml;
+
+        Assert.Contains($"<{kopfKennung}>", xml);
+        Assert.Contains("<E7411702>Abweichende Angaben.</E7411702>", xml);
+        var fehler = Validiere(datenart, xml);
+        Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
     }
 
     [Fact]

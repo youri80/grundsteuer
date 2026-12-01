@@ -212,8 +212,10 @@ public static partial class GrundsteuerXmlBuilder
             Feld(ergaenzend, fach, "E7486500", m.Zusatzangaben.ErgAngabenGrund, hinweise);
         Feld(ergaenzend, fach, "E7411702", m.Zusatzangaben.ErgAngabenText, hinweise, 999);
 
-        // Hessen führt Erg_Angaben erst nach den Eigentümern; alle anderen Modelle davor.
-        var ergNachEigentuemern = m.BundeslandInfo.Datenart == "GrundsteuerHE";
+        // Nur Bundesmodell und BW führen Erg_Angaben vor den Eigentumsverhältnissen; BY, HH, NI
+        // und HE stellen den Block hinter die Eigentümer. Eine falsche Position ist ein Schemafehler.
+        var ergNachEigentuemern = m.BundeslandInfo.Datenart
+            is "GrundsteuerBY" or "GrundsteuerHH" or "GrundsteuerNI" or "GrundsteuerHE";
         if (!ergNachEigentuemern && ergaenzend.HasElements) gw1.Add(ergaenzend);
 
         // ---- Eigentumsverhältnisse und Eigentümer -------------------------------------------------
