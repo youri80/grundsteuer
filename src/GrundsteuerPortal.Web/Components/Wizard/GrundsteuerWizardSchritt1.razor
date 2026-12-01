@@ -64,16 +64,24 @@
                 <MudText Typo="Typo.caption" Class="text-secondary mb-2">
                     ELSTER GW2 (E7401322) – nur bei bebauten Grundstücken im Bundesmodell.
                 </MudText>
-                <MudToggleGroup T="Grundstuecksart"
-                                Value="Sitzung.Meldung.Grundstuecksart"
-                                ValueChanged="GrundstuecksartGeaendert"
-                                SelectionMode="SelectionMode.SingleSelection"
-                                Color="Color.Secondary" Outlined="true" Delimiters="true" CheckMark="true">
+                <MudSelect T="Grundstuecksart"
+                           Value="Sitzung.Meldung.Grundstuecksart"
+                           ValueChanged="GrundstuecksartGeaendert"
+                           Label="Art des Grundstücks"
+                           Variant="Variant.Outlined"
+                           Required="true"
+                           RequiredError="Bitte die Art des Grundstücks wählen."
+                           ToStringFunc="@GrundstuecksartAnzeige"
+                           HelperText="@GrundstuecksartHinweis"
+                           Style="max-width: 420px"
+                           aria-label="Art des Grundstücks">
                     @foreach (var art in GrundstuecksartOptionen)
                     {
-                        <MudToggleItem Value="@art" Text="@art.AnzeigeName()" />
+                        <MudSelectItem T="Grundstuecksart" Value="@art">
+                            @GrundstuecksartAnzeige(art)
+                        </MudSelectItem>
                     }
-                </MudToggleGroup>
+                </MudSelect>
             </MudPaper>
         </MudItem>
     }

@@ -2,6 +2,7 @@ using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Web.Services;
 using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Core.Validation;
+using GrundsteuerPortal.Core.Elster;
 using GrundsteuerPortal.Web.Components.Shared;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -124,6 +125,14 @@ public partial class GrundsteuerWizardSchritt1 : ComponentBase, IDisposable
     private static IEnumerable<Grundstuecksart> GrundstuecksartOptionen =>
         Enum.GetValues<Grundstuecksart>()
             .Where(a => a is not (Grundstuecksart.Unbebaut or Grundstuecksart.LandForstwirtschaft));
+
+    /// <summary>Anzeige im Dropdown: ELSTER-Code und Klartext, z. B. „2 – Einfamilienhaus".</summary>
+    private static string GrundstuecksartAnzeige(Grundstuecksart art) =>
+        $"{ElsterWerte.GrundstuecksartCode(art)} – {art.AnzeigeName()}";
+
+    /// <summary>Erläutert den gewählten Code unter dem Feld.</summary>
+    private string GrundstuecksartHinweis =>
+        $"ELSTER-Code {ElsterWerte.GrundstuecksartCode(Sitzung.Meldung.Grundstuecksart)} von 2–9";
 
     private void ArtDerEinheitGeaendert(ArtDerWirtschaftlichenEinheit art) =>
         Sitzung.ArtDerEinheitGeaendert(art);
