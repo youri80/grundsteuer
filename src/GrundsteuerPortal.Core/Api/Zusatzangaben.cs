@@ -75,6 +75,7 @@ public sealed class ZusatzangabenDto
     // ---- Gemeinschaft (Erbengemeinschaft / Bruchteilsgemeinschaft) -------------------------
     public bool IstGemeinschaft { get; set; }
     public string? GemeinschaftName { get; set; }
+    public string? GemeinschaftName2 { get; set; }
     public string? GemeinschaftStrasse { get; set; }
     public string? GemeinschaftHausnummer { get; set; }
     public string? GemeinschaftPostleitzahl { get; set; }
@@ -109,6 +110,8 @@ public sealed class ZusatzangabenDto
 
     // ---- Gesetzlicher Vertreter ------------------------------------------------------------
     public string? VertreterVorname { get; set; }
+    public string? VertreterTitel { get; set; }
+    public string? VertreterTelefon { get; set; }
     public string? VertreterName { get; set; }
     public string? VertreterStrasse { get; set; }
     public string? VertreterHausnummer { get; set; }

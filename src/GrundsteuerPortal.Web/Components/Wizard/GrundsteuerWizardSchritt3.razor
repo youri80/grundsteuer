@@ -254,6 +254,11 @@
         Nur ausfüllen, wenn die Erklärung durch einen gesetzlichen Vertreter abgegeben wird.
     </MudText>
     <MudGrid Spacing="2">
+        <MudItem xs="12" md="4">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterTitel"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterTitel = wert; Sitzung.NeuValidieren(); })"
+                          Label="Titel / akademischer Grad" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
         <MudItem xs="12" md="3">
             <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterVorname"
                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterVorname = wert; Sitzung.NeuValidieren(); })"
@@ -283,6 +288,11 @@
             <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterOrt"
                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterOrt = wert; Sitzung.NeuValidieren(); })"
                           Label="Ort" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterTelefon"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterTelefon = wert; Sitzung.NeuValidieren(); })"
+                          Label="Telefon" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
         </MudItem>
     </MudGrid>
 </MudPaper>

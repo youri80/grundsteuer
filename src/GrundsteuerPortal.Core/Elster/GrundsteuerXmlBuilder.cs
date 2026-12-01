@@ -227,6 +227,7 @@ public static partial class GrundsteuerXmlBuilder
         if (!z.IstGemeinschaft) return e;
 
         Feld(e, fach, "E7404591", z.GemeinschaftName, hinweise, 25);
+        Feld(e, fach, "E7404592", z.GemeinschaftName2, hinweise, 25);
         Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
         Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
         Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
@@ -421,6 +422,7 @@ public static partial class GrundsteuerXmlBuilder
                 && !string.IsNullOrWhiteSpace(m.Zusatzangaben.VertreterName))
             {
                 var vertreter = new XElement(fach + "Ges_Vertreter");
+                Feld(vertreter, fach, "E7415102", m.Zusatzangaben.VertreterTitel, hinweise, 25);
                 Feld(vertreter, fach, "E7415201", m.Zusatzangaben.VertreterVorname, hinweise, 25);
                 Feld(vertreter, fach, "E7415301", m.Zusatzangaben.VertreterName, hinweise, 25);
                 Feld(vertreter, fach, "E7415401", m.Zusatzangaben.VertreterStrasse, hinweise, 25);
@@ -428,6 +430,7 @@ public static partial class GrundsteuerXmlBuilder
                 Feld(vertreter, fach, "E7415601",
                     ElsterFormate.NurZiffern(m.Zusatzangaben.VertreterPostleitzahl), hinweise, 5);
                 Feld(vertreter, fach, "E7415603", m.Zusatzangaben.VertreterOrt, hinweise, 25);
+                Feld(vertreter, fach, "E7415604", m.Zusatzangaben.VertreterTelefon, hinweise, 25);
                 element.Add(vertreter);
             }
 
