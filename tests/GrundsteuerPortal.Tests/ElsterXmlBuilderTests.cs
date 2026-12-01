@@ -524,6 +524,26 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void NutzflaecheBefreiung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Nutzflaeche = 120;
+        meldung.Zusatzangaben.NutzflaecheBefreitFlaeche = 40;
+        meldung.Zusatzangaben.NutzflaecheBefreiungArt = "7";
+        meldung.Zusatzangaben.NutzflaecheVerguenstigtFlaeche = 20;
+        meldung.Zusatzangaben.NutzflaecheVerguenstigungArt = "1";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7421505>40</E7421505>", ergebnis.Xml);
+        Assert.Contains("<E7421506>7</E7421506>", ergebnis.Xml);
+        Assert.Contains("<E7421507>20</E7421507>", ergebnis.Xml);
+        Assert.Contains("<E7421508>1</E7421508>", ergebnis.Xml);
+        var fehler = Validiere("Grundsteuerwert", ergebnis.Xml);
+        Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

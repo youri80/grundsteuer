@@ -141,6 +141,43 @@
                              HelperText="Gewerbe, Büro, Lager – nur wenn vorhanden."
                              aria-label="Nutzfläche in Quadratmetern" />
         </MudItem>
+        @if (Sitzung.Meldung.Nutzflaeche is > 0)
+        {
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreitFlaeche"
+                                 ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreitFlaeche = wert; Sitzung.NeuValidieren(); })"
+                                 Label="davon befreit" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" HelperText="E7421505" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreiungArt"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreiungArt = wert; Sitzung.NeuValidieren(); })"
+                           Label="Nutzungsart" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7421506">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5", "6", "7", "13", "15" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigtFlaeche"
+                                 ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigtFlaeche = wert; Sitzung.NeuValidieren(); })"
+                                 Label="davon vergünstigt" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" HelperText="E7421507" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigungArt"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+                           Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7421508">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        }
     }
 
     @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert

@@ -177,6 +177,12 @@ public sealed class ZusatzangabenDto
     /// <summary>Abgrenzbare steuerbefreite Flächen in BY/HH/NI (Ang_Wohn/Abgrenzbar).</summary>
     public List<AbgrenzbarDto> WohnAbgrenzbar { get; set; } = new();
 
+    /// <summary>Befreiung/Vergünstigung auf die weitere Nutzfläche (E7421505–08).</summary>
+    public decimal? NutzflaecheBefreitFlaeche { get; set; }
+    public string? NutzflaecheBefreiungArt { get; set; }
+    public decimal? NutzflaecheVerguenstigtFlaeche { get; set; }
+    public string? NutzflaecheVerguenstigungArt { get; set; }
+
     /// <summary>Befreiung/Vergünstigung je Wohnflächenklasse (E7421001 ff., Bundesmodell).</summary>
     public List<KlassenAngabeDto> KlassenAngaben { get; set; } = new();
 }

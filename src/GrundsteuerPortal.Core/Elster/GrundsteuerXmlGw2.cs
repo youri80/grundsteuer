@@ -223,12 +223,36 @@ public static partial class GrundsteuerXmlBuilder
         if (m.Nutzflaeche is > 0m && m.Nutzflaeche is not null)
         {
             // Weitere_Nutzfl enthält die Einzelpositionen; die Summe ist ein Geschwisterelement.
+            var einz = new XElement(fach + "Einz",
+                new XElement(fach + ElsterFeld.NutzflaecheNutzung, "Nutzfläche"),
+                new XElement(fach + ElsterFeld.NutzflaecheWert,
+                    ElsterWerte.Ganzzahl(m.Nutzflaeche.Value)));
+
+            // Befreiung/Verguenstigung auf die Nutzflaeche (E7421505-08).
+            if (z.NutzflaecheBefreitFlaeche is not null || Befreiungen.IstGueltig(z.NutzflaecheBefreiungArt))
+            {
+                var befreiuung = new XElement(fach + "Befreiung");
+                if (z.NutzflaecheBefreitFlaeche is not null)
+                    befreiuung.Add(new XElement(fach + "E7421505",
+                        ElsterWerte.Ganzzahl(z.NutzflaecheBefreitFlaeche.Value)));
+                if (Befreiungen.IstGueltig(z.NutzflaecheBefreiungArt))
+                    befreiuung.Add(new XElement(fach + "E7421506", z.NutzflaecheBefreiungArt));
+                if (befreiuung.HasElements) einz.Add(befreiuung);
+            }
+
+            if (z.NutzflaecheVerguenstigtFlaeche is not null || !string.IsNullOrWhiteSpace(z.NutzflaecheVerguenstigungArt))
+            {
+                var verguenstigung = new XElement(fach + "Verguenstigung");
+                if (z.NutzflaecheVerguenstigtFlaeche is not null)
+                    verguenstigung.Add(new XElement(fach + "E7421507",
+                        ElsterWerte.Ganzzahl(z.NutzflaecheVerguenstigtFlaeche.Value)));
+                if (!string.IsNullOrWhiteSpace(z.NutzflaecheVerguenstigungArt))
+                    verguenstigung.Add(new XElement(fach + "E7421508", z.NutzflaecheVerguenstigungArt));
+                if (verguenstigung.HasElements) einz.Add(verguenstigung);
+            }
+
             var nutzflaechen = new XElement(fach + "Weitere_Nutzflaechen",
-                new XElement(fach + "Weitere_Nutzfl",
-                    new XElement(fach + "Einz",
-                        new XElement(fach + ElsterFeld.NutzflaecheNutzung, "Nutzfläche"),
-                        new XElement(fach + ElsterFeld.NutzflaecheWert,
-                            ElsterWerte.Ganzzahl(m.Nutzflaeche.Value)))),
+                new XElement(fach + "Weitere_Nutzfl", einz),
                 new XElement(fach + "Sum",
                     new XElement(fach + ElsterFeld.NutzflaechenSumme,
                         ElsterWerte.Ganzzahl(m.Nutzflaeche.Value))));
