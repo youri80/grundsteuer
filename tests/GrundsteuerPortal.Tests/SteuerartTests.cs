@@ -40,6 +40,31 @@ public class SteuerartTests
         Assert.Equal(new[] { Grundstuecksart.LandForstwirtschaft }, a);
     }
 
+    [Theory]
+    [InlineData(Grundstuecksart.Unbebaut, ArtDerWirtschaftlichenEinheit.Unbebaut)]
+    [InlineData(Grundstuecksart.Einfamilienhaus, ArtDerWirtschaftlichenEinheit.Bebaut)]
+    [InlineData(Grundstuecksart.Mietwohngrundstueck, ArtDerWirtschaftlichenEinheit.Bebaut)]
+    [InlineData(Grundstuecksart.Geschaeftsgrundstueck, ArtDerWirtschaftlichenEinheit.Bebaut)]
+    [InlineData(Grundstuecksart.LandForstwirtschaft, ArtDerWirtschaftlichenEinheit.LandForstwirtschaft)]
+    public void ArtDerEinheit_FolgtAusGrundstuecksart(Grundstuecksart art, ArtDerWirtschaftlichenEinheit erwartet)
+    {
+        var meldung = new GrundsteuerMeldungDto { Grundstuecksart = art };
+        Assert.Equal(erwartet, meldung.ArtDerEinheit);
+
+        // Die ELSTER-Codes von GW1 sind 1/2/3 - genau die Enum-Werte.
+        Assert.Equal((int)erwartet, (int)meldung.ArtDerEinheit);
+    }
+
+    [Fact]
+    public void Gw2Codes_DeckenNurDieBebautenArten()
+    {
+        // E7401322: 1 unbebaut, 2-9 bebaute Arten; Land-/Forstwirtschaft ist GW1 (3), kein GW2-Wert.
+        Assert.Equal("1", ElsterWerte.GrundstuecksartCode(Grundstuecksart.Unbebaut));
+        Assert.Equal("2", ElsterWerte.GrundstuecksartCode(Grundstuecksart.Einfamilienhaus));
+        Assert.Equal("9", ElsterWerte.GrundstuecksartCode(Grundstuecksart.SonstigesBebautesGrundstueck));
+        Assert.Null(ElsterWerte.GrundstuecksartCode(Grundstuecksart.LandForstwirtschaft));
+    }
+
     [Fact]
     public void ElsterArtDerEinheit_EntsprichtDerAbleitung()
     {

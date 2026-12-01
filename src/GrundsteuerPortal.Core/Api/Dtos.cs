@@ -107,6 +107,18 @@ public sealed class GrundsteuerMeldungDto
     public Grundsteuerart Steuerart => Grundstuecksart == Grundstuecksart.LandForstwirtschaft
         ? Grundsteuerart.A
         : Grundsteuerart.B;
+
+    /// <summary>
+    /// Art der wirtschaftlichen Einheit nach ELSTER GW1 (E7401310), abgeleitet aus der
+    /// Grundstücksart: Land-/Forstwirtschaft → 3, unbebaut → 1, sonst bebaut → 2.
+    /// In Baden-Württemberg entspricht „bebaut" dem Grundvermögen (Code 1).
+    /// </summary>
+    public ArtDerWirtschaftlichenEinheit ArtDerEinheit => Grundstuecksart switch
+    {
+        Grundstuecksart.LandForstwirtschaft => ArtDerWirtschaftlichenEinheit.LandForstwirtschaft,
+        Grundstuecksart.Unbebaut => ArtDerWirtschaftlichenEinheit.Unbebaut,
+        _ => ArtDerWirtschaftlichenEinheit.Bebaut
+    };
     public decimal? Grundstuecksflaeche { get; set; }
     public decimal? Wohnflaeche { get; set; }
     public decimal? Nutzflaeche { get; set; }

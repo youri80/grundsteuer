@@ -78,6 +78,20 @@ public enum Grundsteuerart
     [Display(Name = "Grundsteuer B")] B = 1
 }
 
+/// <summary>
+/// Art der wirtschaftlichen Einheit nach ELSTER GW1 (E7401310). Sie entscheidet über Grundsteuer
+/// A (3) oder B (1/2) und ist <b>nicht</b> mit der Grundstücksart in GW2 (E7401322) zu verwechseln.
+///
+/// Die Werte entsprechen den ELSTER-Codes: 1 = unbebaut, 2 = bebaut, 3 = Land-/Forstwirtschaft.
+/// Baden-Württemberg kennt nur 1 und 3; dort wird „bebaut" über das Ja/Nein-Feld E7421322 erklärt.
+/// </summary>
+public enum ArtDerWirtschaftlichenEinheit
+{
+    [Display(Name = "Unbebautes Grundstück")] Unbebaut = 1,
+    [Display(Name = "Bebautes Grundstück")] Bebaut = 2,
+    [Display(Name = "Land- und Forstwirtschaft")] LandForstwirtschaft = 3
+}
+
 /// <summary>Erklärungsart - unterscheidet erstmalige Abgabe, Änderung und Berichtigung.</summary>
 public enum Erklaerungsart
 {

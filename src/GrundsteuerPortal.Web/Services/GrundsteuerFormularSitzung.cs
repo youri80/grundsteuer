@@ -132,6 +132,27 @@ public sealed class GrundsteuerFormularSitzung
         NeuValidieren();
     }
 
+    /// <summary>
+    /// Wechsel der Art der wirtschaftlichen Einheit (ELSTER GW1, E7401310). „Land- und
+    /// Forstwirtschaft" und „unbebaut" setzen die Grundstücksart; „bebaut" behält eine bereits
+    /// gewählte bebaute Art und fällt sonst auf ein Einfamilienhaus zurück, damit die
+    /// Grundstücksart-Auswahl (GW2) sofort einen gültigen Wert hat.
+    /// </summary>
+    public void ArtDerEinheitGeaendert(ArtDerWirtschaftlichenEinheit art)
+    {
+        Meldung.Grundstuecksart = art switch
+        {
+            ArtDerWirtschaftlichenEinheit.LandForstwirtschaft => Grundstuecksart.LandForstwirtschaft,
+            ArtDerWirtschaftlichenEinheit.Unbebaut => Grundstuecksart.Unbebaut,
+            _ => Meldung.Grundstuecksart is Grundstuecksart.Unbebaut or Grundstuecksart.LandForstwirtschaft
+                ? Grundstuecksart.Einfamilienhaus
+                : Meldung.Grundstuecksart
+        };
+
+        NeuValidieren();
+        Melde();
+    }
+
     /// <summary>Berechnet Hinweise und Messbetragsvorschau neu (synchron, ohne API-Roundtrip).</summary>
     public void NeuValidieren()
     {

@@ -35,19 +35,62 @@
         </MudSelect>
     </MudItem>
 
-    @* Die Grundstücksart entscheidet nach ELSTER (E7401310 "Art der Einheit") über Grundsteuer A oder B. *@
-    <MudItem xs="12" md="4">
-        <MudSelect T="Grundstuecksart" Value="Sitzung.Meldung.Grundstuecksart"
-                   ValueChanged="GrundstuecksartGeaendert"
-                   Label="Art des Grundstücks" Required="true"
-                   HelperText="ELSTER-Grundstücksart – daraus folgt Grundsteuer A oder B."
-                   Variant="Variant.Outlined" aria-label="Art des Grundstücks">
-            @foreach (var art in Enum.GetValues<Grundstuecksart>())
-            {
-                <MudSelectItem T="Grundstuecksart" Value="@art">@art.AnzeigeName()</MudSelectItem>
-            }
-        </MudSelect>
+    @* ELSTER GW1 (E7401310): Art der wirtschaftlichen Einheit - entscheidet über Grundsteuer A/B. *@
+    <MudItem xs="12">
+        <MudPaper Elevation="0" Class="pa-3">
+            <MudText Typo="Typo.subtitle2">Art der wirtschaftlichen Einheit</MudText>
+            <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+                ELSTER GW1 (E7401310) – daraus folgt Grundsteuer A oder B.
+            </MudText>
+            <MudToggleGroup T="ArtDerWirtschaftlichenEinheit"
+                            Value="Sitzung.Meldung.ArtDerEinheit"
+                            ValueChanged="ArtDerEinheitGeaendert"
+                            SelectionMode="SelectionMode.SingleSelection"
+                            Color="Color.Primary" Outlined="true" Delimiters="true" CheckMark="true">
+                @foreach (var art in ArtDerEinheitOptionen)
+                {
+                    <MudToggleItem Value="@art" Text="@ArtDerEinheitText(art)" />
+                }
+            </MudToggleGroup>
+        </MudPaper>
     </MudItem>
+
+    @* ELSTER GW2 (E7401322): Grundstücksart - nur im Bundesmodell und nur bei bebauten Grundstücken. *@
+    @if (ZeigtGrundstuecksart)
+    {
+        <MudItem xs="12">
+            <MudPaper Elevation="0" Class="pa-3">
+                <MudText Typo="Typo.subtitle2">Art des Grundstücks</MudText>
+                <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+                    ELSTER GW2 (E7401322) – nur bei bebauten Grundstücken im Bundesmodell.
+                </MudText>
+                <MudToggleGroup T="Grundstuecksart"
+                                Value="Sitzung.Meldung.Grundstuecksart"
+                                ValueChanged="GrundstuecksartGeaendert"
+                                SelectionMode="SelectionMode.SingleSelection"
+                                Color="Color.Secondary" Outlined="true" Delimiters="true" CheckMark="true">
+                    @foreach (var art in GrundstuecksartOptionen)
+                    {
+                        <MudToggleItem Value="@art" Text="@art.AnzeigeName()" />
+                    }
+                </MudToggleGroup>
+            </MudPaper>
+        </MudItem>
+    }
+    else if (Sitzung.Meldung.ArtDerEinheit == ArtDerWirtschaftlichenEinheit.Bebaut)
+    {
+        <MudItem xs="12">
+            <MudAlert Severity="Severity.Info" Variant="Variant.Text" Dense="true">
+                <MudText Typo="Typo.caption">
+                    Diese Datenart (@Sitzung.Meldung.BundeslandInfo.Datenart) kennt keine gesonderte
+                    Grundstücksart (E7401322).
+                    @(Sitzung.Meldung.Bundesland == Bundesland.BadenWuerttemberg
+                        ? "Dort wird bebautes Grundvermögen über das Ja/Nein-Feld E7421322 erklärt; E7401310 bleibt leer."
+                        : "Es gilt „bebautes Grundstück“ (Code 2).")
+                </MudText>
+            </MudAlert>
+        </MudItem>
+    }
 
     <!-- Modellhinweis: erklärt dem Nutzer, warum welche Angaben verlangt werden. -->
     <MudItem xs="12">

@@ -78,6 +78,11 @@ public partial class GrundsteuerWizardSchritt2 : ComponentBase, IDisposable
         Sitzung.NeuValidieren();
     }
 
+    /// <summary>Die GW2-Grundstücksart gibt es nur im Bundesmodell und nur bei bebauten Grundstücken.</summary>
+    private bool ZeigtGrundstuecksart =>
+        Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
+        && Sitzung.Meldung.ArtDerEinheit == ArtDerWirtschaftlichenEinheit.Bebaut;
+
     // ---- Adresse ---------------------------------------------------------------------------
     private void StrasseGeaendert(string? wert) { Sitzung.Meldung.Lage.Strasse = wert ?? string.Empty; Sitzung.NeuValidieren(); }
     private void HausnummerGeaendert(string? wert) { Sitzung.Meldung.Lage.Hausnummer = wert ?? string.Empty; Sitzung.NeuValidieren(); }

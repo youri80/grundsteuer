@@ -97,6 +97,37 @@ public partial class GrundsteuerWizardSchritt1 : ComponentBase, IDisposable
         Sitzung.NeuValidieren();
     }
 
+    /// <summary>GW1-Optionen je Datenart: BW kennt nur Grundvermögen und Land-/Forstwirtschaft.</summary>
+    private IReadOnlyList<ArtDerWirtschaftlichenEinheit> ArtDerEinheitOptionen =>
+        Sitzung.Meldung.Bundesland == Bundesland.BadenWuerttemberg
+            ? new[] { ArtDerWirtschaftlichenEinheit.Bebaut, ArtDerWirtschaftlichenEinheit.LandForstwirtschaft }
+            : new[]
+            {
+                ArtDerWirtschaftlichenEinheit.Unbebaut,
+                ArtDerWirtschaftlichenEinheit.Bebaut,
+                ArtDerWirtschaftlichenEinheit.LandForstwirtschaft
+            };
+
+    /// <summary>In BW heißt Code 1 „Grundvermögen" – dort gibt es kein „bebaut" im engeren Sinn.</summary>
+    private string ArtDerEinheitText(ArtDerWirtschaftlichenEinheit art) =>
+        art == ArtDerWirtschaftlichenEinheit.Bebaut
+        && Sitzung.Meldung.Bundesland == Bundesland.BadenWuerttemberg
+            ? "Grundvermögen"
+            : art.AnzeigeName();
+
+    /// <summary>GW2 (E7401322) gibt es nur im Bundesmodell und nur für bebaute Grundstücke.</summary>
+    private bool ZeigtGrundstuecksart =>
+        Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
+        && Sitzung.Meldung.ArtDerEinheit == ArtDerWirtschaftlichenEinheit.Bebaut;
+
+    /// <summary>E7401322 kennt nur die bebauten Arten (2–9); unbebaut und LuF sind GW1.</summary>
+    private static IEnumerable<Grundstuecksart> GrundstuecksartOptionen =>
+        Enum.GetValues<Grundstuecksart>()
+            .Where(a => a is not (Grundstuecksart.Unbebaut or Grundstuecksart.LandForstwirtschaft));
+
+    private void ArtDerEinheitGeaendert(ArtDerWirtschaftlichenEinheit art) =>
+        Sitzung.ArtDerEinheitGeaendert(art);
+
     private void HauptfeststellungGeaendert(int? jahr)
     {
         Sitzung.Meldung.Hauptfeststellungszeitpunkt = jahr;

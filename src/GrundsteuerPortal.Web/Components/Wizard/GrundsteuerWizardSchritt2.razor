@@ -54,7 +54,12 @@
 
     <MudItem xs="12" md="6">
         <MudText Typo="Typo.body2">
-            Art des Grundstücks: <strong>@Sitzung.Meldung.Grundstuecksart.AnzeigeName()</strong>
+            Art der wirtschaftlichen Einheit:
+            <strong>@Sitzung.Meldung.ArtDerEinheit.AnzeigeName()</strong>
+            @if (ZeigtGrundstuecksart)
+            {
+                <span> · Art des Grundstücks: <strong>@Sitzung.Meldung.Grundstuecksart.AnzeigeName()</strong></span>
+            }
         </MudText>
         <MudText Typo="Typo.caption" Class="text-secondary">
             Geändert wird sie in den Allgemeinen Angaben (Schritt 1) – daraus folgt
