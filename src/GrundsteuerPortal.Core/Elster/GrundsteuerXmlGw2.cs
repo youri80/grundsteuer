@@ -58,13 +58,26 @@ public static partial class GrundsteuerXmlBuilder
         Feld(grundstuecksart, fach, ElsterFeld.Grundstuecksart, art, hinweise);
         gw2.Add(grundstuecksart);
 
-        if (m.IstDenkmalgeschuetzt || m.IstSozialerWohnungsbau)
+        var z = m.Zusatzangaben;
+
+        // Steuerbefreiung (E7401362) steht vor der Vergünstigung in der Schema-Reihenfolge.
+        if (Befreiungen.IstGueltig(z.BefreiungArt))
+        {
+            gw2.Add(new XElement(fach + "Ang_Befreiung",
+                new XElement(fach + "Gesamt",
+                    new XElement(fach + "E7401362", z.BefreiungArt))));
+        }
+
+        var verguenstigungArt = z.VerguenstigungArt
+            ?? (m.IstSozialerWohnungsbau ? "1" : null);
+
+        if (m.IstDenkmalgeschuetzt || Verguenstigungen.IstGueltig(verguenstigungArt))
         {
             var gesamt = new XElement(fach + "Gesamt");
             if (m.IstDenkmalgeschuetzt)
                 gesamt.Add(new XElement(fach + ElsterFeld.Baudenkmal, "1"));
-            if (m.IstSozialerWohnungsbau)
-                gesamt.Add(new XElement(fach + ElsterFeld.VerguenstigungWohnraumfoerderung, "1"));
+            if (Verguenstigungen.IstGueltig(verguenstigungArt))
+                gesamt.Add(new XElement(fach + ElsterFeld.VerguenstigungWohnraumfoerderung, verguenstigungArt));
             gw2.Add(new XElement(fach + "Ang_Verguenstigung", gesamt));
         }
 
@@ -93,7 +106,6 @@ public static partial class GrundsteuerXmlBuilder
         gw2.Add(grund);
 
         // Gebäudeflächen: das Bundesmodell fragt Wohnflächen je Größenklasse und Nutzflächen je Raum.
-        var z = m.Zusatzangaben;
         var wohn = new XElement(fach + "Ang_Wohn");
 
         if (z.Vor1949Bezugsfertig == true)

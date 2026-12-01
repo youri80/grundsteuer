@@ -51,6 +51,12 @@ public sealed class ZusatzangabenDto
     // ---- Unbebaute Grundstücke -------------------------------------------------------------
     /// <summary>E7403051 - 1 Bauerwartungsland, 2 Rohbauland; leer = kein abweichender Zustand.</summary>
     public string? Entwicklungszustand { get; set; }
+
+    /// <summary>E7401362 - Steuerbefreiung (Code aus <see cref="Befreiungen"/>), leer = keine.</summary>
+    public string? BefreiungArt { get; set; }
+
+    /// <summary>E7441201 - Vergünstigung (Code aus <see cref="Verguenstigungen"/>), leer = keine.</summary>
+    public string? VerguenstigungArt { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

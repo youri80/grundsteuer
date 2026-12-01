@@ -132,6 +132,20 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Befreiung_Und_Verguenstigung_WerdenUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.BefreiungArt = "8";
+        meldung.Zusatzangaben.VerguenstigungArt = "2";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7401362>8</E7401362>", ergebnis.Xml);
+        Assert.Contains("<E7441201>2</E7441201>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
