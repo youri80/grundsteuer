@@ -66,6 +66,21 @@ public static class MeldungsValidator
     public static IReadOnlyList<ValidierungsHinweisDto> PruefeAllgemeineAngaben(GrundsteuerMeldungDto m)
     {
         var hinweise = new List<ValidierungsHinweisDto>();
+
+        // Empfangsvollmacht: freiwillig, aber wenn gewählt, muss der Bescheid zustellbar sein.
+        if (m.Empfangsbevollmaechtigter.Vorhanden)
+        {
+            if (!m.Empfangsbevollmaechtigter.IstVollstaendig)
+                hinweise.Add(Fehler(nameof(m.Empfangsbevollmaechtigter),
+                    "Empfangsbevollmächtigter: Name, Straße, Ort und Postleitzahl (oder "
+                    + "Auslands-Postleitzahl und Land) fehlen – der Bescheid ist nicht zustellbar.",
+                    "§ 183a AO"));
+
+            if (m.Empfangsbevollmaechtigter.IstBruchteilsgemeinschaft && m.Eigentuemer.Count < 2)
+                hinweise.Add(Hinweis(nameof(m.Empfangsbevollmaechtigter),
+                    "Die Angabe „Bruchteilsgemeinschaft“ ist nur bei mehreren Eigentümern sinnvoll.",
+                    "§ 183a AO"));
+        }
         var info = BundeslandKatalog.Fuer(m.Bundesland);
 
         if (m.Hauptfeststellungszeitpunkt is null or < 2022 or > 2030)

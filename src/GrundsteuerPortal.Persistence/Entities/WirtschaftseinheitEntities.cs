@@ -39,6 +39,13 @@ public class PersonEntity
     /// Merkmale unabhängig vergeben werden und in der ELSTER-Übermittlung verschiedene Felder sind.
     /// </summary>
     public string? WirtschaftsIdNr { get; set; }
+
+    /// <summary>
+    /// Standard-Empfangsbevollmächtigter (§ 183a AO): Seine Daten werden beim Anlegen einer
+    /// Meldung automatisch in den Empfangsv-Block übernommen. Höchstens eine Person trägt das
+    /// Kennzeichen; das Repository setzt die übrigen beim Speichern zurück.
+    /// </summary>
+    public bool IstStandardEmpfangsvollmacht { get; set; }
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
     public string Postleitzahl { get; set; } = string.Empty;

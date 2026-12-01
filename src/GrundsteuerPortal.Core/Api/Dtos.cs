@@ -141,9 +141,11 @@ public sealed class GrundsteuerMeldungDto
     /// <summary>Angaben zum Betrieb der Land- und Forstwirtschaft (nur Grundsteuer A).</summary>
     public LandwirtschaftDto? Landwirtschaft { get; set; }
 
-    /// <summary>Identifikationsnummer des Vollmachtgebers, falls ein Bevollmächtigter übermittelt.</summary>
-    public string? BevollmaechtigterName { get; set; }
-    public string? BevollmaechtigterIdNr { get; set; }
+    /// <summary>
+    /// Empfangsbevollmächtigter (§ 183a AO) – GW1/Empfangsv. Ohne <c>Vorhanden</c> bleibt der
+    /// Block leer und der Bescheid geht an den Eigentümer.
+    /// </summary>
+    public EmpfangsbevollmaechtigterDto Empfangsbevollmaechtigter { get; set; } = new();
 
     // ---- Ergebnis (nur lesend, von API/ERiC gefüllt) ----------------------------------------
     public GrundsteuerBerechnungDto? Berechnung { get; set; }
@@ -214,6 +216,50 @@ public sealed class AdresseDto
         string.Join(' ', new[] { Strasse, Hausnummer, HausnummerZusatz }.Where(t => !string.IsNullOrWhiteSpace(t))),
         string.Join(' ', new[] { Postleitzahl, Ort }.Where(t => !string.IsNullOrWhiteSpace(t)))
     }.Where(t => !string.IsNullOrWhiteSpace(t)));
+}
+
+/// <summary>
+/// Empfangsbevollmächtigter nach § 183a AO (GW1/Empfangsv). Die Felder entsprechen den
+/// ELSTER-Kennungen E7404610–E7412901; Hessen bildet sie im Block <c>Bescheidadresse</c> ab.
+/// </summary>
+public sealed class EmpfangsbevollmaechtigterDto
+{
+    /// <summary>Schalter im Wizard – ohne ihn wird kein Empfangsv-Block übermittelt.</summary>
+    public bool Vorhanden { get; set; }
+
+    /// <summary>Herkunft aus den Stammdaten, falls die Person dort gepflegt ist.</summary>
+    public Guid? PersonId { get; set; }
+
+    public EigentuemerArt Art { get; set; } = EigentuemerArt.JuristischePerson;
+    public Anrede Anrede { get; set; } = Anrede.Firma;
+    public string? Titel { get; set; }
+
+    /// <summary>Vorname bei natürlichen Personen, Firma Zeile 1 sonst (E7404613).</summary>
+    public string? Vorname { get; set; }
+
+    /// <summary>Nachname bzw. Firma Zeile 2 (E7404611).</summary>
+    public string? Name { get; set; }
+
+    public string? Strasse { get; set; }
+    public string? Hausnummer { get; set; }
+    public string? HausnummerZusatz { get; set; }
+    public string? Postleitzahl { get; set; }
+    public string? Postfach { get; set; }
+    public string? Ort { get; set; }
+    public bool ImAusland { get; set; }
+    public string? AuslandsPostleitzahl { get; set; }
+    public string? Land { get; set; } = "Deutschland";
+    public string? Telefon { get; set; }
+
+    /// <summary>E7412901 (Bundesmodell u. a.) bzw. E7411601 (HE) – Bruchteilsgemeinschaft.</summary>
+    public bool IstBruchteilsgemeinschaft { get; set; }
+
+    /// <summary>Ist genug für einen zustellfähigen Bescheid vorhanden?</summary>
+    public bool IstVollstaendig =>
+        !string.IsNullOrWhiteSpace(Name)
+        && !string.IsNullOrWhiteSpace(Strasse)
+        && !string.IsNullOrWhiteSpace(Ort)
+        && (!string.IsNullOrWhiteSpace(Postleitzahl) || !string.IsNullOrWhiteSpace(AuslandsPostleitzahl));
 }
 
 /// <summary>Eigentümer oder Miteigentümer mit Anteil.</summary>
@@ -410,6 +456,9 @@ public sealed class PersonDto
     public string? Land { get; set; } = "Deutschland";
     public DateTime? Geburtsdatum { get; set; }
 
+    /// <summary>Standard-Empfangsbevollmächtigter – wird beim Anlegen einer Meldung vorbelegt.</summary>
+    public bool IstStandardEmpfangsvollmacht { get; set; }
+
     public string AnzeigeName => Art == EigentuemerArt.NatuerlichePerson
         ? string.Join(' ', new[] { Vorname, Name }.Where(t => !string.IsNullOrWhiteSpace(t)))
         : Name;
@@ -424,6 +473,7 @@ public sealed class PersonUebersichtDto
     public string Name { get; set; } = string.Empty;
     public string? Vorname { get; set; }
     public string Ort { get; set; } = string.Empty;
+    public bool IstStandardEmpfangsvollmacht { get; set; }
 
     public string AnzeigeName => Art == EigentuemerArt.NatuerlichePerson
         ? string.Join(' ', new[] { Vorname, Name }.Where(t => !string.IsNullOrWhiteSpace(t)))

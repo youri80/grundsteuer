@@ -815,6 +815,131 @@ public class ElsterXmlBuilderTests
         Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
     }
 
+    [Theory]
+    [InlineData(Bundesland.NordrheinWestfalen, false)]
+    [InlineData(Bundesland.BadenWuerttemberg, false)]
+    [InlineData(Bundesland.Bayern, false)]
+    [InlineData(Bundesland.Hessen, true)]
+    [InlineData(Bundesland.Hamburg, false)]
+    [InlineData(Bundesland.Niedersachsen, false)]
+    public void Empfangsvollmacht_WirdJeModellUebermittelt(Bundesland land, bool hessen)
+    {
+        var meldung = Meldung(land);
+        meldung.Empfangsbevollmaechtigter = new EmpfangsbevollmaechtigterDto
+        {
+            Vorhanden = true,
+            Art = EigentuemerArt.JuristischePerson,
+            Anrede = Anrede.Firma,
+            Name = "Muster Verwaltung GmbH",
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell",
+            Telefon = "06001 123456"
+        };
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen()).Xml;
+
+        Assert.Contains("<Empfangsv>", xml);
+        Assert.Contains("Muster Verwaltung GmbH", xml);
+        Assert.Contains("<E7404610>07</E7404610>", xml);
+        Assert.Contains("<E7404624>Hauptstraße</E7404624>", xml);
+        if (hessen)
+        {
+            Assert.Contains("<Bescheidadresse>", xml);
+            Assert.Contains("<E7404640>61209</E7404640>", xml);
+        }
+        else
+        {
+            Assert.Contains("<E7404622>Echzell</E7404622>", xml);
+            Assert.Contains("<E7412201>06001 123456</E7412201>", xml);
+        }
+
+        var fehler = Validiere(meldung.BundeslandInfo.Datenart, xml);
+        Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
+    }
+
+    [Fact]
+    public void OhneEmpfangsvollmacht_KeinEmpfangsvBlock()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen()).Xml;
+
+        Assert.DoesNotContain("<Empfangsv>", xml);
+    }
+
+    [Fact]
+    public void UnvollstaendigeEmpfangsvollmacht_ErzeugtFehler()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Empfangsbevollmaechtigter = new EmpfangsbevollmaechtigterDto
+        {
+            Vorhanden = true,
+            Name = "Muster Verwaltung GmbH"
+        };
+
+        var hinweise = MeldungsValidator.PruefeAlles(meldung);
+
+        Assert.Contains(hinweise, h => h.Schwere == HinweisSchwere.Fehler
+                                      && h.Feld == nameof(GrundsteuerMeldungDto.Empfangsbevollmaechtigter));
+    }
+
+    [Fact]
+    public void Empfangsvollmacht_UeberlebtJsonUndPersistenz()
+    {
+        var meldung = VolleMeldung(Bundesland.NordrheinWestfalen);
+        meldung.Empfangsbevollmaechtigter = new EmpfangsbevollmaechtigterDto
+        {
+            Vorhanden = true,
+            Art = EigentuemerArt.JuristischePerson,
+            Anrede = Anrede.Firma,
+            Name = "Muster Verwaltung GmbH",
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell"
+        };
+
+        var optionen = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+        var json = System.Text.Json.JsonSerializer.Serialize(meldung, optionen);
+        var ausJson = System.Text.Json.JsonSerializer.Deserialize<GrundsteuerMeldungDto>(json, optionen)!;
+
+        Assert.True(ausJson.Empfangsbevollmaechtigter.Vorhanden);
+        Assert.Equal("Muster Verwaltung GmbH", ausJson.Empfangsbevollmaechtigter.Name);
+        Assert.Equal("Echzell", ausJson.Empfangsbevollmaechtigter.Ort);
+
+        var entity = new GrundsteuerMeldungEntity();
+        MeldungMapper.Uebernehme(meldung, entity);
+        var ausEntity = MeldungMapper.ZuDto(entity);
+
+        Assert.True(ausEntity.Empfangsbevollmaechtigter.Vorhanden);
+        Assert.Equal("61209", ausEntity.Empfangsbevollmaechtigter.Postleitzahl);
+        Assert.Equal("Hauptstraße", ausEntity.Empfangsbevollmaechtigter.Strasse);
+    }
+
+    [Fact]
+    public void StandardPerson_WirdInDenEmpfangsvBlockUebernommen()
+    {
+        var person = new PersonDto
+        {
+            Art = EigentuemerArt.JuristischePerson,
+            Anrede = Anrede.Firma,
+            Name = "Muster Verwaltung GmbH",
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell"
+        };
+
+        var block = EmpfangsvollmachtRegeln.AusPerson(person);
+
+        Assert.True(block.Vorhanden);
+        Assert.Equal("Muster Verwaltung GmbH", block.Name);
+        Assert.Equal(EigentuemerArt.JuristischePerson, block.Art);
+        Assert.True(block.IstVollstaendig);
+    }
+
     [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {

@@ -200,6 +200,13 @@ public static partial class GrundsteuerXmlBuilder
         if (!istLandwirtschaft && fam is Familie.Bundesmodell or Familie.BadenWuerttemberg)
             gw1.Add(BaueGemarkungenHauptvordruck(flurstuecke, m, fam, fach, hinweise));
 
+        // ---- Empfangsbevollmächtigter (GW1/Empfangsv) ------------------------------------------
+        // Bundesmodell und BW führen den Block vor den ergänzenden Angaben; BY/HH/NI/HE danach.
+        var ergNachEigentuemern = m.BundeslandInfo.Datenart
+            is "GrundsteuerBY" or "GrundsteuerHH" or "GrundsteuerNI" or "GrundsteuerHE";
+        var empfangsv = BaueEmpfangsv(m, fach, hinweise);
+        if (!ergNachEigentuemern && empfangsv.HasElements) gw1.Add(empfangsv);
+
         // ---- Ergänzende Angaben zur Feststellungserklärung ---------------------------------------
         // Kopf je Datenart: E7486500 (Auswahl 1-4), E7411707 (BW/HH) oder E7413001 (HE) als Ja/Nein,
         // danach der Freitext E7411702. Beide Felder sind freiwillig.
@@ -214,8 +221,6 @@ public static partial class GrundsteuerXmlBuilder
 
         // Nur Bundesmodell und BW führen Erg_Angaben vor den Eigentumsverhältnissen; BY, HH, NI
         // und HE stellen den Block hinter die Eigentümer. Eine falsche Position ist ein Schemafehler.
-        var ergNachEigentuemern = m.BundeslandInfo.Datenart
-            is "GrundsteuerBY" or "GrundsteuerHH" or "GrundsteuerNI" or "GrundsteuerHE";
         if (!ergNachEigentuemern && ergaenzend.HasElements) gw1.Add(ergaenzend);
 
         // ---- Eigentumsverhältnisse und Eigentümer -------------------------------------------------
@@ -229,11 +234,74 @@ public static partial class GrundsteuerXmlBuilder
 
         if (ergNachEigentuemern && ergaenzend.HasElements) gw1.Add(ergaenzend);
 
-        if (!string.IsNullOrWhiteSpace(m.BevollmaechtigterName))
-            hinweise.Add("Bevollmächtigter: ELSTER verlangt im Empfangsbevollmächtigten-Block eine vollständige " +
-                         "Anschrift; die Meldung führt nur Name und IdNr - der Block bleibt deshalb leer.");
+        // ---- Empfangsbevollmächtigter (GW1/Empfangsv) ------------------------------------------
+        if (ergNachEigentuemern && empfangsv.HasElements) gw1.Add(empfangsv);
 
         return gw1;
+    }
+
+    /// <summary>
+    /// GW1/Empfangsv – Empfangsbevollmächtigter nach § 183a AO. Leer, solange im Wizard kein
+    /// Bevollmächtigter gewählt ist. Hessen führt die Anschrift im Block <c>Bescheidadresse</c>
+    /// mit abweichenden Kennungen: E7404620 (Auslands-PLZ), E7404641 (PLZ-Zusatz), E7411601.
+    /// </summary>
+    private static XElement BaueEmpfangsv(GrundsteuerMeldungDto m, XNamespace fach, List<string> hinweise)
+    {
+        var block = new XElement(fach + "Empfangsv");
+        var e = m.Empfangsbevollmaechtigter;
+        if (!e.Vorhanden) return block;
+
+        var he = m.BundeslandInfo.Datenart == "GrundsteuerHE";
+        var istPerson = e.Art == EigentuemerArt.NatuerlichePerson;
+        var plz = e.ImAusland ? null : ElsterFormate.NurZiffern(e.Postleitzahl);
+        var land = e.ImAusland && Laender.IstGueltig(e.Land) ? e.Land : null;
+        var anrede = ElsterWerte.AnredeCode(e.Anrede, e.Art);
+
+        var ziel = he ? new XElement(fach + "Bescheidadresse") : block;
+
+        // Die Telefonnummer steht je Modell an anderer Stelle: HH nach dem Titel, BW nach dem
+        // Hausnummerzusatz, alle übrigen am Ende des Blocks.
+        var telefonNachTitel = m.BundeslandInfo.Datenart == "GrundsteuerHH";
+        var telefonNachZusatz = m.BundeslandInfo.Datenart == "GrundsteuerBW";
+        var telefonAmEnde = !telefonNachTitel && !telefonNachZusatz;
+
+        Feld(ziel, fach, "E7404610", anrede, hinweise);
+        Feld(ziel, fach, "E7404614", e.Titel, hinweise, 15);
+        if (telefonNachTitel) Feld(ziel, fach, "E7412201", e.Telefon, hinweise, 16);
+        Feld(ziel, fach, "E7404613", istPerson ? e.Vorname : e.Name, hinweise, 25);
+        Feld(ziel, fach, "E7404611", istPerson ? e.Name : null, hinweise, 25);
+        Feld(ziel, fach, "E7404624", e.Strasse, hinweise, 25);
+        Feld(ziel, fach, "E7404625", e.Hausnummer, hinweise, 4);
+        Feld(ziel, fach, "E7404626", e.HausnummerZusatz, hinweise, 10);
+        if (telefonNachZusatz) Feld(ziel, fach, "E7412201", e.Telefon, hinweise, 16);
+        Feld(ziel, fach, "E7404640", plz, hinweise, 5);
+
+        if (he)
+        {
+            Feld(ziel, fach, "E7404622", e.Ort, hinweise, 25);
+            Feld(ziel, fach, "E7404641", null, hinweise, 5); // PLZ-Zusatz wird nicht erfasst
+            Feld(ziel, fach, "E7404627", e.Postfach, hinweise, 6);
+            Feld(ziel, fach, "E7404620", e.ImAusland ? e.AuslandsPostleitzahl : null, hinweise, 12);
+            Feld(ziel, fach, "E7404630", land, hinweise);
+            Feld(ziel, fach, "E7411601", e.IstBruchteilsgemeinschaft ? "1" : null, hinweise);
+        }
+        else
+        {
+            Feld(ziel, fach, "E7404627", e.Postfach, hinweise, 6);
+            Feld(ziel, fach, "E7404622", e.Ort, hinweise, 25);
+            Feld(ziel, fach, "E7412802", e.ImAusland ? e.AuslandsPostleitzahl : null, hinweise, 12);
+            Feld(ziel, fach, "E7404630", land, hinweise);
+            if (telefonAmEnde) Feld(ziel, fach, "E7412201", e.Telefon, hinweise, 16);
+            Feld(ziel, fach, "E7412901", e.IstBruchteilsgemeinschaft ? "1" : null, hinweise);
+        }
+
+        if (he) block.Add(ziel);
+
+        if (!e.IstVollstaendig)
+            hinweise.Add($"Empfangsbevollmächtigter: Name, Straße, Ort und Postleitzahl (oder "
+                         + $"Auslands-Postleitzahl und Land) fehlen – der Bescheid ist nicht zustellbar.");
+
+        return block;
     }
 
     /// <summary>

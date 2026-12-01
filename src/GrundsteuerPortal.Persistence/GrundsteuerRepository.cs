@@ -393,6 +393,16 @@ public sealed class GrundsteuerRepository : IGrundsteuerRepository
         entity.ZuletztGeaendertAm = DateTime.UtcNow;
         entity.RowVersion = Guid.NewGuid().ToByteArray();
 
+        // Genau eine Person stellt den Standard-Empfangsbevollmächtigten: beim Setzen werden
+        // alle übrigen zurückgesetzt, damit die Vorbelegung im Wizard eindeutig ist.
+        if (entity.IstStandardEmpfangsvollmacht)
+        {
+            var andere = await _db.Personen
+                .Where(p => p.Id != entity.Id && p.IstStandardEmpfangsvollmacht)
+                .ToListAsync(ct);
+            foreach (var person in andere) person.IstStandardEmpfangsvollmacht = false;
+        }
+
         await _db.SaveChangesAsync(ct);
 
         var antwort = ApiResponse.Ok(istNeu ? "Person angelegt." : "Person gespeichert.", entity.Id);

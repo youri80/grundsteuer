@@ -97,6 +97,12 @@ public class GrundsteuerMeldungEntity
     // ---- Schritt 3: Eigentümer --------------------------------------------------------------
     public List<EigentuemerEntity> Eigentuemer { get; set; } = new();
 
+    /// <summary>
+    /// Empfangsbevollmächtigter als JSON (EmpfangsbevollmaechtigterDto). Die Spalten
+    /// BevollmaechtigterName/IdNr bleiben nur für die Migration alter Datensätze.
+    /// </summary>
+    public string? EmpfangsbevollmaechtigterJson { get; set; }
+
     public string? BevollmaechtigterName { get; set; }
     public string? BevollmaechtigterIdNr { get; set; }
 

@@ -2,6 +2,11 @@
 
 Stand 01.12.2026 · Grundlage: `Empfangsv_2269349_CType` aller sechs Schemata
 
+> **Umgesetzt.** Block in Schritt 1 (`EmpfangsvollmachtBlock.razor`), Datenmodell
+> `EmpfangsbevollmaechtigterDto` (JSON-Spalte), Builder mit HE-Sonderfall und den drei
+> Telefon-Positionen. Standard-Person über das Kennzeichen an der Maske „Person"; beim Anlegen
+> einer Meldung wird sie vorbelegt und ist im Wizard abwählbar oder ersetzbar.
+
 ## 1. Zweck
 
 Der Empfangsbevollmächtigte (§ 183a AO) ist die Person, die den Grundsteuerbescheid

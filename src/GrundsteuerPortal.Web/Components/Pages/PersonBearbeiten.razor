@@ -112,6 +112,16 @@
                     }
                 </MudSelect>
             </MudItem>
+            <MudItem xs="12">
+                <MudDivider Class="my-2" />
+                <MudSwitch T="bool" @bind-Value="_person.IstStandardEmpfangsvollmacht" Color="Color.Primary"
+                           Label="Standard-Empfangsbevollmächtigter (§ 183a AO)" />
+                <MudText Typo="Typo.caption" Class="text-secondary">
+                    Wird beim Anlegen einer Meldung automatisch in den Empfangsvollmacht-Block
+                    übernommen. Im Wizard lässt sich die Person abwählen oder durch eine andere
+                    ersetzen. Es kann immer nur eine Person Standard sein.
+                </MudText>
+            </MudItem>
         </MudGrid>
 
         <div class="d-flex gap-2 mt-4">

@@ -44,6 +44,10 @@ internal static class SchemaNachzug
         await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_VerpachteteFlaeche", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "Landwirtschaft_ZugepachteteFlaeche", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Meldungen", "ZusatzangabenJson", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Meldungen", "EmpfangsbevollmaechtigterJson", "TEXT", ct);
+
+        // Standard-Empfangsbevollmächtigter: genau eine Person kann ihn stellen.
+        await StelleSpalteSicherAsync(db, "Personen", "IstStandardEmpfangsvollmacht", "INTEGER NOT NULL DEFAULT 0", ct);
 
         // Eigene Wirtschafts-IdNr an der Person (früher im Sammelfeld "Steuernummer").
         await StelleSpalteSicherAsync(db, "Personen", "WirtschaftsIdNr", "TEXT", ct);

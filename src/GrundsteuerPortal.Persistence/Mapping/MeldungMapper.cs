@@ -24,6 +24,26 @@ public static class MeldungMapper
             ? new ZusatzangabenDto()
             : JsonSerializer.Deserialize<ZusatzangabenDto>(json, ZusatzJson) ?? new ZusatzangabenDto();
 
+    /// <summary>
+    /// Liest den Empfangsbevollmächtigten; Altbestände mit BevollmaechtigterName werden
+    /// übernommen (Name gesetzt, Anschrift leer – der Validator meldet die Lücke).
+    /// </summary>
+    private static EmpfangsbevollmaechtigterDto LiesEmpfangsbevollmaechtigter(GrundsteuerMeldungEntity e)
+    {
+        if (!string.IsNullOrWhiteSpace(e.EmpfangsbevollmaechtigterJson))
+            return JsonSerializer.Deserialize<EmpfangsbevollmaechtigterDto>(e.EmpfangsbevollmaechtigterJson, ZusatzJson)
+                   ?? new EmpfangsbevollmaechtigterDto();
+
+        if (!string.IsNullOrWhiteSpace(e.BevollmaechtigterName))
+            return new EmpfangsbevollmaechtigterDto
+            {
+                Vorhanden = true,
+                Name = e.BevollmaechtigterName
+            };
+
+        return new EmpfangsbevollmaechtigterDto();
+    }
+
     // -----------------------------------------------------------------------------------------
     //  Entity -> DTO
     // -----------------------------------------------------------------------------------------
@@ -75,8 +95,7 @@ public static class MeldungMapper
                 Land = e.Lage.Land
             },
 
-            BevollmaechtigterName = e.BevollmaechtigterName,
-            BevollmaechtigterIdNr = e.BevollmaechtigterIdNr,
+            Empfangsbevollmaechtigter = LiesEmpfangsbevollmaechtigter(e),
 
             UebermittlungsReferenz = e.UebermittlungsReferenz,
             UebermitteltAm = e.UebermitteltAm,
@@ -246,8 +265,10 @@ public static class MeldungMapper
         e.Lage.Ortsteil = dto.Lage.Ortsteil;
         e.Lage.Land = dto.Lage.Land;
 
-        e.BevollmaechtigterName = dto.BevollmaechtigterName;
-        e.BevollmaechtigterIdNr = dto.BevollmaechtigterIdNr;
+        e.EmpfangsbevollmaechtigterJson = JsonSerializer.Serialize(dto.Empfangsbevollmaechtigter, ZusatzJson);
+        // Altspalten leeren, damit die Migration nicht erneut greift.
+        e.BevollmaechtigterName = null;
+        e.BevollmaechtigterIdNr = null;
 
         // Uebermittlungs- und Bescheidangaben: sie kommen nicht aus dem Formular, sondern aus der
         // API. Ein Datensatz kann sie aber bereits tragen (z.B. ein eingespielter Beispieldatensatz

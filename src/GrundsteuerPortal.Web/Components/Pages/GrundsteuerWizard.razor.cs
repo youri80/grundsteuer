@@ -34,6 +34,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     private bool _einheitenGeladen;
     private Guid _gewaehlteEinheitId;
     private bool _uebernehmenLaeuft;
+    private bool _standardGeladen;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -53,6 +54,28 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
         }
 
         BrotkrumenAufbauen();
+
+        // Standard-Empfangsbevollmächtigter aus den Stammdaten vorbelegen – nur bei Neuanlage
+        // und nur, solange der Block leer ist. Im Wizard bleibt er abwählbar und ersetzbar.
+        if (Id is null && !_standardGeladen)
+        {
+            _standardGeladen = true;
+            if (!Sitzung.Meldung.Empfangsbevollmaechtigter.Vorhanden)
+            {
+                var standard = (await Bestand.GetPersonenAsync())
+                    .FirstOrDefault(p => p.IstStandardEmpfangsvollmacht);
+                if (standard is not null)
+                {
+                    var person = await Bestand.GetPersonAsync(standard.Id);
+                    if (person is not null)
+                    {
+                        Sitzung.Meldung.Empfangsbevollmaechtigter =
+                            EmpfangsvollmachtRegeln.AusPerson(person);
+                        Sitzung.NeuValidieren();
+                    }
+                }
+            }
+        }
 
         // Für die Übernahme stehen nur aktive Einheiten zur Auswahl.
         if (Id is null && !_einheitenGeladen)

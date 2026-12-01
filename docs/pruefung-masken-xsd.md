@@ -80,9 +80,11 @@ verlangt den Block dort **danach** – jedes XML dieser drei Länder war schema-
 
 ## Offene Lücken (Stand 01.12.2026)
 
-**Empfangsvollmacht (`Empfangsv`):** 7 Kennungen (`E7404610`–`E7412901`) sind noch nicht
-erfassbar; der Builder schreibt den Block nicht. Konzept für die Wizard-Integration liegt in
-[`konzept-empfangsvollmacht.md`](konzept-empfangsvollmacht.md).
+**Empfangsvollmacht (`Empfangsv`): geschlossen.** Der Block ist in Schritt 1 erfassbar
+(`E7404610`–`E7412901`), Hessen über `Bescheidadresse` (`E7404620`, `E7404641`, `E7411601`).
+Eine Person aus den Stammdaten kann als Standard-Empfangsbevollmächtigter markiert werden und
+wird beim Anlegen einer Meldung vorbelegt; im Wizard bleibt sie abwählbar und ersetzbar.
+Konzept und Umsetzung: [`konzept-empfangsvollmacht.md`](konzept-empfangsvollmacht.md).
 
 **Alle zuvor hier geführten Maskenlücken sind geschlossen:** gesetzlicher Vertreter
 (`E7415201–5603`), mehrere Gemeinden (`E7401190`), Befreiung nicht abgrenzbar

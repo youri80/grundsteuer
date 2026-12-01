@@ -27,6 +27,7 @@ public static class PersonEinheitMapper
         IdNummer = string.IsNullOrWhiteSpace(e.IdNrLetzteDrei) ? null : $"…{e.IdNrLetzteDrei}",
         Steuernummer = e.Steuernummer,
         WirtschaftsIdNr = e.WirtschaftsIdNr,
+        IstStandardEmpfangsvollmacht = e.IstStandardEmpfangsvollmacht,
         Strasse = e.Strasse,
         Hausnummer = e.Hausnummer,
         Postleitzahl = e.Postleitzahl,
@@ -42,7 +43,8 @@ public static class PersonEinheitMapper
         Art = e.Art,
         Name = e.Name,
         Vorname = e.Vorname,
-        Ort = e.Ort
+        Ort = e.Ort,
+        IstStandardEmpfangsvollmacht = e.IstStandardEmpfangsvollmacht
     };
 
     // -----------------------------------------------------------------------------------------
@@ -57,6 +59,7 @@ public static class PersonEinheitMapper
         e.Vorname = dto.Vorname;
         e.Steuernummer = dto.Steuernummer;
         e.WirtschaftsIdNr = dto.WirtschaftsIdNr;
+        e.IstStandardEmpfangsvollmacht = dto.IstStandardEmpfangsvollmacht;
         e.Strasse = dto.Strasse;
         e.Hausnummer = dto.Hausnummer;
         e.Postleitzahl = dto.Postleitzahl;

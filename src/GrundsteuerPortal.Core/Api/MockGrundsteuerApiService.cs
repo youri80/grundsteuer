@@ -331,8 +331,7 @@ public sealed class MockGrundsteuerApiService : IGrundsteuerApiService
             Anteil = e.Anteil,
             IstBevollmaechtigt = e.IstBevollmaechtigt
         }).ToList(),
-        BevollmaechtigterName = m.BevollmaechtigterName,
-        BevollmaechtigterIdNr = m.BevollmaechtigterIdNr,
+        Empfangsbevollmaechtigter = m.Empfangsbevollmaechtigter,
         Berechnung = m.Berechnung,
         Hinweise = m.Hinweise.ToList(),
         UebermittlungsReferenz = m.UebermittlungsReferenz,
