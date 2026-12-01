@@ -146,6 +146,26 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Erbbaurecht_Und_Miteigentumsanteil_WerdenUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstErbbaurecht = true;
+        meldung.Zusatzangaben.ErbbauVerpflichteterName = "Stadt Düsseldorf";
+        meldung.Zusatzangaben.ErbbauVerpflichteterStrasse = "Rathausufer 1";
+        meldung.Zusatzangaben.ErbbauVerpflichteterOrt = "40213 Düsseldorf";
+        meldung.Flurstuecke[0].Anteil = 0.5m;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7401323>1</E7401323>", ergebnis.Xml);
+        Assert.Contains("<E7424001>Stadt Düsseldorf</E7424001>", ergebnis.Xml);
+        // Im Bundesmodell steht der Flurstücksanteil in GW1/Gemarkungen (E7410702/03).
+        Assert.Contains("<E7410702>1</E7410702>", ergebnis.Xml);
+        Assert.Contains("<E7410703>2</E7410703>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

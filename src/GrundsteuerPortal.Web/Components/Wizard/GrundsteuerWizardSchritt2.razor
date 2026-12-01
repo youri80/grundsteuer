@@ -269,6 +269,11 @@
         <GebaeudeEditor />
     }
 
+    @if (Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+    {
+        <ErbbaurechtEditor />
+    }
+
     <MudItem xs="12">
         <MudText Typo="Typo.overline">Weitere Flurstücke der wirtschaftlichen Einheit</MudText>
         <MudText Typo="Typo.caption" Class="text-secondary mb-2">

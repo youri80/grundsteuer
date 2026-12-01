@@ -57,6 +57,17 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7441201 - Vergünstigung (Code aus <see cref="Verguenstigungen"/>), leer = keine.</summary>
     public string? VerguenstigungArt { get; set; }
+
+    // ---- Erbbaurecht -----------------------------------------------------------------------
+    /// <summary>E7401323 - es wurde ein Erbbaurecht bestellt.</summary>
+    public bool IstErbbaurecht { get; set; }
+
+    /// <summary>E7401324 - Gebäude wurden auf fremdem Grund und Boden errichtet.</summary>
+    public bool SindGebaeudeAufFremdemGrund { get; set; }
+
+    public string? ErbbauVerpflichteterName { get; set; }
+    public string? ErbbauVerpflichteterStrasse { get; set; }
+    public string? ErbbauVerpflichteterOrt { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

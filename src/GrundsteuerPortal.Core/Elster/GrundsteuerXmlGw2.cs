@@ -210,6 +210,28 @@ public static partial class GrundsteuerXmlBuilder
                               + "der Block bleibt leer.");
         }
 
+        // Erbbaurecht (E7401323/1324) und der Erbbauverpflichtete.
+        if (z.IstErbbaurecht || z.SindGebaeudeAufFremdemGrund)
+        {
+            var erb = new XElement(fach + "Erbbaurecht");
+            if (z.IstErbbaurecht)
+                erb.Add(new XElement(fach + "E7401323", "1"));
+            if (z.SindGebaeudeAufFremdemGrund)
+                erb.Add(new XElement(fach + "E7401324", "1"));
+
+            if (!string.IsNullOrWhiteSpace(z.ErbbauVerpflichteterName)
+                || !string.IsNullOrWhiteSpace(z.ErbbauVerpflichteterStrasse))
+            {
+                var anschrift = new XElement(fach + "Anschr_Erbauverpflicht");
+                Feld(anschrift, fach, "E7424001", z.ErbbauVerpflichteterName, hinweise, 25);
+                Feld(anschrift, fach, "E7424101", z.ErbbauVerpflichteterStrasse, hinweise, 25);
+                Feld(anschrift, fach, "E7424303", z.ErbbauVerpflichteterOrt, hinweise, 25);
+                erb.Add(anschrift);
+            }
+
+            gw2.Add(erb);
+        }
+
         if (m.Wohnlage is not null)
             hinweise.Add("Wohnlage hat in keiner Datenart ein ELSTER-Feld; die Wohnlage berücksichtigt " +
                          "das Finanzamt aus eigenen Daten.");
@@ -230,6 +252,30 @@ public static partial class GrundsteuerXmlBuilder
         if (flaeche is not null)
             Feld(e, fach, flaecheFeld, ElsterWerte.Ganzzahl(flaeche.Value), hinweise);
         eltern.Add(e);
+    }
+
+    /// <summary>
+    /// Miteigentumsanteil am Flurstück (E7423517/18) - nur bei Miteigentum. Bei Alleineigentum
+    /// (Anteil 1) bleibt das Feld weg; das Schema sieht es dann nicht vor.
+    /// </summary>
+    private static void AnteilFeld(XElement eltern, XNamespace fach, FlurstueckDto f, List<string> hinweise)
+    {
+        if (f.Anteil >= 1m || f.Anteil <= 0m) return;
+        var (zaehler, nenner) = BruchVonAnteil(f.Anteil);
+        Feld(eltern, fach, "E7423517", zaehler.ToString(CultureInfo.InvariantCulture), hinweise);
+        Feld(eltern, fach, "E7423518", nenner.ToString(CultureInfo.InvariantCulture), hinweise);
+    }
+
+    /// <summary>Rechnet 0,25 auf 1/4, 0,5 auf 1/2, 0,3333 auf 1/3 - mit Toleranz.</summary>
+    private static (int Zaehler, int Nenner) BruchVonAnteil(decimal anteil)
+    {
+        for (var nenner = 1; nenner <= 1000; nenner++)
+        {
+            var zaehler = (int)Math.Round(anteil * nenner, MidpointRounding.AwayFromZero);
+            if (zaehler > 0 && Math.Abs(anteil - (decimal)zaehler / nenner) < 0.00005m)
+                return (zaehler, nenner);
+        }
+        return ((int)Math.Round(anteil * 10000), 10000);
     }
 
     // =============================================================================================
@@ -295,6 +341,7 @@ public static partial class GrundsteuerXmlBuilder
             Feld(eintrag, fach, "E7423516",
                 f.Flaeche is null ? null : ElsterWerte.Ganzzahl(f.Flaeche.Value), hinweise);
             Feld(eintrag, fach, "E7423512", GrundbuchblattGueltig(m.Grundbuchblatt, hinweise), hinweise, 6);
+            AnteilFeld(eintrag, fach, f, hinweise);
             grund.Add(eintrag);
             hatGemarkung = true;
         }
@@ -354,6 +401,7 @@ public static partial class GrundsteuerXmlBuilder
                 Feld(eintrag, fach, ElsterFeld.AufstellungNenner, ElsterFormate.NurZiffern(f.Nenner), hinweise, 4);
             Feld(eintrag, fach, ElsterFeld.AufstellungGrundbuchblatt,
                 GrundbuchblattGueltig(m.Grundbuchblatt, hinweise), hinweise, 6);
+            AnteilFeld(eintrag, fach, f, hinweise);
 
             if (f.Flaeche is not null)
             {

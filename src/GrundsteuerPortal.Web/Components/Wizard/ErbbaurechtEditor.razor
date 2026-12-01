@@ -1,0 +1,46 @@
+@using GrundsteuerPortal.Core.Api
+@using GrundsteuerPortal.Web.Services
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Erbbaurecht (E7401323/1324) - gilt in allen Grundvermögens-Modellen. Die Anschrift des
+   Erbbauverpflichteten ist nur nötig, wenn ein Erbbaurecht oder ein fremdes Gebäude vorliegt. *@
+
+<MudItem xs="12">
+    <MudDivider Class="my-1" />
+    <MudText Typo="Typo.overline" Class="mt-2">Erbbaurecht</MudText>
+</MudItem>
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.IstErbbaurecht"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.IstErbbaurecht = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary" Label="Erbbaurecht bestellt (E7401323)" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.SindGebaeudeAufFremdemGrund"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.SindGebaeudeAufFremdemGrund = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary" Label="Gebäude auf fremdem Grund und Boden (E7401324)" />
+</MudItem>
+
+@if (Sitzung.Meldung.Zusatzangaben.IstErbbaurecht
+     || Sitzung.Meldung.Zusatzangaben.SindGebaeudeAufFremdemGrund)
+{
+    <MudItem xs="12" sm="6" md="4">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterName"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterName = wert; Sitzung.NeuValidieren(); })"
+                      Label="Erbbauverpflichteter / Eigentümer" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" HelperText="Name oder Firma" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterStrasse"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterStrasse = wert; Sitzung.NeuValidieren(); })"
+                      Label="Straße und Hausnummer" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterOrt"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterOrt = wert; Sitzung.NeuValidieren(); })"
+                      Label="Postleitzahl und Ort" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" />
+    </MudItem>
+}

@@ -32,75 +32,55 @@ Die Zahlen sind kein Qualitätsmaß: Ein großer Teil der Differenz sind Sonderf
 (Erbbaurecht, Befreiungen, Gemeinschaften, Zusatzangaben bei Wohnungseigentum). Die
 folgende Liste trennt Standardfall von Sonderfall.
 
-## Behoben in diesem Durchgang
+## Behoben (Stand 01.12.2026)
 
-| Befund | Wirkung | Fix |
-|---|---|---|
-| „Geförderter Wohnungsbau" wurde erfasst, aber **nicht ins XML geschrieben** (`IstSozialerWohnungsbau` kam im Builder nicht vor) | Angabe ging bei der Übermittlung verloren | `Ang_Verguenstigung/Gesamt/E7441201 = 1` im Bundesmodell, Test `SozialerWohnungsbau_WirdAlsVerguenstigungUebermittelt` |
-| Wirtschafts-IdNr des Eigentümers fehlte im Meldungs-DTO und im XML | Bei juristischen Personen ging E7404595 verloren; die Person hatte das Feld, die Meldung nicht | Feld in DTO/Entity/DB/Mapper/Maske/Builder; 11-stelliges Format `DE` + 9 Ziffern, Test `JuristischePerson_UebernimmtWirtschaftsIdNr` |
-| Eigentümer-Maske hatte ein Sammelfeld „Steuernummer / Wirtschafts-IdNr." | Nicht trennscharf, W-IdNr nicht separat prüfbar | Zwei Felder wie in der Person-Maske |
+| Befund | Fix |
+|---|---|
+| „Geförderter Wohnungsbau" wurde erfasst, aber nicht übermittelt | `E7441201` im Bundesmodell; jetzt als Vergünstigungs-Select mit allen fünf Codes |
+| Wirtschafts-IdNr des Eigentümers fehlte in DTO/DB/XML | durchgängig ergänzt (`E7404595`, 11-stellig `DE`+9 Ziffern) |
+| Eigentümer-Maske hatte ein Sammelfeld | Steuernummer und Wirtschafts-IdNr getrennt |
+| **Nichtwohngebäude fehlten vollständig** | eigener Block: Gebäudeart (`E7403212`, Katalog mit 25 Arten), Lageplan-Nr. (`E7403210`), Baujahr (`E7403220`), Kernsanierung (`E7403221`), Abbruch (`E7403222`), Bruttogrundfläche (`E7403230`), Zivilschutz (`E7403241`) |
+| **Wohnfläche nur als Summe** | Größenklassen < 60 / 60–100 / ≥ 100 m² mit Anzahl und Fläche (`E7403131/32`, `3141/42`, `3151/52`) plus weitere Wohnräume (`E7403121/22`) |
+| vor 1949, Kernsanierung, Abbruch, Garagen fehlten | `E7403113`, `E7403115`, `E7403116`, `E7403171` in der Maske und im XML |
+| Entwicklungszustand unbebauter Grundstücke fehlte | `E7403051` (Bauerwartungsland/Rohbauland) |
+| Steuerbefreiungen fehlten | Select mit den 15 Codes aus `E7401362` |
+| Erbbaurecht fehlte | Schalter `E7401323`/`E7401324` plus Anschrift des Erbbauverpflichteten |
+| Miteigentumsanteil am Flurstück fehlte in den Landesaufstellungen | `E7423517/18` in Hessen und der Aufstellung (BY/HH/NI); im Bundesmodell `E7410702/03` in GW1 |
 
-## Offene Lücken – Standardfall
+Die Gebäudeangaben liegen als zusammenhängendes `Zusatzangaben`-Objekt in einer JSON-Spalte
+der Meldung – dreißig Einzelspalten wären für Felder, die nur im Bundesmodell gelten,
+unverhältnismäßig.
 
-Diese Felder gehören zum normalen Vordruck und fehlen in der Maske:
+## Offene Lücken (Stand 01.12.2026)
 
-**Bundesmodell (Grundstück und Wert)**
-- **Nichtwohngebäude fehlen vollständig:** Gebäudeart (E7403212), Lageplan-Nummer
-  (E7403210), Baujahr (E7403220), Bruttogrundfläche (E7403230), Kernsanierung
-  (E7403221), Abbruchverpflichtung (E7403222), Zivilschutzfläche (E7403241). Für
-  Geschäftsgrundstücke ist das der Kern des Vordrucks; die Maske fragt nur Baujahr und
-  Nutzfläche ab.
-- **Wohnflächen nur als Summe:** Der Builder schreibt die Gesamtfläche nach E7403122 und
-  weist selbst darauf hin, dass das Formular sie nach Größenklassen (< 60, 60–100,
-  ≥ 100 m²) und Anzahl der Wohnungen erwartet (E7403121/31/32, E7403141 ff.).
-- **Vor 1949 bezugsfertig** (E7403113), **Kernsanierung** (E7403115),
-  **Abbruchverpflichtung** (E7403116) – alle drei beeinflussen den Messbetrag.
-- **Garagen-/Tiefgaragenstellplätze** (E7403171).
-- **Entwicklungszustand** bei unbebauten Grundstücken (E7403051).
-- **Steuerfreie Flächen** (E7403012–14) und die zugehörigen Nutzungsarten.
+**Gemeinschaften:** Erbengemeinschaft und Bruchteilsgemeinschaft haben eigene Angaben
+(`E7403301`, `E7404591/92`, `E7413501–3703`). Die Maske erfasst mehrere Eigentümer mit
+Anteilen, aber keine Gemeinschaftsanschrift.
 
-**Landesmodelle**
-- **Eigene Flurstücksaufstellung** (HE `Lage/Gemarkungen` E7401133–37 und
-  `Ang_Grund/Gemarkungen` E7423511–18; BY/HH/NI `Ang_Grund/Aufstellung` E7423510–18):
-  Die Maske erfasst die Flurstücke über die gemeinsamen Felder, die Landesmodelle führen
-  dafür eigene Kennungen. In Hessen und Niedersachsen ist zusätzlich die
-  Miteigentumsanteil-Angabe (Zähler/Nenner) vorgesehen.
-- **Befreiungen und Ermäßigungen** (E7401362, E7431362, E7441101/1201, E7440401,
-  E7441701/1801): Die Maske kennt nur Denkmal und Sozialbau im Bundesmodell.
-- **Steuerbefreite Wohn-/Nutzflächen** (E7440801–03, E7440404/0405) und
-  **Verwendungsweise des Grund und Bodens** (E7440501–10).
-- **Wohnraumförderung**: Ablaufdaten der Förderzeiträume (E7443501/3601).
-- Bayern: Fläche des wirtschaftlichen Anteils (E7422350), Wohnbaugesellschaft
-  (E7443701); Niedersachsen: eigenes Flurfeld (E7403313).
+**Wohnungs-/Teileigentum:** Antrag auf Neueintragung (`E7421701`, `E7421725`, `E7423601`).
 
-## Offene Lücken – Sonderfälle
+**Befreiungen im Detail:** Die Maske erfasst die Befreiungsnummer, aber nicht die
+abgrenzbaren Flächen (`E7403163/64`, `E7440202`, `E7440801–03`). Für die Erklärung reicht
+die Nummer; die Flächenaufteilung ist nur bei teilweiser Befreiung nötig.
 
-- **Erbbaurecht** (E7401323/1324, E7421325 plus Anschrift des Erbbauverpflichteten):
-  vollständig nicht abgefragt.
-- **Gemeinschaften** (Erbengemeinschaft/Bruchteilsgemeinschaft): Die Maske erfasst
-  mehrere Eigentümer mit Anteilen, aber keine Gemeinschaftsangaben (Name, Anschrift).
-- **Wohnungs-/Teileigentum**: Antrag auf Neueintragung (E7421701/1725/3601).
-- **Zivilschutzflächen** (E7422371).
-- **Mehrere Gemeinden** (E7401190).
-- **Gesetzlicher Vertreter** (E7415101 ff., in Hessen E7404810 ff.): Die Maske hat
-  „bevollmächtigt", aber keine Vertreteranschrift.
+**Wohnraumförderung:** Ablaufdaten der Förderzeiträume (`E7443501/3601`) und
+Wohnbaugesellschaft (`E7443701`) in BY/HH/NI.
 
-## Korrekt und bewusst nicht übermittelt
+**Herrichtung begünstigter Zwecke:** `E7441701/1801`.
 
-- **Wohnlage (Hamburg)** und **durchschnittlicher Bodenrichtwert (HE/NI)**: dienen nur der
-  Vorschau; die XSD hat dafür kein Feld. Der Builder gibt einen entsprechenden Hinweis aus.
-- **Empfangsvollmacht, Mitwirkung, Unterschrift, EOP, Vorsatz**: nicht Erklärungsinhalt
-  dieser API.
-- **Telefon, Postfach, Auslandsanschrift, Titel**: vorhanden, aber für die Erklärung
-  entbehrlich; die Maske erfasst sie nicht.
+**Zivilschutzflächen in HE/HH/NI:** `E7422371` (im Bundesmodell über `E7403241` abgedeckt).
+
+**Grundsteuer A:** Befreiungen der Anlage GW3 (`E7431362/1364`) fehlen; die Nutzungen und
+der Tierbestand sind vollständig.
+
+**Baden-Württemberg GW4:** Denkmal und Vergünstigung werden in BW über den Vordruck GW4
+erklärt, den der Export nicht erzeugt. Die Maske blendet den Schalter dort aus und weist
+darauf hin.
+
+**Gesetzlicher Vertreter und mehrere Gemeinden:** `E7415101 ff.` bzw. `E7401190`.
 
 ## Empfehlung
 
-1. **Nichtwohngebäude** als nächster Schritt – ohne diese Felder ist ein
-   Geschäftsgrundstück im Bundesmodell nicht erklärbar.
-2. **Wohnflächen nach Größenklassen** statt einer Summe.
-3. Danach die Landes-Aufstellungen (E74235xx) und Befreiungen.
-4. Erbbaurecht und Gemeinschaften zuletzt – seltene Konstellationen, aber vollständig
-   fehlend.
-
-Die Punkte 1–2 ändern den Messbetrag und sollten vor einem Produktivbetrieb stehen.
+Die verbleibenden Punkte sind Sonderfälle mit Ausnahme der Gemeinschaften (Erbengemeinschaft
+ist praktisch häufig). Reihenfolge: Gemeinschaften, Wohnungseigentum-Zusatz, GW3-Befreiungen,
+danach die Flächenaufteilungen bei teilweiser Befreiung.
