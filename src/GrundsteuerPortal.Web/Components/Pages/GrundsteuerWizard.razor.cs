@@ -1,4 +1,5 @@
 using GrundsteuerPortal.Core.Api;
+using GrundsteuerPortal.Core.Testdaten;
 using GrundsteuerPortal.Web.Services;
 using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Core.Validation;
@@ -21,6 +22,7 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     [Inject] private NavigationManager Navigation { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
     [Inject] private ISnackbar Snackbar { get; set; } = default!;
+    [Inject] private BeispieldatenDienst Beispieldaten { get; set; } = default!;
 
     private MudStepper? _stepper;
     private string? _ladefehler;
@@ -78,6 +80,17 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     public void Dispose() => Sitzung.Geaendert -= SitzungHatSichGeaendert;
 
     private void SitzungHatSichGeaendert() => InvokeAsync(StateHasChanged);
+
+    /// <summary>
+    /// Füllt die Meldung mit modellgerechten Beispieldaten (nur sichtbar, wenn
+    /// GRUNDSTEUER_AUTOFILL nicht deaktiviert ist).
+    /// </summary>
+    private void BeispieldatenAusfuellen()
+    {
+        Beispieldaten.Ausfuellen(Sitzung.Meldung);
+        Sitzung.NeuValidieren();
+        Snackbar.Add("Beispieldaten eingefüllt.", Severity.Success);
+    }
 
     private void BrotkrumenAufbauen() => _brotkrumen = new List<BreadcrumbItem>
     {

@@ -597,6 +597,38 @@ public class ElsterXmlBuilderTests
         Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
     }
 
+    [Theory]
+    [InlineData(Bundesland.NordrheinWestfalen)]
+    [InlineData(Bundesland.BadenWuerttemberg)]
+    [InlineData(Bundesland.Bayern)]
+    [InlineData(Bundesland.Hessen)]
+    [InlineData(Bundesland.Hamburg)]
+    [InlineData(Bundesland.Niedersachsen)]
+    [InlineData(Bundesland.Bremen)]
+    public void Beispieldaten_ErzeugenSchemaValideMeldung(Bundesland land)
+    {
+        var meldung = Meldung(land);
+        new BeispieldatenDienst(true).Ausfuellen(meldung);
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+        var fehler = Validiere(meldung.BundeslandInfo.Datenart, ergebnis.Xml);
+
+        Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
+    }
+
+    [Fact]
+    public void Beispieldaten_SchaltenSichUeberDieUmgebungsvariableAb()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        var vorher = meldung.Gemarkung;
+
+        new BeispieldatenDienst(false).Ausfuellen(meldung);
+
+        Assert.Equal(vorher, meldung.Gemarkung);
+        Assert.False(new BeispieldatenDienst(false).Aktiv);
+        Assert.True(new BeispieldatenDienst(true).Aktiv);
+    }
+
     [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {

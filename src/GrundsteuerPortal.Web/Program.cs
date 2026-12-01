@@ -1,4 +1,5 @@
 using GrundsteuerPortal.Core.Api;
+using GrundsteuerPortal.Core.Testdaten;
 using GrundsteuerPortal.Persistence;
 using GrundsteuerPortal.Persistence.Abstractions;
 using GrundsteuerPortal.Persistence.Security;
@@ -126,6 +127,13 @@ builder.Services.AddScoped<IGrundsteuerApiService>(sp => sp.GetRequiredService<G
 // Damit überlebt der Wizard-Nutzerzustand Schrittwechsel, ohne dass etwas global wird.
 // ---------------------------------------------------------------------------------------------
 builder.Services.AddScoped<GrundsteuerFormularSitzung>();
+builder.Services.AddScoped<BeispieldatenDienst>(sp =>
+{
+    var konfiguration = sp.GetRequiredService<IConfiguration>();
+    // Ohne gesetzte Variable ist das Feature aktiv; false/0 schaltet es ab.
+    var aktiv = !bool.TryParse(konfiguration[BeispieldatenDienst.SchalterName], out var wert) || wert;
+    return new BeispieldatenDienst(aktiv);
+});
 builder.Services.AddScoped<MeldungsUebersichtState>();
 builder.Services.AddScoped<BestandsService>();
 builder.Services.AddScoped<ZertifikatService>();

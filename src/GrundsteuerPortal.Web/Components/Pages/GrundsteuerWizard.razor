@@ -30,6 +30,13 @@
         {
             <StatusChip Status="@Sitzung.Meldung.Status" />
         }
+        @if (Beispieldaten.Aktiv)
+        {
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.AutoFixHigh"
+                       OnClick="BeispieldatenAusfuellen" Disabled="@Sitzung.Beschaeftigt">
+                Felder füllen
+            </MudButton>
+        }
         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Save"
                    OnClick="EntwurfSpeichernAsync" Disabled="@Sitzung.Beschaeftigt">Entwurf speichern</MudButton>
         <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Close" OnClick="AbbrechenAsync"
