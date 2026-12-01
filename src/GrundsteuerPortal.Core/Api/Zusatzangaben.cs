@@ -93,6 +93,16 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7443701 - Art des Grundstücks bei Zurechnung zu einer Wohnungsbaugesellschaft (1–4).</summary>
     public string? WohnbaugesellschaftArt { get; set; }
+
+    // ---- Herrichtung / Zivilschutz (BY, HH, NI) ---------------------------------------------
+    /// <summary>E7441701 - voraussichtliche Verwendung für steuerbefreite Zwecke in Prozent (1–100).</summary>
+    public int? HerrichtungProzent { get; set; }
+
+    /// <summary>E7441801 - Steuerbefreiung bei Herrichtung (Code 1–15, wird zweistellig übermittelt).</summary>
+    public string? HerrichtungBefreiung { get; set; }
+
+    /// <summary>E7422371 - Gebäudeflächen in m², die dem Zivilschutz dienen.</summary>
+    public decimal? ZivilschutzflaecheLand { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

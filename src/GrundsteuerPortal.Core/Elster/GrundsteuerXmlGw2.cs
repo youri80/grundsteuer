@@ -466,6 +466,19 @@ public static partial class GrundsteuerXmlBuilder
             gw2.Add(zusatz);
         }
 
+        // Herrichtung für steuerbefreite Zwecke (E7441701/1801) - vor Ang_Grund.
+        if (m.Zusatzangaben.HerrichtungProzent is not null || m.Zusatzangaben.HerrichtungBefreiung is not null)
+        {
+            var herrichtung = new XElement(fach + "Herrichtung_Beguenstigt");
+            if (m.Zusatzangaben.HerrichtungProzent is not null)
+                Feld(herrichtung, fach, "E7441701",
+                    m.Zusatzangaben.HerrichtungProzent.Value.ToString(CultureInfo.InvariantCulture), hinweise);
+            if (Befreiungen.IstGueltig(m.Zusatzangaben.HerrichtungBefreiung))
+                Feld(herrichtung, fach, "E7441801",
+                    m.Zusatzangaben.HerrichtungBefreiung!.PadLeft(2, '0'), hinweise);
+            gw2.Add(herrichtung);
+        }
+
         if (grund.HasElements) gw2.Add(grund);
 
         if (m.Wohnflaeche is not null || m.Nutzflaeche is not null)
@@ -484,6 +497,14 @@ public static partial class GrundsteuerXmlBuilder
                 new XElement(fach + ElsterFeld.WohnSumme, ElsterWerte.Ganzzahl(summeWohn))));
 
             gw2.Add(angWohn);
+        }
+
+        // Zivilschutz (E7422371) - nach Ang_Wohn.
+        if (m.Zusatzangaben.ZivilschutzflaecheLand is not null)
+        {
+            gw2.Add(new XElement(fach + "Zivilschutz",
+                new XElement(fach + "E7422371",
+                    ElsterWerte.Ganzzahl(m.Zusatzangaben.ZivilschutzflaecheLand.Value))));
         }
 
         if (m.Bodenrichtwert is not null)

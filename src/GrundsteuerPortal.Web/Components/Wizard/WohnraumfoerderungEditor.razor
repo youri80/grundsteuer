@@ -1,3 +1,4 @@
+@using GrundsteuerPortal.Core.Api
 @using GrundsteuerPortal.Web.Services
 @inject GrundsteuerFormularSitzung Sitzung
 
@@ -38,4 +39,37 @@
         <MudSelectItem T="string?" Value="@("3")">3 – Mietwohngrundstück</MudSelectItem>
         <MudSelectItem T="string?" Value="@("4")">4 – Wohnungseigentum</MudSelectItem>
     </MudSelect>
+</MudItem>
+
+<MudItem xs="12">
+    <MudDivider Class="my-1" />
+    <MudText Typo="Typo.overline" Class="mt-2">Herrichtung und Zivilschutz</MudText>
+</MudItem>
+
+<MudItem xs="12" sm="6" md="2">
+    <MudNumericField T="int?" Value="@Sitzung.Meldung.Zusatzangaben.HerrichtungProzent"
+                     ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.HerrichtungProzent = wert; Sitzung.NeuValidieren(); })"
+                     Label="Herrichtung %" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Min="1" Max="100" Format="N0" HelperText="E7441701" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.HerrichtungBefreiung"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.HerrichtungBefreiung = wert; Sitzung.NeuValidieren(); })"
+               Label="Steuerbefreiung (Herrichtung)" Variant="Variant.Outlined" Margin="Margin.Dense"
+               HelperText="E7441801 – Zweck der Herrichtung.">
+        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+        @foreach (var befreiuung in Befreiungen.Alle)
+        {
+            <MudSelectItem T="string?" Value="@befreiuung.Code">@($"{befreiuung.Code} – {befreiuung.Bezeichnung}")</MudSelectItem>
+        }
+    </MudSelect>
+</MudItem>
+
+<MudItem xs="12" sm="6" md="3">
+    <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.ZivilschutzflaecheLand"
+                     ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ZivilschutzflaecheLand = wert; Sitzung.NeuValidieren(); })"
+                     Label="Zivilschutzfläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                     Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²"
+                     HelperText="E7422371" />
 </MudItem>

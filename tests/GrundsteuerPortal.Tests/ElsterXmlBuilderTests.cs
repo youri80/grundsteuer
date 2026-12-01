@@ -233,6 +233,22 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void HerrichtungUndZivilschutz_WerdenUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.Bayern);
+        meldung.Zusatzangaben.HerrichtungProzent = 40;
+        meldung.Zusatzangaben.HerrichtungBefreiung = "8";
+        meldung.Zusatzangaben.ZivilschutzflaecheLand = 120;
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7441701>40</E7441701>", ergebnis.Xml);
+        Assert.Contains("<E7441801>08</E7441801>", ergebnis.Xml);
+        Assert.Contains("<E7422371>120</E7422371>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBY", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
