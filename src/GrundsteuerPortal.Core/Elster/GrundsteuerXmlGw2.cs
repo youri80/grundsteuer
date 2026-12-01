@@ -439,6 +439,33 @@ public static partial class GrundsteuerXmlBuilder
                 new XElement(fach + ElsterFeld.AufstellungGesamtsumme, ElsterWerte.Ganzzahl(summe))));
         }
 
+        // Wohnraumförderung: Ablaufdaten und Zurechnung zu einer Wohnungsbaugesellschaft.
+        // In der BY/HH/NI-Reihenfolge steht Zusatz_Angaben vor Ang_Grund.
+        var zusatzAngaben = m.Zusatzangaben;
+        if (zusatzAngaben.FoerderungAblaufZuerst is not null || zusatzAngaben.FoerderungAblaufZuletzt is not null
+            || !string.IsNullOrWhiteSpace(zusatzAngaben.WohnbaugesellschaftArt))
+        {
+            var zusatz = new XElement(fach + "Zusatz_Angaben");
+
+            if (zusatzAngaben.FoerderungAblaufZuerst is not null || zusatzAngaben.FoerderungAblaufZuletzt is not null)
+            {
+                var wohnraum = new XElement(fach + "Wohnraum");
+                if (zusatzAngaben.FoerderungAblaufZuerst is not null)
+                    Feld(wohnraum, fach, "E7443501", ElsterWerte.Datum(zusatzAngaben.FoerderungAblaufZuerst.Value), hinweise);
+                if (zusatzAngaben.FoerderungAblaufZuletzt is not null)
+                    Feld(wohnraum, fach, "E7443601", ElsterWerte.Datum(zusatzAngaben.FoerderungAblaufZuletzt.Value), hinweise);
+                zusatz.Add(wohnraum);
+            }
+
+            if (!string.IsNullOrWhiteSpace(zusatzAngaben.WohnbaugesellschaftArt))
+            {
+                zusatz.Add(new XElement(fach + "Wohnbaugesellschaft",
+                    new XElement(fach + "E7443701", zusatzAngaben.WohnbaugesellschaftArt)));
+            }
+
+            gw2.Add(zusatz);
+        }
+
         if (grund.HasElements) gw2.Add(grund);
 
         if (m.Wohnflaeche is not null || m.Nutzflaeche is not null)

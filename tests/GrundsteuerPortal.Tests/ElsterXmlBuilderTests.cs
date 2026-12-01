@@ -217,6 +217,22 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Wohnraumfoerderung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.Bayern);
+        meldung.Zusatzangaben.FoerderungAblaufZuerst = new DateTime(2027, 12, 31);
+        meldung.Zusatzangaben.FoerderungAblaufZuletzt = new DateTime(2030, 12, 31);
+        meldung.Zusatzangaben.WohnbaugesellschaftArt = "3";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7443501>31.12.2027</E7443501>", ergebnis.Xml);
+        Assert.Contains("<E7443601>31.12.2030</E7443601>", ergebnis.Xml);
+        Assert.Contains("<E7443701>3</E7443701>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBY", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

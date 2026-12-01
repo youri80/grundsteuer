@@ -83,6 +83,16 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7431362 - Befreiung der Anlage GW3 (Land-/Forstwirtschaft), Code aus <see cref="BefreiungenGw3"/>.</summary>
     public string? BefreiungArtGw3 { get; set; }
+
+    // ---- Wohnraumförderung (BY, HH, NI) ----------------------------------------------------
+    /// <summary>E7443501 - Ablaufdatum des zuerst auslaufenden Förderungszeitraums.</summary>
+    public DateTime? FoerderungAblaufZuerst { get; set; }
+
+    /// <summary>E7443601 - Ablaufdatum des zuletzt auslaufenden Förderungszeitraums.</summary>
+    public DateTime? FoerderungAblaufZuletzt { get; set; }
+
+    /// <summary>E7443701 - Art des Grundstücks bei Zurechnung zu einer Wohnungsbaugesellschaft (1–4).</summary>
+    public string? WohnbaugesellschaftArt { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

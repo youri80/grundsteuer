@@ -1,0 +1,41 @@
+@using GrundsteuerPortal.Web.Services
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Wohnraumförderung in Bayern, Hamburg und Niedersachsen: Ablaufdaten der Förderzeiträume
+   (E7443501/3601) und die Zurechnung zu einer Wohnungsbaugesellschaft (E7443701). *@
+
+<MudItem xs="12">
+    <MudDivider Class="my-1" />
+    <MudText Typo="Typo.overline" Class="mt-2">Wohnraumförderung</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary">
+        Nur ausfüllen, wenn für das Grundstück eine Förderzusage besteht oder es einer
+        Wohnungsbaugesellschaft zugerechnet wird.
+    </MudText>
+</MudItem>
+
+<MudItem xs="12" sm="6" md="3">
+    <MudDatePicker Date="@Sitzung.Meldung.Zusatzangaben.FoerderungAblaufZuerst"
+                   DateChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.FoerderungAblaufZuerst = wert; Sitzung.NeuValidieren(); })"
+                   Label="Förderung endet (zuerst)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   Editable="true" HelperText="E7443501" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="3">
+    <MudDatePicker Date="@Sitzung.Meldung.Zusatzangaben.FoerderungAblaufZuletzt"
+                   DateChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.FoerderungAblaufZuletzt = wert; Sitzung.NeuValidieren(); })"
+                   Label="Förderung endet (zuletzt)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   Editable="true" HelperText="E7443601" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.WohnbaugesellschaftArt"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.WohnbaugesellschaftArt = wert; Sitzung.NeuValidieren(); })"
+               Label="Wohnungsbaugesellschaft" Variant="Variant.Outlined" Margin="Margin.Dense"
+               HelperText="E7443701 – Art des zugerechneten Grundstücks.">
+        <MudSelectItem T="string?" Value="@((string?)null)">Keine Zurechnung</MudSelectItem>
+        <MudSelectItem T="string?" Value="@("1")">1 – Einfamilienhaus</MudSelectItem>
+        <MudSelectItem T="string?" Value="@("2")">2 – Zweifamilienhaus</MudSelectItem>
+        <MudSelectItem T="string?" Value="@("3")">3 – Mietwohngrundstück</MudSelectItem>
+        <MudSelectItem T="string?" Value="@("4")">4 – Wohnungseigentum</MudSelectItem>
+    </MudSelect>
+</MudItem>
