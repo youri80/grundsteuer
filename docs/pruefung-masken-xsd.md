@@ -80,6 +80,10 @@ verlangt den Block dort **danach** – jedes XML dieser drei Länder war schema-
 
 ## Offene Lücken (Stand 01.12.2026)
 
+**Empfangsvollmacht (`Empfangsv`):** 7 Kennungen (`E7404610`–`E7412901`) sind noch nicht
+erfassbar; der Builder schreibt den Block nicht. Konzept für die Wizard-Integration liegt in
+[`konzept-empfangsvollmacht.md`](konzept-empfangsvollmacht.md).
+
 **Alle zuvor hier geführten Maskenlücken sind geschlossen:** gesetzlicher Vertreter
 (`E7415201–5603`), mehrere Gemeinden (`E7401190`), Befreiung nicht abgrenzbar
 (`E7441101`, `E7440301`), abgrenzbare Befreiungsflächen (BY/HH/NI `E7440801–03`/`E7440404`,
