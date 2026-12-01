@@ -25,6 +25,25 @@ implementiert (`Elster:EricAktiv=true` ⇒ `503 ERIC_NICHT_INTEGRIERT`).
 | `POST` | `/api/elster/v1/uebermittlungen` | Übermitteln; `Idempotency-Key` ist Pflicht |
 | `GET` | `/api/elster/v1/uebermittlungen/{vorgangsId}` | Status, Quittung, Fehler |
 
+## OpenAPI
+
+Die Beschreibung entsteht aus den Endpunkten und den Vertragstypen – sie wird nicht von Hand
+gepflegt:
+
+* **zur Laufzeit:** `GET /openapi/v1.json` (OpenAPI 3.1, inklusive Schemas für Auftrag und
+  Antwort)
+* **im Repository:** `openapi.json` neben diesem Projekt. Die Datei wird bei jedem Build neu
+  erzeugt (`OpenApiGenerateDocuments`) und ist eingecheckt, damit Client-Generatoren und Reviews
+  sie ohne laufenden Dienst lesen können.
+* **Absicherung:** `tests/GrundsteuerPortal.Tests/OpenApiTests.cs` prüft, dass alle fünf Pfade,
+  der Pflicht-Header `Idempotency-Key` und die Vertragstypen enthalten sind.
+
+Zum Erzeugen ohne Build-Tool:
+
+```bash
+curl -s http://localhost:5000/openapi/v1.json -o src/GrundsteuerPortal.Elster.Api/openapi.json
+```
+
 ## Beispiel
 
 ```bash

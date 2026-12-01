@@ -38,6 +38,9 @@
     <!-- Testdaten je Bundesland: wird auch vom Test gegen ElsterFormate geprüft. -->
     <None Include="..\..\docs\testdaten-bundeslaender.md" Link="testdaten-bundeslaender.md"
           CopyToOutputDirectory="PreserveNewest" />
+    <!-- Die beim Build erzeugte OpenAPI-Beschreibung der ELSTER-API. -->
+    <None Include="..\..\src\GrundsteuerPortal.Elster.Api\openapi.json" Link="openapi.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

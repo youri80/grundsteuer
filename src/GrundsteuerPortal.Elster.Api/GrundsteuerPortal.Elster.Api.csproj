@@ -8,6 +8,12 @@
     <RootNamespace>GrundsteuerPortal.Elster.Api</RootNamespace>
     <AssemblyName>GrundsteuerPortal.Elster.Api</AssemblyName>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- OpenAPI-Dokument beim Build erzeugen und als openapi.json neben das Projekt legen.
+         Die Datei ist eingecheckt, damit Redaktion und Tests sie ohne laufenden Dienst lesen. -->
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +26,15 @@
     <!-- Die amtlichen Fachschemata sind Betriebsmittel der API: sie prüft damit jedes erzeugte
          XML, bevor es das Haus verlässt. -->
     <None Include="Schemas\*.xsd" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
   </ItemGroup>
 
 </Project>

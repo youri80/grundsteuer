@@ -1,0 +1,962 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "GrundsteuerPortal.Elster.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Lebenszeichen und Stand der Fachschemata",
+        "description": "Antwortet auch dann, wenn ELSTER nicht erreichbar ist. Nennt die Datenarten, gegen deren Schema die API prüft.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elster/v1/laenderkatalog": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "summary": "Bundesländer, Datenarten und Formularsteuerung",
+        "description": "Je Bundesland: ELSTER-Datenart, Modell, Ordnungskriterium und die Schalter, die die Maske braucht. Die Reihenfolge ist alphabetisch nach Anzeigename.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LaenderkatalogEintrag"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elster/v1/validierungen": {
+      "post": {
+        "tags": [
+          "Prüfung"
+        ],
+        "summary": "Auftrag prüfen, XML erzeugen und gegen das Fachschema validieren",
+        "description": "Trockenlauf ohne Versand. 200 = geprüft, 422 = Auftrag oder Schema verletzt (die Antwort nennt Feld und Meldung je Hinweis).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElsterAuftrag"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elster/v1/uebermittlungen": {
+      "post": {
+        "tags": [
+          "Übermittlung"
+        ],
+        "summary": "Auftrag an ELSTER übermitteln",
+        "description": "Der Header Idempotency-Key ist Pflicht; derselbe Schlüssel liefert beim Wiederholen dieselbe Antwort statt einer zweiten Erklärung. 202 = im Trockenlauf angenommen, 503 = ERiC nicht eingerichtet.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElsterAuftrag"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elster/v1/uebermittlungen/{vorgangsId}": {
+      "get": {
+        "tags": [
+          "Übermittlung"
+        ],
+        "summary": "Ergebnis eines Vorgangs abrufen",
+        "description": "Liefert die gespeicherte Antwort zu einer Vorgangs-ID. Vorgänge leben nur im Prozess; nach einem Neustart ist die ID unbekannt.",
+        "parameters": [
+          {
+            "name": "vorgangsId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ElsterAntwort"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FehlerAntwort"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdresseAuftrag": {
+        "type": "object",
+        "properties": {
+          "strasse": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hausnummer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hausnummerZusatz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postleitzahl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ort": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BevollmaechtigterAuftrag": {
+        "type": "object",
+        "properties": {
+          "vorname": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "idNr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anschrift": {
+            "$ref": "#/components/schemas/AdresseAuftrag"
+          }
+        }
+      },
+      "BruchAuftrag": {
+        "type": "object",
+        "properties": {
+          "zaehler": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nenner": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "EigentuemerAuftrag": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "anrede": {
+            "type": "string"
+          },
+          "vorname": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "geburtsdatum": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "idNr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "steuernummer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wirtschaftsIdNr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anschrift": {
+            "$ref": "#/components/schemas/AdresseAuftrag"
+          },
+          "anteil": {
+            "$ref": "#/components/schemas/BruchAuftrag"
+          }
+        }
+      },
+      "ElsterAntwort": {
+        "type": "object",
+        "properties": {
+          "vorgangsId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clientReferenz": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "datenArt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "quittung": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/QuittungAntwort"
+              }
+            ]
+          },
+          "hinweise": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElsterFeldHinweis"
+            }
+          },
+          "fehler": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElsterFeldHinweis"
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "xml": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ericVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "istErfolg": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ElsterAuftrag": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "string"
+          },
+          "clientReferenz": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "testmerker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "erklaerung": {
+            "$ref": "#/components/schemas/ErklaerungAuftrag"
+          },
+          "grundstueck": {
+            "$ref": "#/components/schemas/GrundstueckAuftrag"
+          },
+          "gebaeude": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GebaeudeAuftrag"
+              }
+            ]
+          },
+          "eigentuemer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EigentuemerAuftrag"
+            }
+          },
+          "landwirtschaft": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LandwirtschaftAuftrag"
+              }
+            ]
+          },
+          "empfangsbevollmaechtigter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BevollmaechtigterAuftrag"
+              }
+            ]
+          },
+          "zertifikat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ZertifikatAuftrag"
+              }
+            ]
+          }
+        }
+      },
+      "ElsterFeldHinweis": {
+        "type": "object",
+        "properties": {
+          "feld": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meldung": {
+            "type": "string"
+          },
+          "schwere": {
+            "type": "string"
+          }
+        }
+      },
+      "ErklaerungAuftrag": {
+        "type": "object",
+        "properties": {
+          "bundesland": {
+            "type": "string"
+          },
+          "grundDerFeststellung": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zeitraum": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ordnungsbegriff": {
+            "$ref": "#/components/schemas/OrdnungsbegriffAuftrag"
+          },
+          "finanzamt": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FinanzamtAuftrag"
+              }
+            ]
+          }
+        }
+      },
+      "FehlerAntwort": {
+        "required": [
+          "code",
+          "vorgangsId"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "vorgangsId": {
+            "type": "string"
+          }
+        }
+      },
+      "FinanzamtAuftrag": {
+        "type": "object",
+        "properties": {
+          "bundesfinanzamtsnummer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FlurstueckAuftrag": {
+        "type": "object",
+        "properties": {
+          "gemarkung": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "flur": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zaehler": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nenner": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "flaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "nutzungen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NutzungAuftrag"
+            }
+          },
+          "anteil": {
+            "$ref": "#/components/schemas/BruchAuftrag"
+          }
+        }
+      },
+      "GebaeudeAuftrag": {
+        "type": "object",
+        "properties": {
+          "wohnflaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "nutzflaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "baujahr": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bodenrichtwert": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "durchschnittlicherBodenrichtwert": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "wohnlage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "istDenkmalgeschuetzt": {
+            "type": "boolean"
+          },
+          "istSozialerWohnungsbau": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GrundstueckAuftrag": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "lage": {
+            "$ref": "#/components/schemas/AdresseAuftrag"
+          },
+          "gemarkung": {
+            "type": "string"
+          },
+          "flur": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "grundbuchblatt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "flurstuecke": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlurstueckAuftrag"
+            }
+          },
+          "grundstuecksflaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "HealthAntwort": {
+        "required": [
+          "status",
+          "vertragsversion",
+          "schemata"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "vertragsversion": {
+            "type": "string"
+          },
+          "schemata": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "LaenderkatalogEintrag": {
+        "required": [
+          "land",
+          "name",
+          "datenart",
+          "modell",
+          "ordnungskriterium",
+          "aktenzeichenFormat",
+          "brauchtBodenrichtwert",
+          "brauchtGebaeudeflaechen",
+          "brauchtWohnlage"
+        ],
+        "type": "object",
+        "properties": {
+          "land": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "datenart": {
+            "type": "string"
+          },
+          "modell": {
+            "type": "string"
+          },
+          "ordnungskriterium": {
+            "type": "string"
+          },
+          "aktenzeichenFormat": {
+            "type": "string"
+          },
+          "brauchtBodenrichtwert": {
+            "type": "boolean"
+          },
+          "brauchtGebaeudeflaechen": {
+            "type": "boolean"
+          },
+          "brauchtWohnlage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LandwirtschaftAuftrag": {
+        "type": "object",
+        "properties": {
+          "eigentumsflaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "verpachteteFlaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "zugepachteteFlaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "tierbestand": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TierbestandAuftrag"
+            }
+          }
+        }
+      },
+      "NutzungAuftrag": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "flaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ertragsmesszahl": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bruttogrundflaecheM2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "durchflussmengeLProSekunde": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "OrdnungsbegriffAuftrag": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "wert": {
+            "type": "string"
+          }
+        }
+      },
+      "QuittungAntwort": {
+        "type": "object",
+        "properties": {
+          "referenz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uebermitteltAm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "festgestellterMessbetrag": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "messbescheidAm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "TierbestandAuftrag": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "anzahl": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ZertifikatAuftrag": {
+        "type": "object",
+        "properties": {
+          "pfxBase64": {
+            "type": "string"
+          },
+          "pin": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Katalog"
+    },
+    {
+      "name": "Prüfung"
+    },
+    {
+      "name": "Übermittlung"
+    }
+  ]
+}
