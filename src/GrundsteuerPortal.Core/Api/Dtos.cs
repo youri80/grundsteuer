@@ -242,6 +242,9 @@ public sealed class EigentuemerDto
     /// <summary>Postleitzahl bei Auslandsanschrift (E7404520).</summary>
     public string? AuslandsPostleitzahl { get; set; }
 
+    /// <summary>Postfach (E7404527) - alternative Zustellanschrift.</summary>
+    public string? Postfach { get; set; }
+
     public string Ort { get; set; } = string.Empty;
     public string? Land { get; set; } = "Deutschland";
     public DateTime? Geburtsdatum { get; set; }

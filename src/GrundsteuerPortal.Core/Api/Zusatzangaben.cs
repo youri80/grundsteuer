@@ -89,6 +89,9 @@ public sealed class ZusatzangabenDto
     public bool GemeinschaftImAusland { get; set; }
     public string? GemeinschaftAuslandsPlz { get; set; }
     public string? GemeinschaftLand { get; set; }
+
+    /// <summary>E7413702 - Postfach der Gemeinschaft.</summary>
+    public string? GemeinschaftPostfach { get; set; }
     public string? GemeinschaftOrt { get; set; }
 
     // ---- Wohnungs-/Teileigentum ------------------------------------------------------------
@@ -136,6 +139,9 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7415702 - Postleitzahl bei Auslandsanschrift.</summary>
     public string? VertreterAuslandsPlz { get; set; }
+
+    /// <summary>E7415602 - Postfach des Vertreters.</summary>
+    public string? VertreterPostfach { get; set; }
 
     /// <summary>E7401190 - Grundstück/Betrieb erstreckt sich über mehrere hebeberechtigte Gemeinden.</summary>
     public bool BetriebInMehrerenGemeinden { get; set; }

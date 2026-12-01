@@ -232,6 +232,7 @@ public static partial class GrundsteuerXmlBuilder
         Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
         if (!z.GemeinschaftImAusland)
             Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
+        Feld(e, fach, "E7413702", z.GemeinschaftPostfach, hinweise, 6);
         Feld(e, fach, "E7413703", z.GemeinschaftOrt, hinweise, 25);
         if (z.GemeinschaftImAusland)
         {
@@ -344,7 +345,7 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerPostfach, ElsterFeld.EigentuemerOrt,
             ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerFinanzamt, ElsterFeld.EigentuemerSteuernummer
         },
@@ -353,7 +354,7 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerAnrede, ElsterFeld.EigentuemerTitel,
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerPostfach, ElsterFeld.EigentuemerOrt,
             ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerFinanzamt, ElsterFeld.EigentuemerSteuernummer,
             ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr
@@ -363,7 +364,7 @@ public static partial class GrundsteuerXmlBuilder
             ElsterFeld.EigentuemerAnrede, ElsterFeld.EigentuemerTitel, ElsterFeld.EigentuemerGeburtsdatum,
             ElsterFeld.EigentuemerVorname, ElsterFeld.EigentuemerName,
             ElsterFeld.EigentuemerStrasse, ElsterFeld.EigentuemerHausnummer, ElsterFeld.EigentuemerHausnummerZusatz,
-            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerOrt,
+            ElsterFeld.EigentuemerPostleitzahl, ElsterFeld.EigentuemerPostfach, ElsterFeld.EigentuemerOrt,
             ElsterFeld.EigentuemerAuslandsPostleitzahl, ElsterFeld.EigentuemerLand,
             ElsterFeld.EigentuemerSteuernummer, ElsterFeld.EigentuemerIdNr, ElsterFeld.EigentuemerWirtschaftsIdNr
         }
@@ -395,6 +396,7 @@ public static partial class GrundsteuerXmlBuilder
                 [ElsterFeld.EigentuemerHausnummer] = (x.Hausnummer, 4),
                 [ElsterFeld.EigentuemerPostleitzahl] = (x.ImAusland ? null : ElsterFormate.NurZiffern(x.Postleitzahl), 5),
                 [ElsterFeld.EigentuemerAuslandsPostleitzahl] = (x.ImAusland ? x.AuslandsPostleitzahl : null, 12),
+                [ElsterFeld.EigentuemerPostfach] = (x.Postfach, 6),
                 [ElsterFeld.EigentuemerOrt] = (x.Ort, 25),
                 [ElsterFeld.EigentuemerLand] = (null, 0),
                 [ElsterFeld.EigentuemerSteuernummer] =
@@ -443,6 +445,7 @@ public static partial class GrundsteuerXmlBuilder
                     Feld(vertreter, fach, "E7415601",
                         ElsterFormate.NurZiffern(m.Zusatzangaben.VertreterPostleitzahl), hinweise, 5);
                 }
+                Feld(vertreter, fach, "E7415602", m.Zusatzangaben.VertreterPostfach, hinweise, 6);
                 Feld(vertreter, fach, "E7415603", m.Zusatzangaben.VertreterOrt, hinweise, 25);
                 if (m.Zusatzangaben.VertreterImAusland)
                 {

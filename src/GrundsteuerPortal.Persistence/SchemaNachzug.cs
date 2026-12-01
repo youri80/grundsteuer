@@ -50,6 +50,7 @@ internal static class SchemaNachzug
         await StelleSpalteSicherAsync(db, "Eigentuemer", "WirtschaftsIdNr", "TEXT", ct);
         await StelleSpalteSicherAsync(db, "Eigentuemer", "ImAusland", "INTEGER NOT NULL DEFAULT 0", ct);
         await StelleSpalteSicherAsync(db, "Eigentuemer", "AuslandsPostleitzahl", "TEXT", ct);
+        await StelleSpalteSicherAsync(db, "Eigentuemer", "Postfach", "TEXT", ct);
 
         // Identifikationsfelder am Bestand (ganz links in der Übersicht).
         await StelleSpalteSicherAsync(db, "Wirtschaftseinheiten", "ProfitCenter", "TEXT", ct);

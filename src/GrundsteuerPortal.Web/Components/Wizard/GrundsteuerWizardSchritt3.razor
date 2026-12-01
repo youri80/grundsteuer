@@ -178,6 +178,12 @@
                                ValueChanged="@(wert => { eigentuemer.ImAusland = wert; Sitzung.NeuValidieren(); })"
                                Color="Color.Primary" Label="Ausland" />
                 </MudItem>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudTextField T="string" Value="@eigentuemer.Postfach"
+                                  ValueChanged="@(wert => { eigentuemer.Postfach = wert; Sitzung.NeuValidieren(); })"
+                                  Label="Postfach" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="6"
+                                  HelperText="E7404527" />
+                </MudItem>
                 <MudItem xs="12" sm="6" md="3">
                     <MudTextField T="string" Value="eigentuemer.Ort"
                                   ValueChanged="wert => FeldGeaendert(eigentuemer, e => e.Ort = wert ?? string.Empty)"
@@ -288,6 +294,12 @@
                            ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftImAusland = wert; Sitzung.NeuValidieren(); })"
                            Color="Color.Primary" Label="Ausland" />
             </MudItem>
+            <MudItem xs="4" md="2">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftPostfach"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftPostfach = wert; Sitzung.NeuValidieren(); })"
+                              Label="Postfach" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="6"
+                              HelperText="E7413702" />
+            </MudItem>
             <MudItem xs="4" md="4">
                 <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftOrt"
                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftOrt = wert; Sitzung.NeuValidieren(); })"
@@ -369,6 +381,12 @@
             <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.VertreterImAusland"
                        ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterImAusland = wert; Sitzung.NeuValidieren(); })"
                        Color="Color.Primary" Label="Anschrift im Ausland" />
+        </MudItem>
+        <MudItem xs="12" md="3">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterPostfach"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterPostfach = wert; Sitzung.NeuValidieren(); })"
+                          Label="Postfach" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="6"
+                          HelperText="E7415602" />
         </MudItem>
     </MudGrid>
 </MudPaper>

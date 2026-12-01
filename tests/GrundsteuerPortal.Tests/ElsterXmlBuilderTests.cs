@@ -504,6 +504,22 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Postfach_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Eigentuemer[0].Postfach = "12345";
+        meldung.Zusatzangaben.IstGemeinschaft = true;
+        meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Test";
+        meldung.Zusatzangaben.GemeinschaftPostfach = "54321";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7404527>12345</E7404527>", ergebnis.Xml);
+        Assert.Contains("<E7413702>54321</E7413702>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
