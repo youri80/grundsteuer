@@ -240,8 +240,12 @@ public static partial class GrundsteuerXmlBuilder
                 || !string.IsNullOrWhiteSpace(z.ErbbauVerpflichteterStrasse))
             {
                 var anschrift = new XElement(fach + "Anschr_Erbauverpflicht");
+                Feld(anschrift, fach, "E7423901", z.ErbbauVerpflichteterVorname, hinweise, 25);
                 Feld(anschrift, fach, "E7424001", z.ErbbauVerpflichteterName, hinweise, 25);
                 Feld(anschrift, fach, "E7424101", z.ErbbauVerpflichteterStrasse, hinweise, 25);
+                Feld(anschrift, fach, "E7424201", z.ErbbauVerpflichteterHausnummer, hinweise, 4);
+                Feld(anschrift, fach, "E7424301",
+                    ElsterFormate.NurZiffern(z.ErbbauVerpflichteterPostleitzahl), hinweise, 5);
                 Feld(anschrift, fach, "E7424303", z.ErbbauVerpflichteterOrt, hinweise, 25);
                 erb.Add(anschrift);
             }

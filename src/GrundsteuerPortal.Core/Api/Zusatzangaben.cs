@@ -66,7 +66,10 @@ public sealed class ZusatzangabenDto
     public bool SindGebaeudeAufFremdemGrund { get; set; }
 
     public string? ErbbauVerpflichteterName { get; set; }
+    public string? ErbbauVerpflichteterVorname { get; set; }
     public string? ErbbauVerpflichteterStrasse { get; set; }
+    public string? ErbbauVerpflichteterHausnummer { get; set; }
+    public string? ErbbauVerpflichteterPostleitzahl { get; set; }
     public string? ErbbauVerpflichteterOrt { get; set; }
 
     // ---- Gemeinschaft (Erbengemeinschaft / Bruchteilsgemeinschaft) -------------------------

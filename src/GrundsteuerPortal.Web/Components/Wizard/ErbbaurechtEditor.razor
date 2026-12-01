@@ -25,22 +25,38 @@
 @if (Sitzung.Meldung.Zusatzangaben.IstErbbaurecht
      || Sitzung.Meldung.Zusatzangaben.SindGebaeudeAufFremdemGrund)
 {
-    <MudItem xs="12" sm="6" md="4">
+    <MudItem xs="12" sm="6" md="3">
         <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterName"
                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterName = wert; Sitzung.NeuValidieren(); })"
-                      Label="Erbbauverpflichteter / Eigentümer" Variant="Variant.Outlined"
-                      Margin="Margin.Dense" MaxLength="25" HelperText="Name oder Firma" />
+                      Label="Erbbauverpflichteter" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" HelperText="Name oder Firma (E7424001)" />
     </MudItem>
-    <MudItem xs="12" sm="6" md="4">
+    <MudItem xs="12" sm="6" md="2">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterVorname"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterVorname = wert; Sitzung.NeuValidieren(); })"
+                      Label="Vorname" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" HelperText="E7423901" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
         <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterStrasse"
                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterStrasse = wert; Sitzung.NeuValidieren(); })"
-                      Label="Straße und Hausnummer" Variant="Variant.Outlined"
-                      Margin="Margin.Dense" MaxLength="25" />
+                      Label="Straße" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" HelperText="E7424101" />
     </MudItem>
-    <MudItem xs="12" sm="6" md="4">
+    <MudItem xs="6" sm="2" md="1">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterHausnummer"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterHausnummer = wert; Sitzung.NeuValidieren(); })"
+                      Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4" HelperText="E7424201" />
+    </MudItem>
+    <MudItem xs="6" sm="2" md="1">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterPostleitzahl"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterPostleitzahl = wert; Sitzung.NeuValidieren(); })"
+                      Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5" HelperText="E7424301" />
+    </MudItem>
+    <MudItem xs="12" sm="2" md="2">
         <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterOrt"
                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauVerpflichteterOrt = wert; Sitzung.NeuValidieren(); })"
-                      Label="Postleitzahl und Ort" Variant="Variant.Outlined"
-                      Margin="Margin.Dense" MaxLength="25" />
+                      Label="Ort" Variant="Variant.Outlined"
+                      Margin="Margin.Dense" MaxLength="25" HelperText="E7424303" />
     </MudItem>
 }

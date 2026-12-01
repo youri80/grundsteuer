@@ -382,6 +382,27 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Erbbauverpflichteter_WirdVollstaendigUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstErbbaurecht = true;
+        meldung.Zusatzangaben.ErbbauVerpflichteterVorname = "Klara";
+        meldung.Zusatzangaben.ErbbauVerpflichteterName = "Schulz";
+        meldung.Zusatzangaben.ErbbauVerpflichteterStrasse = "Ringstraße";
+        meldung.Zusatzangaben.ErbbauVerpflichteterHausnummer = "12";
+        meldung.Zusatzangaben.ErbbauVerpflichteterPostleitzahl = "40213";
+        meldung.Zusatzangaben.ErbbauVerpflichteterOrt = "Düsseldorf";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7423901>Klara</E7423901>", ergebnis.Xml);
+        Assert.Contains("<E7424001>Schulz</E7424001>", ergebnis.Xml);
+        Assert.Contains("<E7424201>12</E7424201>", ergebnis.Xml);
+        Assert.Contains("<E7424301>40213</E7424301>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
