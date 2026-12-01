@@ -49,6 +49,8 @@ folgende Liste trennt Standardfall von Sonderfall.
 | Gemeinschaften fehlten | Schalter in Schritt 3 mit Name und Anschrift (`E7404591/92`, `E7413501–3703`), Ausgabe in GW1 vor den Eigentümern |
 | Wohnungs-/Teileigentum: Neueintragung fehlte | Datumsfeld `E7423601` (Zus_Angaben) |
 | Grundsteuer A: Befreiungen fehlten | eigener Katalog (Codes 6/16/17/18) und Select im Landwirtschafts-Editor, Ausgabe `GW3/Ang_Befreiung/Gesamt/E7431362` |
+| Wohnraumförderung BY/HH/NI fehlte | Ablaufdaten `E7443501/3601`, Wohnbaugesellschaft `E7443701`; `Zusatz_Angaben` vor `Ang_Grund` |
+| Herrichtung und Zivilschutz fehlten | `E7441701/1801` vor `Ang_Grund`, `E7422371` nach `Ang_Wohn` |
 
 Die Gebäudeangaben liegen als zusammenhängendes `Zusatzangaben`-Objekt in einer JSON-Spalte
 der Meldung – dreißig Einzelspalten wären für Felder, die nur im Bundesmodell gelten,
@@ -56,25 +58,12 @@ unverhältnismäßig.
 
 ## Offene Lücken (Stand 01.12.2026)
 
-**Wohnraumförderung (BY/HH/NI):** Ablaufdaten der Förderzeiträume (`E7443501/3601`) und
-Wohnbaugesellschaft (`E7443701`).
+**Gesetzlicher Vertreter:** `E7415101–5701` (Anrede, Name, Anschrift) je Eigentümer.
 
-**Herrichtung begünstigter Zwecke:** `E7441701/1801`.
+**Mehrere Gemeinden:** `E7401190`, wenn sich der Betrieb über Gemeinden erstreckt.
 
-**Zivilschutzflächen in HE/HH/NI:** `E7422371` (im Bundesmodell über `E7403241` abgedeckt).
-
-**Befreiungen im Detail:** Die Maske erfasst die Befreiungsnummer, aber nicht die
-abgrenzbaren Flächen (`E7403163/64`, `E7440202`, `E7440801–03`). Für die Erklärung reicht
-die Nummer; die Flächenaufteilung ist nur bei teilweiser Befreiung nötig.
+**Befreiungs-Flächen bei teilweiser Befreiung:** `E7440801–03`, `E7440501–10`.
 
 **Baden-Württemberg GW4:** Denkmal und Vergünstigung werden in BW über den Vordruck GW4
 erklärt, den der Export nicht erzeugt. Die Maske blendet den Schalter dort aus und weist
 darauf hin.
-
-**Gesetzlicher Vertreter und mehrere Gemeinden:** `E7415101 ff.` bzw. `E7401190`.
-
-## Empfehlung
-
-Reihenfolge: GW3-Befreiungen (betrifft jede A-Erklärung mit Befreiung), dann
-Wohnraumförderung/Herrichtung (BY/HH/NI), zuletzt die Flächenaufteilungen bei teilweiser
-Befreiung und der gesetzliche Vertreter.
