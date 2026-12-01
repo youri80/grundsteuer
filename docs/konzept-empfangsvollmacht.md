@@ -208,7 +208,28 @@ juristische Person → Firma in `E7404613`, Zeile 2 leer, Anrede `07`.
   nicht vollständig rekonstruieren und muss `Vorhanden = true` mit leerer Anschrift zulassen
   (dann Validator-Fehler, kein stiller Verlust).
 
-## 6. Offene Entscheidungen
+## 6. API-Vertrag (JSON)
+
+Der Auftrag `ElsterAuftrag` führt den Block als `Empfangsbevollmaechtigter`
+(`BevollmaechtigterAuftrag`), damit die ELSTER-API ihn ohne Zusatzwissen verarbeiten kann:
+
+| Feld | Bedeutung |
+|---|---|
+| `anrede` | Anredeschlüssel als Name (steuert `E7404610`, „Firma" → `07`) |
+| `titel`, `vorname`, `name` | Personen- bzw. Firmenname (Zeile 1/2) |
+| `anschrift` | Straße, Hausnummer, Zusatz, PLZ, Ort |
+| `postfach` | Postfach |
+| `imAusland`, `auslandsPostleitzahl`, `land` | Auslandsanschrift |
+| `telefon` | Telefonnummer |
+| `istBruchteilsgemeinschaft` | `E7412901` bzw. `E7411601` (HE) |
+
+Der Bildner (`ElsterAuftragBildner`) setzt den Block nur bei `Vorhanden = true`; sonst bleibt er
+`null` und wird im JSON weggelassen. Die API mappt ihn in `ElsterAuftragMapper.ZuMeldung` zurück
+ins DTO (Art wird aus der Anrede abgeleitet: „Firma" → juristische Person) und erzeugt daraus
+`GW1/Empfangsv` an der modellspezifischen Position. Beide Richtungen sind durch
+`ElsterAuftrag_EnthaeltEmpfangsvollmachtUndDieApiErzeugtDenBlock` abgedeckt.
+
+## 7. Offene Entscheidungen
 
 1. **Eigener Abschnitt oder Teil von Schritt 1?** Empfehlung: Block in Schritt 1 (siehe 4.2).
 2. **Mehrere Bevollmächtigte?** Das Schema erlaubt `maxOccurs="1"` – nur einer. Keine Liste nötig.

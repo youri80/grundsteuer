@@ -91,8 +91,38 @@ public static class ElsterAuftragBildner
                 Anteil = Bruch(e)
             }).ToList(),
             Landwirtschaft = LandwirtschaftAus(meldung),
+            Empfangsbevollmaechtigter = EmpfangsbevollmaechtigterAus(meldung),
             // Das Zertifikat wird erst beim Absenden ergänzt - es gehört nicht in eine Vorschau.
             Zertifikat = null
+        };
+    }
+
+    /// <summary>Empfangsbevollmächtigter im Auftrag – null, wenn keiner gewählt ist.</summary>
+    private static BevollmaechtigterAuftrag? EmpfangsbevollmaechtigterAus(GrundsteuerMeldungDto meldung)
+    {
+        var e = meldung.Empfangsbevollmaechtigter;
+        if (!e.Vorhanden) return null;
+
+        return new BevollmaechtigterAuftrag
+        {
+            Anrede = e.Anrede.ToString(),
+            Titel = e.Titel,
+            Vorname = e.Vorname,
+            Name = e.Name ?? string.Empty,
+            Anschrift = new AdresseAuftrag
+            {
+                Strasse = e.Strasse,
+                Hausnummer = e.Hausnummer,
+                HausnummerZusatz = e.HausnummerZusatz,
+                Postleitzahl = e.Postleitzahl,
+                Ort = e.Ort
+            },
+            Postfach = e.Postfach,
+            ImAusland = e.ImAusland,
+            AuslandsPostleitzahl = e.AuslandsPostleitzahl,
+            Land = e.Land,
+            Telefon = e.Telefon,
+            IstBruchteilsgemeinschaft = e.IstBruchteilsgemeinschaft
         };
     }
 

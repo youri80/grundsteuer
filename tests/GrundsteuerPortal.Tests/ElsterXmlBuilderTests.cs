@@ -3,6 +3,8 @@ using System.Xml.Schema;
 using GrundsteuerPortal.Core.Api;
 using GrundsteuerPortal.Core.Domain;
 using GrundsteuerPortal.Core.Elster;
+using GrundsteuerPortal.Core.ElsterApi;
+using GrundsteuerPortal.Elster.Api.Mapping;
 using GrundsteuerPortal.Core.Testdaten;
 using GrundsteuerPortal.Core.Validation;
 using GrundsteuerPortal.Persistence.Entities;
@@ -938,6 +940,46 @@ public class ElsterXmlBuilderTests
         Assert.Equal("Muster Verwaltung GmbH", block.Name);
         Assert.Equal(EigentuemerArt.JuristischePerson, block.Art);
         Assert.True(block.IstVollstaendig);
+    }
+
+    [Fact]
+    public void ElsterAuftrag_EnthaeltEmpfangsvollmachtUndDieApiErzeugtDenBlock()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Empfangsbevollmaechtigter = new EmpfangsbevollmaechtigterDto
+        {
+            Vorhanden = true,
+            Art = EigentuemerArt.JuristischePerson,
+            Anrede = Anrede.Firma,
+            Name = "Muster Verwaltung GmbH",
+            Strasse = "Hauptstraße",
+            Hausnummer = "12",
+            Postleitzahl = "61209",
+            Ort = "Echzell",
+            Telefon = "06001 123456"
+        };
+
+        // 1) Der Auftrag (JSON der ELSTER-API) führt den Block mit.
+        var auftrag = ElsterAuftragBildner.Bilde(meldung);
+        Assert.NotNull(auftrag.Empfangsbevollmaechtigter);
+        Assert.Equal("Muster Verwaltung GmbH", auftrag.Empfangsbevollmaechtigter!.Name);
+        Assert.Equal("Firma", auftrag.Empfangsbevollmaechtigter.Anrede);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            auftrag, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        Assert.Contains("\"empfangsbevollmaechtigter\"", json);
+        Assert.Contains("\"anrede\":\"Firma\"", json);
+        Assert.Contains("\"telefon\":\"06001 123456\"", json);
+
+        // 2) Die API nimmt den Auftrag an und erzeugt den XML-Block.
+        var dto = ElsterAuftragMapper.ZuMeldung(auftrag, Bundesland.NordrheinWestfalen);
+        var xml = GrundsteuerXmlBuilder.Erzeuge(dto, Optionen()).Xml;
+
+        Assert.Contains("<Empfangsv>", xml);
+        Assert.Contains("<E7404613>Muster Verwaltung GmbH</E7404613>", xml);
+        Assert.Contains("<E7404622>Echzell</E7404622>", xml);
+        Assert.Contains("<E7412201>06001 123456</E7412201>", xml);
+        Assert.Empty(Validiere("Grundsteuerwert", xml));
     }
 
     [Fact]

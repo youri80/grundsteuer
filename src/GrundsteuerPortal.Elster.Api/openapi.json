@@ -254,6 +254,18 @@
       "BevollmaechtigterAuftrag": {
         "type": "object",
         "properties": {
+          "anrede": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "titel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "vorname": {
             "type": [
               "null",
@@ -271,6 +283,36 @@
           },
           "anschrift": {
             "$ref": "#/components/schemas/AdresseAuftrag"
+          },
+          "postfach": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "imAusland": {
+            "type": "boolean"
+          },
+          "auslandsPostleitzahl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "land": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "telefon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "istBruchteilsgemeinschaft": {
+            "type": "boolean"
           }
         }
       },

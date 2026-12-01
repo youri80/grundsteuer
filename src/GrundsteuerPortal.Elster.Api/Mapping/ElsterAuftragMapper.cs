@@ -129,6 +129,32 @@ public static class ElsterAuftragMapper
             });
         }
 
+        if (auftrag.Empfangsbevollmaechtigter is { } bevollmaechtigter)
+        {
+            var anrede = AnredeAusName(bevollmaechtigter.Anrede);
+            dto.Empfangsbevollmaechtigter = new EmpfangsbevollmaechtigterDto
+            {
+                Vorhanden = true,
+                // Die Zeilenlogik (Firma in Zeile 1) hängt an der Art, nicht an der Anrede.
+                Art = anrede == Anrede.Firma ? EigentuemerArt.JuristischePerson : EigentuemerArt.NatuerlichePerson,
+                Anrede = anrede,
+                Titel = bevollmaechtigter.Titel,
+                Vorname = bevollmaechtigter.Vorname,
+                Name = bevollmaechtigter.Name,
+                Strasse = bevollmaechtigter.Anschrift.Strasse,
+                Hausnummer = bevollmaechtigter.Anschrift.Hausnummer,
+                HausnummerZusatz = bevollmaechtigter.Anschrift.HausnummerZusatz,
+                Postleitzahl = bevollmaechtigter.Anschrift.Postleitzahl,
+                Ort = bevollmaechtigter.Anschrift.Ort,
+                Postfach = bevollmaechtigter.Postfach,
+                ImAusland = bevollmaechtigter.ImAusland,
+                AuslandsPostleitzahl = bevollmaechtigter.AuslandsPostleitzahl,
+                Land = bevollmaechtigter.Land,
+                Telefon = bevollmaechtigter.Telefon,
+                IstBruchteilsgemeinschaft = bevollmaechtigter.IstBruchteilsgemeinschaft
+            };
+        }
+
         return dto;
     }
 

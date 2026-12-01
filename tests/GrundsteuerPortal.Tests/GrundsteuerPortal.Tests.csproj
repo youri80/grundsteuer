@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GrundsteuerPortal.Core\GrundsteuerPortal.Core.csproj" />
     <ProjectReference Include="..\..\src\GrundsteuerPortal.Persistence\GrundsteuerPortal.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\GrundsteuerPortal.Elster.Api\GrundsteuerPortal.Elster.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

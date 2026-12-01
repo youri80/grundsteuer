@@ -159,10 +159,21 @@ public sealed class EigentuemerAuftrag
 
 public sealed class BevollmaechtigterAuftrag
 {
+    /// <summary>Anredeschlüssel als Name (Herr, Frau, Firma, …) – steuert E7404510.</summary>
+    public string? Anrede { get; set; }
+    public string? Titel { get; set; }
     public string? Vorname { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? IdNr { get; set; }
     public AdresseAuftrag Anschrift { get; set; } = new();
+    public string? Postfach { get; set; }
+    public bool ImAusland { get; set; }
+    public string? AuslandsPostleitzahl { get; set; }
+    public string? Land { get; set; }
+    public string? Telefon { get; set; }
+
+    /// <summary>E7412901 bzw. E7411601 (Hessen) – Bevollmächtigter ist einer der Eigentümer.</summary>
+    public bool IstBruchteilsgemeinschaft { get; set; }
 }
 
 public sealed class BruchAuftrag
