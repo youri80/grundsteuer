@@ -401,6 +401,21 @@ public static partial class GrundsteuerXmlBuilder
                 element.Add(anteil);
             }
 
+            // Gesetzlicher Vertreter: im Schema je Eigentümer, in der Meldung einmal erfasst -
+            // er wird beim ersten Eigentümer ausgegeben (E7415101 ff.).
+            if (ReferenceEquals(x, m.Eigentuemer[0])
+                && !string.IsNullOrWhiteSpace(m.Zusatzangaben.VertreterName))
+            {
+                var vertreter = new XElement(fach + "Ges_Vertreter");
+                Feld(vertreter, fach, "E7415201", m.Zusatzangaben.VertreterVorname, hinweise, 25);
+                Feld(vertreter, fach, "E7415301", m.Zusatzangaben.VertreterName, hinweise, 25);
+                Feld(vertreter, fach, "E7415401", m.Zusatzangaben.VertreterStrasse, hinweise, 25);
+                Feld(vertreter, fach, "E7415601",
+                    ElsterFormate.NurZiffern(m.Zusatzangaben.VertreterPostleitzahl), hinweise, 5);
+                Feld(vertreter, fach, "E7415603", m.Zusatzangaben.VertreterOrt, hinweise, 25);
+                element.Add(vertreter);
+            }
+
             yield return element;
         }
     }

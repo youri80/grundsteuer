@@ -103,6 +103,13 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7422371 - Gebäudeflächen in m², die dem Zivilschutz dienen.</summary>
     public decimal? ZivilschutzflaecheLand { get; set; }
+
+    // ---- Gesetzlicher Vertreter ------------------------------------------------------------
+    public string? VertreterVorname { get; set; }
+    public string? VertreterName { get; set; }
+    public string? VertreterStrasse { get; set; }
+    public string? VertreterPostleitzahl { get; set; }
+    public string? VertreterOrt { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

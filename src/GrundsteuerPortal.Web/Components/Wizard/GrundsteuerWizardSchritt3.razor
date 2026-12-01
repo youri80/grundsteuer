@@ -247,6 +247,41 @@
     }
 </MudPaper>
 
+@* Gesetzlicher Vertreter (E7415101-5701) - wird beim ersten Eigentümer übermittelt. *@
+<MudPaper Class="pa-3 mt-4" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+    <MudText Typo="Typo.overline">Gesetzlicher Vertreter</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+        Nur ausfüllen, wenn die Erklärung durch einen gesetzlichen Vertreter abgegeben wird.
+    </MudText>
+    <MudGrid Spacing="2">
+        <MudItem xs="12" md="3">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterVorname"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterVorname = wert; Sitzung.NeuValidieren(); })"
+                          Label="Vorname" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterName"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterName = wert; Sitzung.NeuValidieren(); })"
+                          Label="Name" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+        <MudItem xs="12" md="3">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterStrasse"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterStrasse = wert; Sitzung.NeuValidieren(); })"
+                          Label="Straße und Hausnummer" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+        <MudItem xs="4" md="2">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterPostleitzahl"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterPostleitzahl = wert; Sitzung.NeuValidieren(); })"
+                          Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5" />
+        </MudItem>
+        <MudItem xs="8" md="4">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.VertreterOrt"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VertreterOrt = wert; Sitzung.NeuValidieren(); })"
+                          Label="Ort" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
 @if (HinweiseFuerSchritt().Count > 0)
 {
     <div class="schritt-hinweise">
