@@ -82,6 +82,9 @@ public sealed class ZusatzangabenDto
 
     // ---- Gemeinschaft (Erbengemeinschaft / Bruchteilsgemeinschaft) -------------------------
     public bool IstGemeinschaft { get; set; }
+
+    /// <summary>E7403301 - Anredeschlüssel der Gemeinschaft (01–07).</summary>
+    public string? GemeinschaftAnrede { get; set; }
     public string? GemeinschaftName { get; set; }
     public string? GemeinschaftName2 { get; set; }
     public string? GemeinschaftStrasse { get; set; }

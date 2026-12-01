@@ -247,6 +247,18 @@
                               HelperText="z. B. Erbengemeinschaft Müller" />
             </MudItem>
             <MudItem xs="12" md="4">
+                <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftAnrede"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftAnrede = wert; Sitzung.NeuValidieren(); })"
+                           Label="Anrede" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7403301">
+                    <MudSelectItem T="string?" Value="@("01")">01 – ohne Anrede</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("08")">08 – Erbengemeinschaft</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("09")">09 – Arbeitsgemeinschaft</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("10")">10 – Grundstücksgemeinschaft</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("11")">11 – Gesellschaft bürgerlichen Rechts</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("15")">15 – Wohnungseigentümergemeinschaft</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="4">
                 <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftName2"
                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftName2 = wert; Sitzung.NeuValidieren(); })"
                               Label="Name der Gemeinschaft – Zeile 2" Variant="Variant.Outlined"

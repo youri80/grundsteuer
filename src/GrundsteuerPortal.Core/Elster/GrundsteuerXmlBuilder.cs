@@ -226,6 +226,7 @@ public static partial class GrundsteuerXmlBuilder
         var z = m.Zusatzangaben;
         if (!z.IstGemeinschaft) return e;
 
+        Feld(e, fach, "E7403301", z.GemeinschaftAnrede, hinweise, 2);
         Feld(e, fach, "E7404591", z.GemeinschaftName, hinweise, 25);
         Feld(e, fach, "E7404592", z.GemeinschaftName2, hinweise, 25);
         Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
