@@ -430,6 +430,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void VertreterAuslandsanschrift_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.VertreterImAusland = true;
+        meldung.Zusatzangaben.VertreterName = "Dupont";
+        meldung.Zusatzangaben.VertreterStrasse = "Rue de Rivoli";
+        meldung.Zusatzangaben.VertreterAuslandsPlz = "75001";
+        meldung.Zusatzangaben.VertreterOrt = "Paris";
+        meldung.Zusatzangaben.VertreterLand = "001"; // Frankreich
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7415701>001</E7415701>", ergebnis.Xml);
+        Assert.Contains("<E7415702>75001</E7415702>", ergebnis.Xml);
+        Assert.DoesNotContain("<E7415601>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

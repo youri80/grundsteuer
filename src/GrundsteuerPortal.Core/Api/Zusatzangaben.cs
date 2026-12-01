@@ -118,6 +118,15 @@ public sealed class ZusatzangabenDto
     public string? VertreterPostleitzahl { get; set; }
     public string? VertreterOrt { get; set; }
 
+    /// <summary>Anschrift des Vertreters liegt im Ausland (E7415701/E7415702 statt E7415601).</summary>
+    public bool VertreterImAusland { get; set; }
+
+    /// <summary>E7415701 - Land bei Auslandsanschrift (Code aus <see cref="Laender"/>).</summary>
+    public string? VertreterLand { get; set; }
+
+    /// <summary>E7415702 - Postleitzahl bei Auslandsanschrift.</summary>
+    public string? VertreterAuslandsPlz { get; set; }
+
     /// <summary>E7401190 - Grundstück/Betrieb erstreckt sich über mehrere hebeberechtigte Gemeinden.</summary>
     public bool BetriebInMehrerenGemeinden { get; set; }
 
