@@ -64,8 +64,23 @@ unverhältnismäßig.
 GW4 `E7440202`/`E7403164`/`E7403163`) und die Anlage GW4 in Baden-Württemberg
 (`E7401362`, `E7440401`, `E7421365`, `E7440502`, `E7403165`, `E7403166`).
 
-Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** (die Zahlen unten stammen
-vom Stand vor diesen Etappen) – kein Eingabefall mehr.
+Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** – jetzt nachgeholt:
+
+| Modell | Schemafelder | vom Builder referenziert | Quote |
+|---|---:|---:|---:|
+| Bundesmodell | 245 | 156 | 63,7 % |
+| Baden-Württemberg | 182 | 135 | 74,2 % |
+| Bayern | 206 | 144 | 69,9 % |
+| Hessen | 179 | 120 | 67,0 % |
+| Hamburg | 202 | 141 | 69,8 % |
+| Niedersachsen | 209 | 146 | 69,9 % |
+| **Gesamt** | **1223** | **842** | **68,8 %** |
+
+Die Quote zählt Feldkennungen, die der Builder überhaupt schreiben kann – nicht die Felder
+eines konkreten Falls. Die 89 offenen Felder des Bundesmodells verteilen sich auf
+`Ang_Wohn` (34, überwiegend alternative Flächenklassen), `Unterschrift` (10) und
+`Empfangsv` (7, Verfahrensfelder ohne Eingabe), `Eigentuemer` (9), `Erbbaurecht` (8),
+`Ang_Gemeinschaften` (6), `AngabenNichtwohn` (4) und `Erg_Angaben` (3).
 
 ### Historische Liste (erledigt)
 
