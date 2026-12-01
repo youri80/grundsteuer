@@ -1,0 +1,135 @@
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Anlage GW4 (Baden-Württemberg): Befreiung, Vergünstigung, Baudenkmal und die
+   abgrenzbaren Flächen bzw. Vergünstigungen je Teilfläche. *@
+
+<MudPaper Class="pa-3 mt-4" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+    <MudText Typo="Typo.overline">Anlage GW4 – Befreiung und Vergünstigung</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+        Nur ausfüllen, wenn eine Befreiung, eine Ermäßigung nach dem Landesgrundsteuergesetz
+        oder ein Baudenkmal vorliegt.
+    </MudText>
+    <MudGrid Spacing="2">
+        <MudItem xs="12" md="4">
+            <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4BefreiungArt"
+                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4BefreiungArt = wert; Sitzung.NeuValidieren(); })"
+                       Label="Befreiung (Nutzungsart)" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       HelperText="E7401362">
+                <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                @foreach (var befreiung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                {
+                    <MudSelectItem T="string?" Value="@befreiung.Code">
+                        @($"{befreiung.Code} – {befreiung.Bezeichnung}")
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungArt"
+                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+                       Label="Vergünstigung Wohnraumförderung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       HelperText="E7440401">
+                <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                <MudSelectItem T="string?" Value="@("1")">1 – Förderzusage nach § 40 Abs. 4 Nr. 3/4 LGrStG</MudSelectItem>
+                <MudSelectItem T="string?" Value="@("2")">2 – Förderzusage nach § 40 Abs. 4 Nr. 1/2 LGrStG</MudSelectItem>
+                <MudSelectItem T="string?" Value="@("3")">3 – Wohnungsbaugesellschaft (Abs. 5 Nr. 1)</MudSelectItem>
+                <MudSelectItem T="string?" Value="@("4")">4 – Wohnungsbaugesellschaft (Abs. 5 Nr. 2)</MudSelectItem>
+                <MudSelectItem T="string?" Value="@("5")">5 – Genossenschaft (Abs. 5 Nr. 3)</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.Gw4Baudenkmal"
+                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4Baudenkmal = wert; Sitzung.NeuValidieren(); })"
+                       Color="Color.Primary" Label="Baudenkmal (E7421365)" />
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.Gw4BefreiungNichtAbgrenzbarArt"
+                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.Gw4BefreiungNichtAbgrenzbarArt = wert; Sitzung.NeuValidieren(); })"
+                       Label="Befreiung – nicht abgrenzbar" Variant="Variant.Outlined" Margin="Margin.Dense"
+                       HelperText="E7440301 – Nutzungsart ohne Flächenzuordnung.">
+                <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                {
+                    <MudSelectItem T="string?" Value="@befreiuung.Code">
+                        @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    <MudText Typo="Typo.caption" Class="text-secondary mt-3">
+        Abgrenzbare Befreiungsflächen (E7440202, E7403164, E7403163)
+    </MudText>
+    @foreach (var flaeche in Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.ToList())
+    {
+        <MudGrid Spacing="2" Class="mt-1" @key="flaeche">
+            <MudItem xs="12" md="5">
+                <MudTextField T="string" @bind-Value="flaeche.Bezeichnung" @bind-Value:after="Sitzung.NeuValidieren"
+                              Label="Bezeichnung / Lage der Räume" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="flaeche.Flaeche" @bind-Value:after="Sitzung.NeuValidieren"
+                                 Label="Fläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudSelect T="string?" @bind-Value="flaeche.Nutzungsart" @bind-Value:after="Sitzung.NeuValidieren"
+                           Label="Nutzungsart" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                    @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                    {
+                        <MudSelectItem T="string?" Value="@befreiuung.Code">
+                            @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.Remove(flaeche); Sitzung.NeuValidieren(); })" />
+            </MudItem>
+        </MudGrid>
+    }
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Text" Class="mt-2"
+               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.Add(new GrundsteuerPortal.Core.Api.BefreiungsflaecheDto()); Sitzung.NeuValidieren(); })">
+        Befreiungsfläche hinzufügen
+    </MudButton>
+
+    <MudText Typo="Typo.caption" Class="text-secondary mt-3">
+        Vergünstigungen je Teilfläche (E7440502, E7403165, E7403166)
+    </MudText>
+    @foreach (var teil in Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungTeile.ToList())
+    {
+        <MudGrid Spacing="2" Class="mt-1" @key="teil">
+            <MudItem xs="12" md="5">
+                <MudTextField T="string" @bind-Value="teil.Bezeichnung" @bind-Value:after="Sitzung.NeuValidieren"
+                              Label="Bezeichnung / Lage der Räume" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+            <MudItem xs="6" md="2">
+                <MudNumericField T="decimal?" @bind-Value="teil.Flaeche" @bind-Value:after="Sitzung.NeuValidieren"
+                                 Label="Fläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" />
+            </MudItem>
+            <MudItem xs="6" md="3">
+                <MudSelect T="string?" @bind-Value="teil.Art" @bind-Value:after="Sitzung.NeuValidieren"
+                           Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("1")">1 – Förderzusage § 40 Abs. 4 Nr. 3/4</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("2")">2 – Förderzusage § 40 Abs. 4 Nr. 1/2</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("3")">3 – Wohnungsbaugesellschaft (Abs. 5 Nr. 1)</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("4")">4 – Wohnungsbaugesellschaft (Abs. 5 Nr. 2)</MudSelectItem>
+                    <MudSelectItem T="string?" Value="@("5")">5 – Genossenschaft (Abs. 5 Nr. 3)</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungTeile.Remove(teil); Sitzung.NeuValidieren(); })" />
+            </MudItem>
+        </MudGrid>
+    }
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Text" Class="mt-2"
+               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Gw4VerguenstigungTeile.Add(new GrundsteuerPortal.Core.Api.VerguenstigungTeilDto()); Sitzung.NeuValidieren(); })">
+        Vergünstigung hinzufügen
+    </MudButton>
+</MudPaper>

@@ -1,0 +1,75 @@
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Befreiung/Vergünstigung je Wohnflächenklasse (E7421001 ff.) - Bundesmodell, Grundsteuer B. *@
+
+<MudPaper Class="pa-3 mt-4" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+    <MudText Typo="Typo.overline">Befreiung je Wohnflächenklasse</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+        Nur wenn sich eine Befreiung oder Vergünstigung auf eine einzelne Flächenklasse bezieht
+        (E7421001 ff.). Die Nutzungsart ist hier einstellig (1–7, 13, 15).
+    </MudText>
+
+    @foreach (var angabe in Sitzung.Meldung.Zusatzangaben.KlassenAngaben.ToList())
+    {
+        <MudGrid Spacing="2" Class="mt-1" @key="angabe">
+            <MudItem xs="12" md="3">
+                <MudSelect T="string" @bind-Value="angabe.Klasse" @bind-Value:after="Sitzung.NeuValidieren"
+                           Label="Flächenklasse" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string" Value="@("1")">1 – Garagen</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("2")">2 – Wohnung unter 60 m²</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("3")">3 – 60 bis 100 m²</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("4")">4 – ab 100 m²</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("5")">5 – weitere Wohnräume</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="12" md="3">
+                <MudTextField T="string" @bind-Value="angabe.BefreiungBezeichnung" @bind-Value:after="Sitzung.NeuValidieren"
+                              Label="Befreiung – Bezeichnung" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+            <MudItem xs="6" md="1">
+                <MudNumericField T="decimal?" @bind-Value="angabe.BefreiungFlaeche" @bind-Value:after="Sitzung.NeuValidieren"
+                                 Label="m²" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N0" />
+            </MudItem>
+            <MudItem xs="6" md="1">
+                <MudSelect T="string?" @bind-Value="angabe.BefreiungArt" @bind-Value:after="Sitzung.NeuValidieren"
+                           Label="Art" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5", "6", "7", "13", "15" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="12" md="3">
+                <MudTextField T="string" @bind-Value="angabe.VerguenstigungBezeichnung" @bind-Value:after="Sitzung.NeuValidieren"
+                              Label="Vergünstigung – Bezeichnung" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+            <MudItem xs="6" md="1">
+                <MudNumericField T="decimal?" @bind-Value="angabe.VerguenstigungFlaeche" @bind-Value:after="Sitzung.NeuValidieren"
+                                 Label="m²" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N0" />
+            </MudItem>
+            <MudItem xs="6" md="1">
+                <MudSelect T="string?" @bind-Value="angabe.VerguenstigungArt" @bind-Value:after="Sitzung.NeuValidieren"
+                           Label="Art" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="12" md="1">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.KlassenAngaben.Remove(angabe); Sitzung.NeuValidieren(); })" />
+            </MudItem>
+        </MudGrid>
+    }
+
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Text" Class="mt-2"
+               OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.KlassenAngaben.Add(new GrundsteuerPortal.Core.Api.KlassenAngabeDto()); Sitzung.NeuValidieren(); })">
+        Klassenangabe hinzufügen
+    </MudButton>
+</MudPaper>

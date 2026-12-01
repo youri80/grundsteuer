@@ -1,0 +1,55 @@
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Steuerbefreiung (E7401362) gilt für alle Grundvermögens-Modelle; die nicht abgrenzbare
+   Befreiung (E7441101) gibt es nur im Bundesmodell. *@
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.BefreiungArt"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.BefreiungArt = wert; Sitzung.NeuValidieren(); })"
+               Label="Steuerbefreiung" Variant="Variant.Outlined" Margin="Margin.Dense"
+               HelperText="E7401362 – nur wenn eine Befreiung vorliegt."
+               aria-label="Steuerbefreiung">
+        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+        @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+        {
+            <MudSelectItem T="string?" Value="@befreiuung.Code">
+                @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+            </MudSelectItem>
+        }
+    </MudSelect>
+</MudItem>
+
+@if (Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert")
+{
+    <MudItem xs="12" sm="6" md="4">
+        <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.BefreiungNichtAbgrenzbarArt"
+                   ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.BefreiungNichtAbgrenzbarArt = wert; Sitzung.NeuValidieren(); })"
+                   Label="Befreiung – nicht abgrenzbar" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   HelperText="E7441101 – Nutzungsart, wenn keine Fläche zugeordnet werden kann."
+                   aria-label="Befreiung nicht abgrenzbar">
+            <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+            @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+            {
+                <MudSelectItem T="string?" Value="@befreiuung.Code">
+                    @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+                </MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+}
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.VerguenstigungArt"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.VerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+               Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense"
+               HelperText="E7441201 – z. B. Wohnraumförderung oder Wohnungsbaugesellschaft."
+               aria-label="Vergünstigung">
+        <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+        @foreach (var verg in GrundsteuerPortal.Core.Api.Verguenstigungen.Alle)
+        {
+            <MudSelectItem T="string?" Value="@verg.Code">
+                @($"{verg.Code} – {verg.Bezeichnung}")
+            </MudSelectItem>
+        }
+    </MudSelect>
+</MudItem>

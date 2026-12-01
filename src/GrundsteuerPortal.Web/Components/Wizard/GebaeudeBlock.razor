@@ -1,0 +1,30 @@
+@inject GrundsteuerFormularSitzung Sitzung
+
+@* Gebäudeangaben des Bundesmodells (Wohn-/Nichtwohngebäude, Größenklassen). *@
+@if (Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
+     && Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+{
+    <GebaeudeEditor />
+}
+
+@if (Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+{
+    <ErbbaurechtEditor />
+}
+
+@if (Sitzung.Meldung.Steuerart == Grundsteuerart.B
+     && Sitzung.Meldung.BundeslandInfo.Datenart is "GrundsteuerBY" or "GrundsteuerHH" or "GrundsteuerNI")
+{
+    <WohnraumfoerderungEditor />
+}
+
+@if (Sitzung.Meldung.BundeslandInfo.Datenart == "GrundsteuerBW")
+{
+    <Gw4Block />
+}
+
+@if (Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
+     && Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+{
+    <KlassenangabenBlock />
+}

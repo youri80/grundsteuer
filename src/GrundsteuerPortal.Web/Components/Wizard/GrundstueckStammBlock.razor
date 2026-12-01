@@ -1,0 +1,100 @@
+@using GrundsteuerPortal.Web.Components.Shared
+
+@* Katasterangaben, Art der Einheit und Adresse des Grundstücks. *@
+
+<MudItem xs="12" md="8">
+    <MudTextField T="string" Value="Sitzung.Meldung.Gemarkung" ValueChanged="GemarkungGeaendert"
+                  Label="Gemarkung" Required="true" RequiredError="Die Gemarkung ist erforderlich."
+                  Variant="Variant.Outlined" aria-label="Gemarkung" />
+</MudItem>
+<MudItem xs="12" md="4">
+    <MudTextField T="string" Value="Sitzung.Meldung.Gemarkungsnummer" ValueChanged="GemarkungsnummerGeaendert"
+                  Label="Gemarkungsnummer (6-stellig)" Variant="Variant.Outlined" MaxLength="6"
+                  Error="@_gemarkungsnummerFehler" ErrorText="@_gemarkungsnummerFehlertext"
+                  aria-label="Gemarkungsnummer" />
+</MudItem>
+
+<MudItem xs="12" md="4">
+    <MudTextField T="string" Value="Sitzung.Meldung.Flur" ValueChanged="FlurGeaendert"
+                  Label="Flur" Variant="Variant.Outlined"
+                  HelperText="Nicht jede Gemarkung hat Fluren – dann leer lassen."
+                  aria-label="Flur" />
+</MudItem>
+<MudItem xs="12" md="4">
+    <MudTextField T="string" Value="Sitzung.Meldung.FlurstueckZaehler" ValueChanged="ZaehlerGeaendert"
+                  Label="Flurstückzähler" Required="true" RequiredError="Der Flurstückzähler ist erforderlich."
+                  Variant="Variant.Outlined" Immediate="false"
+                  Error="@_flurstueckFehler" ErrorText="@_flurstueckFehlertext"
+                  aria-label="Flurstückzähler" />
+</MudItem>
+<MudItem xs="12" md="4">
+    <MudTextField T="string" Value="Sitzung.Meldung.FlurstueckNenner" ValueChanged="NennerGeaendert"
+                  Label="Flurstücknenner" Variant="Variant.Outlined" Immediate="false"
+                  HelperText="Leer lassen, wenn das Flurstück keinen Nenner hat."
+                  Error="@_flurstueckFehler" ErrorText="@_flurstueckFehlertext"
+                  aria-label="Flurstücknenner" />
+</MudItem>
+
+<MudItem xs="12" md="6">
+    <MudTextField T="string" Value="Sitzung.Meldung.Grundbuchblatt" ValueChanged="GrundbuchblattGeaendert"
+                  Label="Grundbuchblatt" Variant="Variant.Outlined"
+                  HelperText="Angabe aus dem Grundbuchauszug; im Erbbaurecht das Blatt des Erbbauberechtigten."
+                  aria-label="Grundbuchblatt" />
+</MudItem>
+
+<MudItem xs="12" md="6">
+    <MudText Typo="Typo.body2">
+        Art der wirtschaftlichen Einheit:
+        <strong>@Sitzung.Meldung.ArtDerEinheit.AnzeigeName()</strong>
+        @if (ZeigtGrundstuecksart)
+        {
+            <span> · Art des Grundstücks: <strong>@Sitzung.Meldung.Grundstuecksart.AnzeigeName()</strong></span>
+        }
+    </MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary">
+        Geändert wird sie in den Allgemeinen Angaben (Schritt 1) – daraus folgt
+        @Sitzung.Meldung.Steuerart.AnzeigeName().
+    </MudText>
+</MudItem>
+
+@* Baden-Württemberg erklärt in GW2 nur ein Ja/Nein (E7421322). *@
+@if (Sitzung.Meldung.Bundesland == Bundesland.BadenWuerttemberg
+     && Sitzung.Meldung.ArtDerEinheit == ArtDerWirtschaftlichenEinheit.Bebaut)
+{
+    <MudItem xs="12">
+        <MudSwitch T="bool" Value="@WohnnutzungBw" ValueChanged="WohnnutzungBwGeaendert"
+                   Color="Color.Primary"
+                   Label="Bebaut und überwiegend zu Wohnzwecken genutzt (E7421322)" />
+    </MudItem>
+}
+
+<MudItem xs="12"><MudDivider Class="my-1" /><MudText Typo="Typo.overline" Class="mt-2">Adresse des Grundstücks</MudText></MudItem>
+
+<MudItem xs="12" sm="6" md="5">
+    <MudTextField T="string" Value="Sitzung.Meldung.Lage.Strasse" ValueChanged="StrasseGeaendert"
+                  Label="Straße" Variant="Variant.Outlined" aria-label="Straße" />
+</MudItem>
+<MudItem xs="6" sm="3" md="2">
+    <MudTextField T="string" Value="Sitzung.Meldung.Lage.Hausnummer" ValueChanged="HausnummerGeaendert"
+                  Label="Hausnummer" Variant="Variant.Outlined" aria-label="Hausnummer" />
+</MudItem>
+<MudItem xs="6" sm="3" md="2">
+    <MudTextField T="string" Value="Sitzung.Meldung.Lage.HausnummerZusatz" ValueChanged="HausnummerZusatzGeaendert"
+                  Label="Zusatz" Variant="Variant.Outlined" aria-label="Hausnummerzusatz" />
+</MudItem>
+<MudItem xs="6" sm="4" md="1">
+    <MudTextField T="string" Value="Sitzung.Meldung.Lage.Postleitzahl" ValueChanged="PlzGeaendert"
+                  Label="PLZ" Variant="Variant.Outlined" MaxLength="5" Immediate="false"
+                  Error="@_plzFehler" ErrorText="@_plzFehlertext" aria-label="Postleitzahl" />
+</MudItem>
+<MudItem xs="6" sm="8" md="2">
+    <MudTextField T="string" Value="Sitzung.Meldung.Lage.Ort" ValueChanged="OrtGeaendert"
+                  Label="Ort" Variant="Variant.Outlined" aria-label="Ort" />
+</MudItem>
+
+<MudItem xs="12" sm="6" md="4">
+    <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.BetriebInMehrerenGemeinden"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.BetriebInMehrerenGemeinden = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary"
+               Label="Erstreckt sich über mehrere Gemeinden (E7401190)" />
+</MudItem>

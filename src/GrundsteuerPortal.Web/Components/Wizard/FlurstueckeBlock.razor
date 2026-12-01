@@ -1,0 +1,66 @@
+@* Weitere Flurstücke der wirtschaftlichen Einheit und - bei Grundsteuer A - der
+   Landwirtschafts-Editor mit Nutzungen, Flächenausstattung und Tierbestand. *@
+
+<MudItem xs="12">
+    <MudText Typo="Typo.overline">Weitere Flurstücke der wirtschaftlichen Einheit</MudText>
+    <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+        Nur nötig, wenn die wirtschaftliche Einheit aus mehreren Flurstücken besteht.
+    </MudText>
+
+    @foreach (var (flurstueck, index) in Sitzung.Meldung.Flurstuecke.Select((f, i) => (f, i)))
+    {
+        <MudPaper Class="pa-3 mb-2" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+            <MudGrid Spacing="2">
+                <MudItem xs="12" md="3">
+                    <MudTextField T="string" Value="flurstueck.Gemarkung"
+                                  ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Gemarkung = wert ?? string.Empty)"
+                                  Label="Gemarkung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  aria-label="@($"Gemarkung Flurstück {index + 1}")" />
+                </MudItem>
+                <MudItem xs="4" md="1">
+                    <MudTextField T="string" Value="flurstueck.Flur"
+                                  ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Flur = wert)"
+                                  Label="Flur" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="4" md="1">
+                    <MudTextField T="string" Value="flurstueck.Zaehler"
+                                  ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Zaehler = wert)"
+                                  Label="Zähler" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="4" md="1">
+                    <MudTextField T="string" Value="flurstueck.Nenner"
+                                  ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Nenner = wert)"
+                                  Label="Nenner" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal?" Value="flurstueck.Flaeche"
+                                     ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Flaeche = wert)"
+                                     Label="Fläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Format="N2" Adornment="Adornment.End" AdornmentText="m²" />
+                </MudItem>
+                <MudItem xs="6" md="2">
+                    <MudNumericField T="decimal?" Value="@(flurstueck.Anteil * 100m)"
+                                     ValueChanged="wert => FlurstueckGeaendert(flurstueck, f => f.Anteil = (wert ?? 100m) / 100m)"
+                                     Label="Anteil" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Min="0" Max="100" Format="N0" Adornment="Adornment.End" AdornmentText="%"
+                                     HelperText="100 % = ganzes Flurstück" />
+                </MudItem>
+                <MudItem xs="6" md="2" Class="d-flex align-center">
+                    <MudIconButton Icon="@Icons.Material.Outlined.DeleteOutline" Color="Color.Error"
+                                   OnClick="() => FlurstueckEntfernen(flurstueck)"
+                                   aria-label="@($"Flurstück {index + 1} entfernen")" />
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
+    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="FlurstueckHinzufuegen">Flurstück hinzufügen</MudButton>
+</MudItem>
+
+@if (Sitzung.Meldung.Grundstuecksart == Grundstuecksart.LandForstwirtschaft)
+{
+    @* @key erzwingt eine Neuerstellung, sobald Flurstücke hinzukommen oder entfallen -
+       sonst zeigt der Editor die Nutzungen erst nach einem Schrittwechsel. *@
+    <LandwirtschaftEditor @key="Sitzung.Meldung.Flurstuecke.Count" />
+}

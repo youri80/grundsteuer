@@ -1,0 +1,161 @@
+@* Flächen und Wert: Grundstücksfläche, Wohn-/Nutzfläche, Bodenrichtwert, Baujahr, Wohnlage.
+   Grundsteuer A bewertet den Betrieb, nicht das Grundvermögen - dort entfällt der Block. *@
+
+@if (Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+{
+    <MudItem xs="12"><MudDivider Class="my-1" /><MudText Typo="Typo.overline" Class="mt-2">Flächen und Wert</MudText></MudItem>
+
+    <MudItem xs="12" sm="6" md="4">
+        <MudNumericField T="decimal?" Value="Sitzung.Meldung.Grundstuecksflaeche"
+                         ValueChanged="GrundstuecksflaecheGeaendert"
+                         Label="Grundstücksfläche" Required="true" RequiredError="Die Grundstücksfläche ist erforderlich."
+                         Variant="Variant.Outlined" Min="0" Max="1000000" Step="1"
+                         Format="N2" Adornment="Adornment.End" AdornmentText="m²"
+                         Error="@_grundflaecheFehler" ErrorText="@_grundflaecheFehlertext"
+                         aria-label="Grundstücksfläche in Quadratmetern" />
+    </MudItem>
+
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtGebaeudeflaechen)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudNumericField T="decimal?" Value="Sitzung.Meldung.Wohnflaeche" ValueChanged="WohnflaecheGeaendert"
+                             Label="Wohnfläche" Variant="Variant.Outlined" Min="0" Max="100000" Step="1"
+                             Format="N2" Adornment="Adornment.End" AdornmentText="m²"
+                             HelperText="Nach Wohnflächenverordnung; bei Eigentum anteilig."
+                             aria-label="Wohnfläche in Quadratmetern" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudNumericField T="decimal?" Value="Sitzung.Meldung.Nutzflaeche" ValueChanged="NutzflaecheGeaendert"
+                             Label="Nutzfläche (nicht Wohnen)" Variant="Variant.Outlined" Min="0" Max="100000"
+                             Step="1" Format="N2" Adornment="Adornment.End" AdornmentText="m²"
+                             HelperText="Gewerbe, Büro, Lager – nur wenn vorhanden."
+                             aria-label="Nutzfläche in Quadratmetern" />
+        </MudItem>
+        @if (Sitzung.Meldung.Nutzflaeche is > 0)
+        {
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreitFlaeche"
+                                 ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreitFlaeche = wert; Sitzung.NeuValidieren(); })"
+                                 Label="davon befreit" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" HelperText="E7421505" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreiungArt"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheBefreiungArt = wert; Sitzung.NeuValidieren(); })"
+                           Label="Nutzungsart" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7421506">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5", "6", "7", "13", "15" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudNumericField T="decimal?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigtFlaeche"
+                                 ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigtFlaeche = wert; Sitzung.NeuValidieren(); })"
+                                 Label="davon vergünstigt" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" HelperText="E7421507" />
+            </MudItem>
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigungArt"
+                           ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.NutzflaecheVerguenstigungArt = wert; Sitzung.NeuValidieren(); })"
+                           Label="Vergünstigung" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7421508">
+                    <MudSelectItem T="string?" Value="@((string?)null)">–</MudSelectItem>
+                    @foreach (var art in new[] { "1", "2", "3", "4", "5" })
+                    {
+                        <MudSelectItem T="string?" Value="@art">@art</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+        }
+    }
+
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert
+         || Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwertFuerVorschau)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudNumericField T="decimal?" Value="Sitzung.Meldung.Bodenrichtwert" ValueChanged="BodenrichtwertGeaendert"
+                             Label="Bodenrichtwert"
+                             Required="@Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert"
+                             RequiredError="Für dieses Bundesland ist der Bodenrichtwert erforderlich."
+                             Variant="Variant.Outlined" Min="0" Max="100000" Step="1" Format="N2"
+                             Adornment="Adornment.End" AdornmentText="€/m²"
+                             HelperText="@(Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwert
+                                 ? "Aus dem Bodenrichtwertinformationssystem (BORIS)."
+                                 : "Nur für die Vorschau des Lagefaktors – nicht Teil der Erklärung.")"
+                             aria-label="Bodenrichtwert" />
+        </MudItem>
+
+        @if (Sitzung.Meldung.BundeslandInfo.BrauchtBodenrichtwertFuerVorschau)
+        {
+            <MudItem xs="12" sm="6" md="4">
+                <MudNumericField T="decimal?" Value="Sitzung.Meldung.DurchschnittlicherBodenrichtwert"
+                                 ValueChanged="DurchschnittsBodenrichtwertGeaendert"
+                                 Label="Durchschnittlicher Bodenrichtwert der Gemeinde"
+                                 Variant="Variant.Outlined" Min="0" Max="100000" Step="1" Format="N2"
+                                 Adornment="Adornment.End" AdornmentText="€/m²"
+                                 HelperText="Wird zur Bildung des Lagefaktors benötigt."
+                                 aria-label="Durchschnittlicher Bodenrichtwert der Gemeinde" />
+            </MudItem>
+
+            @if (Lagefaktor() is not null)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudPaper Class="pa-3 lagefaktor-karte" Elevation="0">
+                        <MudText Typo="Typo.caption">Lagefaktor (Vorschau)</MudText>
+                        <MudText Typo="Typo.h5">@Lagefaktor()?.ToString("0.00")</MudText>
+                        <MudText Typo="Typo.caption" Class="text-secondary">
+                            (Bodenrichtwert ÷ Gemeindedurchschnitt)^0,3 – gedämpft, damit extreme Lagen
+                            nicht durchschlagen.
+                        </MudText>
+                    </MudPaper>
+                </MudItem>
+            }
+        }
+    }
+
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtBaujahr)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudNumericField T="int?" Value="Sitzung.Meldung.Baujahr" ValueChanged="BaujahrGeaendert"
+                             Label="Baujahr" Variant="Variant.Outlined" Min="1800" Max="2100"
+                             Error="@_baujahrFehler" ErrorText="@_baujahrFehlertext"
+                             aria-label="Baujahr" />
+        </MudItem>
+    }
+
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtWohnlage
+         && Sitzung.Meldung.Steuerart == Grundsteuerart.B)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudSelect T="Wohnlage?" Value="Sitzung.Meldung.Wohnlage" ValueChanged="WohnlageGeaendert"
+                       Label="Wohnlage" Required="true"
+                       RequiredError="In Hamburg ist die Wohnlage anzugeben."
+                       Variant="Variant.Outlined" aria-label="Wohnlage">
+                @foreach (var lage in Enum.GetValues<Wohnlage>())
+                {
+                    <MudSelectItem T="Wohnlage?" Value="@lage">@lage.AnzeigeName()</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    }
+
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtVerguenstigungen)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudSwitch T="bool" Value="Sitzung.Meldung.IstDenkmalgeschuetzt" ValueChanged="DenkmalGeaendert"
+                       Color="Color.Primary" Label="Baudenkmal (Denkmalschutz)"
+                       aria-label="Baudenkmal" />
+            <MudSwitch T="bool" Value="Sitzung.Meldung.IstSozialerWohnungsbau" ValueChanged="SozialbauGeaendert"
+                       Color="Color.Primary" Label="Geförderter Wohnungsbau"
+                       aria-label="Geförderter Wohnungsbau" />
+            @if (Sitzung.Meldung.IstDenkmalgeschuetzt || Sitzung.Meldung.IstSozialerWohnungsbau)
+            {
+                <MudText Typo="Typo.caption" Class="text-secondary">
+                    Vergünstigungen werden bei der Steuermesszahl berücksichtigt und sind durch
+                    Nachweise zu belegen.
+                </MudText>
+            }
+        </MudItem>
+    }
+}
