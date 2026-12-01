@@ -309,6 +309,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gw4AbgrenzbareBefreiung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.BadenWuerttemberg);
+        meldung.Zusatzangaben.Befreiungsflaechen.Add(new BefreiungsflaecheDto
+        {
+            Bezeichnung = "Kapelle Südflügel",
+            Flaeche = 85,
+            Nutzungsart = "7"
+        });
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7440202>Kapelle Südflügel</E7440202>", ergebnis.Xml);
+        Assert.Contains("<E7403164>85</E7403164>", ergebnis.Xml);
+        Assert.Contains("<E7403163>7</E7403163>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBW", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

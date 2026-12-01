@@ -126,6 +126,22 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7421365 - Baudenkmal im Sinne des Denkmalschutzgesetzes (GW4).</summary>
     public bool Gw4Baudenkmal { get; set; }
+
+    /// <summary>Abgrenzbare Befreiungsflächen (GW4: Befreiung/Abgrenzbar/Grundbesitz/Einz).</summary>
+    public List<BefreiungsflaecheDto> Befreiungsflaechen { get; set; } = new();
+}
+
+/// <summary>Eine abgrenzbare Befreiungsfläche: Bezeichnung/Lage, Fläche und Nutzungsart.</summary>
+public sealed class BefreiungsflaecheDto
+{
+    /// <summary>E7440202 - Bezeichnung / Lage der Räume.</summary>
+    public string? Bezeichnung { get; set; }
+
+    /// <summary>E7403164 - Flächenanteil in m².</summary>
+    public decimal? Flaeche { get; set; }
+
+    /// <summary>E7403163 - Nummer der Nutzungsart (Katalog <see cref="Befreiungen"/>).</summary>
+    public string? Nutzungsart { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

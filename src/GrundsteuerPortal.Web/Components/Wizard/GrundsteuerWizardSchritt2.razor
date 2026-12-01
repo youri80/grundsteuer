@@ -346,6 +346,44 @@
                                Color="Color.Primary" Label="Baudenkmal (E7421365)" />
                 </MudItem>
             </MudGrid>
+
+            <MudText Typo="Typo.caption" Class="text-secondary mt-3">
+                Abgrenzbare Befreiungsflächen (E7440202, E7403164, E7403163)
+            </MudText>
+            @foreach (var flaeche in Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.ToList())
+            {
+                <MudGrid Spacing="2" Class="mt-1" @key="flaeche">
+                    <MudItem xs="12" md="5">
+                        <MudTextField T="string" @bind-Value="flaeche.Bezeichnung" @bind-Value:after="Sitzung.NeuValidieren"
+                                      Label="Bezeichnung / Lage der Räume" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+                    </MudItem>
+                    <MudItem xs="6" md="2">
+                        <MudNumericField T="decimal?" @bind-Value="flaeche.Flaeche" @bind-Value:after="Sitzung.NeuValidieren"
+                                         Label="Fläche" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                         Min="0" Format="N0" Adornment="Adornment.End" AdornmentText="m²" />
+                    </MudItem>
+                    <MudItem xs="6" md="3">
+                        <MudSelect T="string?" @bind-Value="flaeche.Nutzungsart" @bind-Value:after="Sitzung.NeuValidieren"
+                                   Label="Nutzungsart" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem T="string?" Value="@((string?)null)">Keine</MudSelectItem>
+                            @foreach (var befreiuung in GrundsteuerPortal.Core.Api.Befreiungen.Alle)
+                            {
+                                <MudSelectItem T="string?" Value="@befreiuung.Code">
+                                    @($"{befreiuung.Code} – {befreiuung.Bezeichnung}")
+                                </MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" md="2">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
+                                       OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.Remove(flaeche); Sitzung.NeuValidieren(); })" />
+                    </MudItem>
+                </MudGrid>
+            }
+            <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Text" Class="mt-2"
+                       OnClick="@(() => { Sitzung.Meldung.Zusatzangaben.Befreiungsflaechen.Add(new GrundsteuerPortal.Core.Api.BefreiungsflaecheDto()); Sitzung.NeuValidieren(); })">
+                Befreiungsfläche hinzufügen
+            </MudButton>
         </MudPaper>
     }
 

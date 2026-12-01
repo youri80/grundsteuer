@@ -444,11 +444,36 @@ public static partial class GrundsteuerXmlBuilder
         var z = m.Zusatzangaben;
         var gw4 = new XElement(fach + "GW4");
 
-        if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt))
+        if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt) || z.Befreiungsflaechen.Count > 0)
         {
-            gw4.Add(new XElement(fach + "Befreiung",
-                new XElement(fach + "Gesamt",
-                    new XElement(fach + "E7401362", z.Gw4BefreiungArt))));
+            var befreiuung = new XElement(fach + "Befreiung");
+
+            if (!string.IsNullOrWhiteSpace(z.Gw4BefreiungArt))
+            {
+                befreiuung.Add(new XElement(fach + "Gesamt",
+                    new XElement(fach + "E7401362", z.Gw4BefreiungArt)));
+            }
+
+            if (z.Befreiungsflaechen.Count > 0)
+            {
+                var grundbesitz = new XElement(fach + "Grundbesitz");
+                foreach (var flaeche in z.Befreiungsflaechen)
+                {
+                    var einz = new XElement(fach + "Einz");
+                    if (!string.IsNullOrWhiteSpace(flaeche.Bezeichnung))
+                        einz.Add(new XElement(fach + "E7440202", flaeche.Bezeichnung));
+                    if (flaeche.Flaeche is not null)
+                        einz.Add(new XElement(fach + "E7403164", ElsterWerte.Ganzzahl(flaeche.Flaeche.Value)));
+                    if (Befreiungen.IstGueltig(flaeche.Nutzungsart))
+                        einz.Add(new XElement(fach + "E7403163", flaeche.Nutzungsart));
+                    if (einz.HasElements) grundbesitz.Add(einz);
+                }
+
+                if (grundbesitz.HasElements)
+                    befreiuung.Add(new XElement(fach + "Abgrenzbar", grundbesitz));
+            }
+
+            gw4.Add(befreiuung);
         }
 
         var gesamt = new XElement(fach + "Gesamt");
