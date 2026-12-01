@@ -230,6 +230,7 @@ public static partial class GrundsteuerXmlBuilder
         Feld(e, fach, "E7404592", z.GemeinschaftName2, hinweise, 25);
         Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
         Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
+        Feld(e, fach, "E7414526", z.GemeinschaftHausnummerZusatz, hinweise, 10);
         if (!z.GemeinschaftImAusland)
             Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
         Feld(e, fach, "E7413702", z.GemeinschaftPostfach, hinweise, 6);

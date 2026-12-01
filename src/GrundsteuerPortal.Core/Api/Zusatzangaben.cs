@@ -86,6 +86,9 @@ public sealed class ZusatzangabenDto
     public string? GemeinschaftName2 { get; set; }
     public string? GemeinschaftStrasse { get; set; }
     public string? GemeinschaftHausnummer { get; set; }
+
+    /// <summary>E7414526 - Hausnummerzusatz der Gemeinschaft.</summary>
+    public string? GemeinschaftHausnummerZusatz { get; set; }
     public string? GemeinschaftPostleitzahl { get; set; }
 
     /// <summary>Anschrift der Gemeinschaft im Ausland (E7403901/E7413801).</summary>

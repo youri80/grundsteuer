@@ -513,11 +513,13 @@ public class ElsterXmlBuilderTests
         meldung.Zusatzangaben.IstGemeinschaft = true;
         meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Test";
         meldung.Zusatzangaben.GemeinschaftPostfach = "54321";
+        meldung.Zusatzangaben.GemeinschaftHausnummerZusatz = "a";
 
         var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
 
         Assert.Contains("<E7404527>12345</E7404527>", ergebnis.Xml);
         Assert.Contains("<E7413702>54321</E7413702>", ergebnis.Xml);
+        Assert.Contains("<E7414526>a</E7414526>", ergebnis.Xml);
         Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
     }
 

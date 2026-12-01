@@ -263,6 +263,12 @@
                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummer = wert; Sitzung.NeuValidieren(); })"
                               Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4" />
             </MudItem>
+            <MudItem xs="4" md="1">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummerZusatz"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummerZusatz = wert; Sitzung.NeuValidieren(); })"
+                              Label="Zusatz" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="10"
+                              HelperText="E7414526" />
+            </MudItem>
             @if (!Sitzung.Meldung.Zusatzangaben.GemeinschaftImAusland)
             {
                 <MudItem xs="4" md="2">
