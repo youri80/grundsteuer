@@ -340,6 +340,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gw4VerguenstigungTeil_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.BadenWuerttemberg);
+        meldung.Zusatzangaben.Gw4VerguenstigungTeile.Add(new VerguenstigungTeilDto
+        {
+            Bezeichnung = "Anbau Nord",
+            Art = "2",
+            Flaeche = 42
+        });
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7440502>Anbau Nord</E7440502>", ergebnis.Xml);
+        Assert.Contains("<E7403165>2</E7403165>", ergebnis.Xml);
+        Assert.Contains("<E7403166>42</E7403166>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBW", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

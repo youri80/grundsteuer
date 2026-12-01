@@ -132,6 +132,22 @@ public sealed class ZusatzangabenDto
 
     /// <summary>E7440301 - Nutzungsart der Befreiung, soweit nicht abgrenzbar (GW4).</summary>
     public string? Gw4BefreiungNichtAbgrenzbarArt { get; set; }
+
+    /// <summary>Vergünstigungen je Teilfläche (GW4: Verguenstigung/Teil).</summary>
+    public List<VerguenstigungTeilDto> Gw4VerguenstigungTeile { get; set; } = new();
+}
+
+/// <summary>Eine Vergünstigung für einen Teil des Grundstücks (GW4).</summary>
+public sealed class VerguenstigungTeilDto
+{
+    /// <summary>E7440502 - Bezeichnung / Lage der Räume.</summary>
+    public string? Bezeichnung { get; set; }
+
+    /// <summary>E7403165 - Nummer der Vergünstigung (1–5).</summary>
+    public string? Art { get; set; }
+
+    /// <summary>E7403166 - Flächenanteil in m².</summary>
+    public decimal? Flaeche { get; set; }
 }
 
 /// <summary>Eine abgrenzbare Befreiungsfläche: Bezeichnung/Lage, Fläche und Nutzungsart.</summary>

@@ -492,6 +492,25 @@ public static partial class GrundsteuerXmlBuilder
         if (gesamt.HasElements)
             gw4.Add(new XElement(fach + "Verguenstigung", gesamt));
 
+        if (z.Gw4VerguenstigungTeile.Count > 0)
+        {
+            var verguenstigung = gw4.Element(fach + "Verguenstigung")
+                                 ?? new XElement(fach + "Verguenstigung");
+            if (verguenstigung.Parent is null) gw4.Add(verguenstigung);
+
+            foreach (var teil in z.Gw4VerguenstigungTeile)
+            {
+                var element = new XElement(fach + "Teil");
+                if (!string.IsNullOrWhiteSpace(teil.Bezeichnung))
+                    element.Add(new XElement(fach + "E7440502", teil.Bezeichnung));
+                if (!string.IsNullOrWhiteSpace(teil.Art))
+                    element.Add(new XElement(fach + "E7403165", teil.Art));
+                if (teil.Flaeche is not null)
+                    element.Add(new XElement(fach + "E7403166", ElsterWerte.Ganzzahl(teil.Flaeche.Value)));
+                if (element.HasElements) verguenstigung.Add(element);
+            }
+        }
+
         return gw4;
     }
 
