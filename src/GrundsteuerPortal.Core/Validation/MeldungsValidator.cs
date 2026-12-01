@@ -234,7 +234,9 @@ public static class MeldungsValidator
         if (!baujahr.IstGueltig)
             hinweise.Add(Fehler(nameof(m.Baujahr), baujahr.Meldung!, "§ 249 BewG"));
 
-        if (info.BrauchtWohnlage && m.Wohnlage is null)
+        // Die Wohnlage ist eine Angabe des Wohngrundvermögens (Hamburger Wohnlagenmodell).
+        // Für Land- und Forstwirtschaft (Grundsteuer A) gibt es sie nicht.
+        if (!istLandwirtschaft && info.BrauchtWohnlage && m.Wohnlage is null)
             hinweise.Add(Fehler(nameof(m.Wohnlage),
                 "In Hamburg ist die Wohnlage anzugeben (maßgeblich für 25 % Ermäßigung bei normaler Wohnlage).",
                 "§ 4 Abs. 2 HmbGrStG"));

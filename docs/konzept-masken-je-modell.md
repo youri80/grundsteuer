@@ -136,6 +136,34 @@ Schritt 1 bis 4 mit echten Werten aus `docs/testdaten-bundeslaender.md`:
 Damit sind alle Pflichtangaben über die Masken eingebbar; die Hinweise in Hessen und
 Niedersachsen betreffen ausschließlich die Messbetragsvorschau, nicht die Erklärung.
 
+### Grundsteuer A in allen 16 Ländern
+
+Die Steuerart A wurde zusätzlich in jedem Bundesland vollständig durchgespielt (gleiches
+Flurstück, eine Nutzung Ackerland, Flächenausstattung). Ergebnis überall **0 Fehler**:
+
+| Bundesland | Ordnungskriterium | Finanzamt | Ergebnis |
+|---|---|---|---|
+| Baden-Württemberg | Aktenzeichen | 2801 | 0 Fehler |
+| Bayern | Aktenzeichen | 9102 | 0 Fehler |
+| Berlin | Steuernummer | 1100 | 0 Fehler |
+| Brandenburg | Aktenzeichen | 3046 | 0 Fehler |
+| Bremen | Steuernummer | 2457 | 0 Fehler |
+| Hamburg | Steuernummer | 2216 | 0 Fehler |
+| Hessen | Aktenzeichen | 2601 | 0 Fehler |
+| Mecklenburg-Vorpommern | Aktenzeichen | 4072 | 0 Fehler |
+| Niedersachsen | Aktenzeichen | 2313 | 0 Fehler |
+| Nordrhein-Westfalen | Aktenzeichen | 5101 | 0 Fehler |
+| Rheinland-Pfalz | Aktenzeichen | 2701 | 0 Fehler |
+| Saarland | Aktenzeichen | 1010 | 0 Fehler |
+| Sachsen | Aktenzeichen | 3202 | 0 Fehler |
+| Sachsen-Anhalt | Aktenzeichen | 3102 | 0 Fehler |
+| Schleswig-Holstein | Steuernummer | 2171 | 0 Fehler |
+| Thüringen | Aktenzeichen | 4151 | 0 Fehler |
+
+Der Durchlauf deckte einen Fehler auf: In Hamburg verlangte der Validator die Wohnlage
+auch bei Grundsteuer A. Die Wohnlage ist eine Angabe des Wohngrundvermögens; die Prüfung
+und das Feld gelten jetzt nur noch für Grundsteuer B (`SteuerartTests.GrundsteuerA_VerlangtInHamburgKeineWohnlage`).
+
 Die XSD-Konformität der erzeugten XML wird zusätzlich durch
 `ElsterXmlBuilderTests` für alle sechs Datenarten geprüft (`Validiere(...)` gegen die
 Fachschemata).

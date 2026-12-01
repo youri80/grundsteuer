@@ -190,7 +190,8 @@
         </MudItem>
     }
 
-    @if (Sitzung.Meldung.BundeslandInfo.BrauchtWohnlage)
+    @if (Sitzung.Meldung.BundeslandInfo.BrauchtWohnlage
+         && Sitzung.Meldung.Steuerart == Grundsteuerart.B)
     {
         <MudItem xs="12" sm="6" md="4">
             <MudSelect T="Wohnlage?" Value="Sitzung.Meldung.Wohnlage" ValueChanged="WohnlageGeaendert"

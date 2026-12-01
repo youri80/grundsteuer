@@ -56,6 +56,22 @@ public class SteuerartTests
     }
 
     [Fact]
+    public void GrundsteuerA_VerlangtInHamburgKeineWohnlage()
+    {
+        // Die Wohnlage gehört zum Wohngrundvermögen (Wohnlagenmodell). Ein Betrieb der
+        // Land- und Forstwirtschaft hat keine - der Validator darf sie nicht verlangen.
+        var meldung = new GrundsteuerMeldungDto
+        {
+            Bundesland = Bundesland.Hamburg,
+            Grundstuecksart = Grundstuecksart.LandForstwirtschaft
+        };
+
+        var hinweise = MeldungsValidator.PruefeGrundstuecksdaten(meldung);
+
+        Assert.DoesNotContain(hinweise, h => h.Feld == nameof(GrundsteuerMeldungDto.Wohnlage));
+    }
+
+    [Fact]
     public void Gw2Codes_DeckenNurDieBebautenArten()
     {
         // E7401322: 1 unbebaut, 2-9 bebaute Arten; Land-/Forstwirtschaft ist GW1 (3), kein GW2-Wert.
