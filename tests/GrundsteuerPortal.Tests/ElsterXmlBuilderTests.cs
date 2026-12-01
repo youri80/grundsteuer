@@ -171,6 +171,7 @@ public class ElsterXmlBuilderTests
         var meldung = Meldung(Bundesland.NordrheinWestfalen);
         meldung.Zusatzangaben.IstGemeinschaft = true;
         meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Müller";
+        meldung.Zusatzangaben.GemeinschaftName2 = "GbR Haus Nr. 5";
         meldung.Zusatzangaben.GemeinschaftStrasse = "Hauptstraße";
         meldung.Zusatzangaben.GemeinschaftHausnummer = "12";
         meldung.Zusatzangaben.GemeinschaftPostleitzahl = "40217";
@@ -179,6 +180,7 @@ public class ElsterXmlBuilderTests
         var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
 
         Assert.Contains("<E7404591>Erbengemeinschaft Müller</E7404591>", ergebnis.Xml);
+        Assert.Contains("<E7404592>GbR Haus Nr. 5</E7404592>", ergebnis.Xml);
         Assert.Contains("<E7413501>Hauptstraße</E7413501>", ergebnis.Xml);
         Assert.Contains("<E7413701>40217</E7413701>", ergebnis.Xml);
         Assert.Contains("<E7413703>Düsseldorf</E7413703>", ergebnis.Xml);

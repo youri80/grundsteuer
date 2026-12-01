@@ -224,6 +224,13 @@
                               HelperText="z. B. Erbengemeinschaft Müller" />
             </MudItem>
             <MudItem xs="12" md="4">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftName2"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftName2 = wert; Sitzung.NeuValidieren(); })"
+                              Label="Name der Gemeinschaft – Zeile 2" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="25"
+                              HelperText="E7404592 – nur wenn der Name nicht in eine Zeile passt" />
+            </MudItem>
+            <MudItem xs="12" md="4">
                 <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftStrasse"
                               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftStrasse = wert; Sitzung.NeuValidieren(); })"
                               Label="Straße" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
