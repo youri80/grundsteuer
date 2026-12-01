@@ -546,6 +546,57 @@ public class ElsterXmlBuilderTests
         Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
     }
 
+    [Theory]
+    [InlineData(Bundesland.NordrheinWestfalen)]
+    [InlineData(Bundesland.BadenWuerttemberg)]
+    [InlineData(Bundesland.Bayern)]
+    [InlineData(Bundesland.Hessen)]
+    [InlineData(Bundesland.Hamburg)]
+    [InlineData(Bundesland.Niedersachsen)]
+    public void AlleZusatzangaben_SindJeModellSchemaValide(Bundesland land)
+    {
+        var meldung = Meldung(land);
+
+        meldung.Zusatzangaben.IstGemeinschaft = true;
+        meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Test";
+        meldung.Zusatzangaben.GemeinschaftStrasse = "Hauptstraße";
+        meldung.Zusatzangaben.GemeinschaftHausnummer = "1";
+        meldung.Zusatzangaben.GemeinschaftPostleitzahl = "40217";
+        meldung.Zusatzangaben.GemeinschaftOrt = "Düsseldorf";
+
+        meldung.Zusatzangaben.VertreterName = "Müller";
+        meldung.Zusatzangaben.VertreterVorname = "Hans";
+        meldung.Zusatzangaben.VertreterStrasse = "Ringstraße";
+        meldung.Zusatzangaben.VertreterHausnummer = "2";
+        meldung.Zusatzangaben.VertreterPostleitzahl = "40213";
+        meldung.Zusatzangaben.VertreterOrt = "Düsseldorf";
+        meldung.Zusatzangaben.VertreterPostfach = "12345";
+
+        meldung.Zusatzangaben.IstErbbaurecht = true;
+        meldung.Zusatzangaben.ErbbauVerpflichteterName = "Schulz";
+        meldung.Zusatzangaben.ErbbauVerpflichteterVorname = "Klara";
+        meldung.Zusatzangaben.ErbbauVerpflichteterStrasse = "Ringstraße";
+        meldung.Zusatzangaben.ErbbauVerpflichteterHausnummer = "12";
+        meldung.Zusatzangaben.ErbbauVerpflichteterPostleitzahl = "40213";
+        meldung.Zusatzangaben.ErbbauVerpflichteterOrt = "Düsseldorf";
+        meldung.Zusatzangaben.ErbbauPostfach = "54321";
+
+        meldung.Zusatzangaben.VertreterImAusland = true;
+        meldung.Zusatzangaben.VertreterLand = "001";
+        meldung.Zusatzangaben.VertreterAuslandsPlz = "75001";
+        meldung.Zusatzangaben.GemeinschaftImAusland = true;
+        meldung.Zusatzangaben.GemeinschaftLand = "001";
+        meldung.Zusatzangaben.GemeinschaftAuslandsPlz = "75001";
+        meldung.Zusatzangaben.ErbbauImAusland = true;
+        meldung.Zusatzangaben.ErbbauLand = "001";
+        meldung.Zusatzangaben.ErbbauAuslandsPlz = "75001";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+        var fehler = Validiere(meldung.BundeslandInfo.Datenart, ergebnis.Xml);
+
+        Assert.True(fehler.Count == 0, $"{land}: {string.Join(" | ", fehler)}");
+    }
+
     [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {

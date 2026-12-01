@@ -226,21 +226,24 @@ public static partial class GrundsteuerXmlBuilder
         var z = m.Zusatzangaben;
         if (!z.IstGemeinschaft) return e;
 
-        Feld(e, fach, "E7403301", z.GemeinschaftAnrede, hinweise, 2);
-        Feld(e, fach, "E7404591", z.GemeinschaftName, hinweise, 25);
-        Feld(e, fach, "E7404592", z.GemeinschaftName2, hinweise, 25);
-        Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
-        Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
-        Feld(e, fach, "E7414526", z.GemeinschaftHausnummerZusatz, hinweise, 10);
+        var he = m.BundeslandInfo.Datenart == "GrundsteuerHE";
+        var bw = m.BundeslandInfo.Datenart == "GrundsteuerBW";
+
+        Feld(e, fach, he ? "E7404850" : "E7403301", z.GemeinschaftAnrede, hinweise, 2);
+        Feld(e, fach, he ? "E7412701" : "E7404591", z.GemeinschaftName, hinweise, 25);
+        Feld(e, fach, he ? "E7404852" : "E7404592", z.GemeinschaftName2, hinweise, 25);
+        Feld(e, fach, he ? "E7404853" : "E7413501", z.GemeinschaftStrasse, hinweise, 25);
+        Feld(e, fach, he ? "E7404854" : "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
+        Feld(e, fach, he ? "E7404855" : "E7414526", z.GemeinschaftHausnummerZusatz, hinweise, 10);
         if (!z.GemeinschaftImAusland)
-            Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
-        Feld(e, fach, "E7413702", z.GemeinschaftPostfach, hinweise, 6);
-        Feld(e, fach, "E7413703", z.GemeinschaftOrt, hinweise, 25);
+            Feld(e, fach, he ? "E7404856" : "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
+        Feld(e, fach, he ? "E7404857" : "E7413703", z.GemeinschaftOrt, hinweise, 25);
+        Feld(e, fach, he ? "E7404859" : "E7413702", z.GemeinschaftPostfach, hinweise, 6);
         if (z.GemeinschaftImAusland)
         {
-            Feld(e, fach, "E7403901", z.GemeinschaftAuslandsPlz, hinweise, 12);
+            Feld(e, fach, he ? "E7404860" : bw ? "E7413901" : "E7403901", z.GemeinschaftAuslandsPlz, hinweise, 12);
             if (Laender.IstGueltig(z.GemeinschaftLand))
-                Feld(e, fach, "E7413801", z.GemeinschaftLand, hinweise);
+                Feld(e, fach, he ? "E7404861" : "E7413801", z.GemeinschaftLand, hinweise);
         }
         return e;
     }
@@ -437,25 +440,51 @@ public static partial class GrundsteuerXmlBuilder
                 && !string.IsNullOrWhiteSpace(m.Zusatzangaben.VertreterName))
             {
                 var vertreter = new XElement(fach + "Ges_Vertreter");
-                Feld(vertreter, fach, "E7415102", m.Zusatzangaben.VertreterTitel, hinweise, 25);
-                Feld(vertreter, fach, "E7415201", m.Zusatzangaben.VertreterVorname, hinweise, 25);
-                Feld(vertreter, fach, "E7415301", m.Zusatzangaben.VertreterName, hinweise, 25);
-                Feld(vertreter, fach, "E7415401", m.Zusatzangaben.VertreterStrasse, hinweise, 25);
-                Feld(vertreter, fach, "E7415501", m.Zusatzangaben.VertreterHausnummer, hinweise, 4);
-                if (!m.Zusatzangaben.VertreterImAusland)
+                var vz = m.Zusatzangaben;
+                var hessen = m.BundeslandInfo.Datenart == "GrundsteuerHE";
+
+                if (hessen)
                 {
-                    Feld(vertreter, fach, "E7415601",
-                        ElsterFormate.NurZiffern(m.Zusatzangaben.VertreterPostleitzahl), hinweise, 5);
+                    // Hessen nutzt eigene Kennungen (E74048xx) und stellt das Postfach hinter den Ort.
+                    Feld(vertreter, fach, "E7404814", vz.VertreterTitel, hinweise, 15);
+                    Feld(vertreter, fach, "E7404813", vz.VertreterVorname, hinweise, 25);
+                    Feld(vertreter, fach, "E7404811", vz.VertreterName, hinweise, 25);
+                    Feld(vertreter, fach, "E7404824", vz.VertreterStrasse, hinweise, 25);
+                    Feld(vertreter, fach, "E7404825", vz.VertreterHausnummer, hinweise, 4);
+                    if (!vz.VertreterImAusland)
+                        Feld(vertreter, fach, "E7404840",
+                            ElsterFormate.NurZiffern(vz.VertreterPostleitzahl), hinweise, 5);
+                    Feld(vertreter, fach, "E7404822", vz.VertreterOrt, hinweise, 25);
+                    Feld(vertreter, fach, "E7404827", vz.VertreterPostfach, hinweise, 6);
+                    if (vz.VertreterImAusland)
+                    {
+                        Feld(vertreter, fach, "E7404820", vz.VertreterAuslandsPlz, hinweise, 12);
+                        if (Laender.IstGueltig(vz.VertreterLand))
+                            Feld(vertreter, fach, "E7404830", vz.VertreterLand, hinweise);
+                    }
                 }
-                Feld(vertreter, fach, "E7415602", m.Zusatzangaben.VertreterPostfach, hinweise, 6);
-                Feld(vertreter, fach, "E7415603", m.Zusatzangaben.VertreterOrt, hinweise, 25);
-                if (m.Zusatzangaben.VertreterImAusland)
+                else
                 {
-                    Feld(vertreter, fach, "E7415702", m.Zusatzangaben.VertreterAuslandsPlz, hinweise, 12);
-                    if (Laender.IstGueltig(m.Zusatzangaben.VertreterLand))
-                        Feld(vertreter, fach, "E7415701", m.Zusatzangaben.VertreterLand, hinweise);
+                    Feld(vertreter, fach, "E7415102", vz.VertreterTitel, hinweise, 25);
+                    Feld(vertreter, fach, "E7415201", vz.VertreterVorname, hinweise, 25);
+                    Feld(vertreter, fach, "E7415301", vz.VertreterName, hinweise, 25);
+                    Feld(vertreter, fach, "E7415401", vz.VertreterStrasse, hinweise, 25);
+                    Feld(vertreter, fach, "E7415501", vz.VertreterHausnummer, hinweise, 4);
+                    if (!vz.VertreterImAusland)
+                        Feld(vertreter, fach, "E7415601",
+                            ElsterFormate.NurZiffern(vz.VertreterPostleitzahl), hinweise, 5);
+                    var bw = m.BundeslandInfo.Datenart == "GrundsteuerBW";
+                    Feld(vertreter, fach, bw ? "E7405602" : "E7415602", vz.VertreterPostfach, hinweise, 6);
+                    Feld(vertreter, fach, "E7415603", vz.VertreterOrt, hinweise, 25);
+                    if (vz.VertreterImAusland)
+                    {
+                        Feld(vertreter, fach, "E7415702", vz.VertreterAuslandsPlz, hinweise, 12);
+                        if (Laender.IstGueltig(vz.VertreterLand))
+                            Feld(vertreter, fach, "E7415701", vz.VertreterLand, hinweise);
+                    }
+                    Feld(vertreter, fach, "E7415604", vz.VertreterTelefon, hinweise, 25);
                 }
-                Feld(vertreter, fach, "E7415604", m.Zusatzangaben.VertreterTelefon, hinweise, 25);
+
                 element.Add(vertreter);
             }
 
