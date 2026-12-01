@@ -58,6 +58,17 @@ unverhältnismäßig.
 
 ## Offene Lücken (Stand 01.12.2026)
 
+**Alle zuvor hier geführten Maskenlücken sind geschlossen:** gesetzlicher Vertreter
+(`E7415201–5603`), mehrere Gemeinden (`E7401190`), Befreiung nicht abgrenzbar
+(`E7441101`, `E7440301`), abgrenzbare Befreiungsflächen (BY/HH/NI `E7440801–03`/`E7440404`,
+GW4 `E7440202`/`E7403164`/`E7403163`) und die Anlage GW4 in Baden-Württemberg
+(`E7401362`, `E7440401`, `E7421365`, `E7440502`, `E7403165`, `E7403166`).
+
+Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** (die Zahlen unten stammen
+vom Stand vor diesen Etappen) – kein Eingabefall mehr.
+
+### Historische Liste (erledigt)
+
 **Gesetzlicher Vertreter:** `E7415101–5701` (Anrede, Name, Anschrift) je Eigentümer.
 
 **Mehrere Gemeinden:** `E7401190`, wenn sich der Betrieb über Gemeinden erstreckt.
