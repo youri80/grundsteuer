@@ -296,6 +296,19 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void BefreiungNichtAbgrenzbar_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.BefreiungNichtAbgrenzbarArt = "6";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<Nicht_abgrenzbar>", ergebnis.Xml);
+        Assert.Contains("<E7441101>6</E7441101>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

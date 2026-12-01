@@ -61,11 +61,21 @@ public static partial class GrundsteuerXmlBuilder
         var z = m.Zusatzangaben;
 
         // Steuerbefreiung (E7401362) steht vor der Vergünstigung in der Schema-Reihenfolge.
-        if (Befreiungen.IstGueltig(z.BefreiungArt))
+        // Befreiung: Gesamt (abgrenzbar nach Nutzungsart) und Nicht_abgrenzbar (E7441101).
+        if (Befreiungen.IstGueltig(z.BefreiungArt) || Befreiungen.IstGueltig(z.BefreiungNichtAbgrenzbarArt))
         {
-            gw2.Add(new XElement(fach + "Ang_Befreiung",
-                new XElement(fach + "Gesamt",
-                    new XElement(fach + "E7401362", z.BefreiungArt))));
+            var befreiuung = new XElement(fach + "Ang_Befreiung");
+            if (Befreiungen.IstGueltig(z.BefreiungNichtAbgrenzbarArt))
+            {
+                befreiuung.Add(new XElement(fach + "Nicht_abgrenzbar",
+                    new XElement(fach + "E7441101", z.BefreiungNichtAbgrenzbarArt)));
+            }
+            if (Befreiungen.IstGueltig(z.BefreiungArt))
+            {
+                befreiuung.Add(new XElement(fach + "Gesamt",
+                    new XElement(fach + "E7401362", z.BefreiungArt)));
+            }
+            gw2.Add(befreiuung);
         }
 
         var verguenstigungArt = z.VerguenstigungArt

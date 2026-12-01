@@ -114,6 +114,9 @@ public sealed class ZusatzangabenDto
     /// <summary>E7401190 - Grundstück/Betrieb erstreckt sich über mehrere hebeberechtigte Gemeinden.</summary>
     public bool BetriebInMehrerenGemeinden { get; set; }
 
+    /// <summary>E7441101 - Nutzungsart der Befreiung, soweit sie sich nicht abgrenzen lässt.</summary>
+    public string? BefreiungNichtAbgrenzbarArt { get; set; }
+
     // ---- Anlage GW4 (Baden-Württemberg) -----------------------------------------------------
     /// <summary>E7401362 - Nummer der Nutzungsart bei Befreiung (GW4).</summary>
     public string? Gw4BefreiungArt { get; set; }
