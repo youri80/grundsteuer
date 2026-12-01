@@ -359,6 +359,27 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void AbgrenzbareBefreiungBy_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.Bayern);
+        meldung.Zusatzangaben.WohnAbgrenzbar.Add(new AbgrenzbarDto
+        {
+            Bezeichnung = "Kapelle im Erdgeschoss",
+            Wohnflaeche = 60,
+            Nutzflaeche = 25,
+            Befreiung = "7"
+        });
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7440801>Kapelle im Erdgeschoss</E7440801>", ergebnis.Xml);
+        Assert.Contains("<E7440802>60</E7440802>", ergebnis.Xml);
+        Assert.Contains("<E7440803>25</E7440803>", ergebnis.Xml);
+        Assert.Contains("<E7440404>07</E7440404>", ergebnis.Xml);
+        Assert.Empty(Validiere("GrundsteuerBY", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

@@ -502,6 +502,21 @@ public static partial class GrundsteuerXmlBuilder
                 m.Nutzflaeche is null ? null : ElsterWerte.Ganzzahl(m.Nutzflaeche.Value), hinweise);
             angWohn.Add(einzeln);
 
+            // Abgrenzbare steuerbefreite Flächen (E7440801-03, E7440404) je Wohnblock.
+            foreach (var abgrenzbar in m.Zusatzangaben.WohnAbgrenzbar)
+            {
+                var element = new XElement(fach + "Abgrenzbar");
+                if (!string.IsNullOrWhiteSpace(abgrenzbar.Bezeichnung))
+                    element.Add(new XElement(fach + "E7440801", abgrenzbar.Bezeichnung));
+                if (abgrenzbar.Wohnflaeche is not null)
+                    element.Add(new XElement(fach + "E7440802", ElsterWerte.Ganzzahl(abgrenzbar.Wohnflaeche.Value)));
+                if (abgrenzbar.Nutzflaeche is not null)
+                    element.Add(new XElement(fach + "E7440803", ElsterWerte.Ganzzahl(abgrenzbar.Nutzflaeche.Value)));
+                if (Befreiungen.IstGueltig(abgrenzbar.Befreiung))
+                    element.Add(new XElement(fach + "E7440404", abgrenzbar.Befreiung!.PadLeft(2, '0')));
+                if (element.HasElements) einzeln.Add(element);
+            }
+
             var summeWohn = (m.Wohnflaeche ?? 0m) + (m.Nutzflaeche ?? 0m);
             angWohn.Add(new XElement(fach + "Sum",
                 new XElement(fach + ElsterFeld.WohnSumme, ElsterWerte.Ganzzahl(summeWohn))));

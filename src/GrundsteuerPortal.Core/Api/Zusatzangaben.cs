@@ -135,6 +135,25 @@ public sealed class ZusatzangabenDto
 
     /// <summary>Vergünstigungen je Teilfläche (GW4: Verguenstigung/Teil).</summary>
     public List<VerguenstigungTeilDto> Gw4VerguenstigungTeile { get; set; } = new();
+
+    /// <summary>Abgrenzbare steuerbefreite Flächen in BY/HH/NI (Ang_Wohn/Abgrenzbar).</summary>
+    public List<AbgrenzbarDto> WohnAbgrenzbar { get; set; } = new();
+}
+
+/// <summary>Abgrenzbare steuerbefreite Wohn-/Nutzfläche (BY, HH, NI).</summary>
+public sealed class AbgrenzbarDto
+{
+    /// <summary>E7440801 - Bezeichnung / Verwendungsweise.</summary>
+    public string? Bezeichnung { get; set; }
+
+    /// <summary>E7440802 - steuerbefreite Wohnfläche in m².</summary>
+    public decimal? Wohnflaeche { get; set; }
+
+    /// <summary>E7440803 - steuerbefreite Nutzfläche in m².</summary>
+    public decimal? Nutzflaeche { get; set; }
+
+    /// <summary>E7440404 - Steuerbefreiung (Code aus <see cref="Befreiungen"/>).</summary>
+    public string? Befreiung { get; set; }
 }
 
 /// <summary>Eine Vergünstigung für einen Teil des Grundstücks (GW4).</summary>
