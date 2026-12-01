@@ -180,7 +180,7 @@ public sealed class ZusatzangabenDto
     /// <summary>Abgrenzbare steuerbefreite Flächen in BY/HH/NI (Ang_Wohn/Abgrenzbar).</summary>
     public List<AbgrenzbarDto> WohnAbgrenzbar { get; set; } = new();
 
-    /// <summary>Befreiung/Vergünstigung auf die weitere Nutzfläche (E7421505–08).</summary>
+    /// <summary>Weitere Nutzflächen-Aufteilung (E7421505–08).</summary>
     public decimal? NutzflaecheBefreitFlaeche { get; set; }
     public string? NutzflaecheBefreiungArt { get; set; }
     public decimal? NutzflaecheVerguenstigtFlaeche { get; set; }
@@ -188,6 +188,37 @@ public sealed class ZusatzangabenDto
 
     /// <summary>Befreiung/Vergünstigung je Wohnflächenklasse (E7421001 ff., Bundesmodell).</summary>
     public List<KlassenAngabeDto> KlassenAngaben { get; set; } = new();
+
+    /// <summary>
+    /// Nichtwohngebäude des Bundesmodells - je Gebäude ein eigener <c>AngabenNichtwohn</c>-Block
+    /// (E7403210–3241, maxOccurs 99999).
+    /// </summary>
+    public List<NichtwohngebaeudeDto> Nichtwohngebaeude { get; set; } = new();
+}
+
+/// <summary>Ein Nichtwohngebäude mit Gebäudeart, Baujahr und Flächen (Anlage GW2).</summary>
+public sealed class NichtwohngebaeudeDto
+{
+    /// <summary>E7403210 - (Lageplan-)Nummer.</summary>
+    public string? LageplanNummer { get; set; }
+
+    /// <summary>E7403212 - Gebäudeart (Code aus <see cref="Gebaeudearten"/>).</summary>
+    public string? Gebaeudeart { get; set; }
+
+    /// <summary>E7403220 - Baujahr.</summary>
+    public int? Baujahr { get; set; }
+
+    /// <summary>E7403221 - Jahr der abgeschlossenen Kernsanierung.</summary>
+    public int? KernsanierungJahr { get; set; }
+
+    /// <summary>E7403222 - Jahr der Abbruchverpflichtung.</summary>
+    public int? AbbruchJahr { get; set; }
+
+    /// <summary>E7403230 - Bruttogrundfläche in m².</summary>
+    public decimal? Bruttogrundflaeche { get; set; }
+
+    /// <summary>E7403241 - davon für den Zivilschutz in m².</summary>
+    public decimal? Zivilschutzflaeche { get; set; }
 }
 
 /// <summary>Befreiung oder Vergünstigung für eine Wohnflächenklasse (Ang_Durchschn).</summary>

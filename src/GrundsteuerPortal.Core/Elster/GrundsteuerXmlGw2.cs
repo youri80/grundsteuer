@@ -261,30 +261,49 @@ public static partial class GrundsteuerXmlBuilder
 
         if (wohn.HasElements) gw2.Add(wohn);
 
-        // Nichtwohngebäude haben einen eigenen Block (E7403210-3241) - erst mit Gebäudeart
-        // und Bruttogrundfläche ist ein Geschäftsgrundstück vollständig erklärt.
-        if (z.IstNichtwohngebaeude)
+        // Nichtwohngebäude: je Gebäude ein eigener Block (E7403210-3241). Das Schema erlaubt
+        // bis zu 99999 Blöcke - ein Geschäftsgrundstück kann aus mehreren Gebäuden bestehen.
+        // Altdaten ohne Liste werden über die Einzelfelder abgebildet.
+        var nichtwohn = z.Nichtwohngebaeude.Count > 0
+            ? z.Nichtwohngebaeude
+            : z.IstNichtwohngebaeude
+                ? new List<NichtwohngebaeudeDto>
+                {
+                    new()
+                    {
+                        LageplanNummer = z.LageplanNummer,
+                        Gebaeudeart = z.Gebaeudeart,
+                        Baujahr = z.BaujahrNichtwohn,
+                        KernsanierungJahr = z.KernsanierungNichtwohnJahr,
+                        AbbruchJahr = z.AbbruchNichtwohnJahr,
+                        Bruttogrundflaeche = z.Bruttogrundflaeche,
+                        Zivilschutzflaeche = z.Zivilschutzflaeche
+                    }
+                }
+                : new List<NichtwohngebaeudeDto>();
+
+        foreach (var gebaeude in nichtwohn)
         {
             var nw = new XElement(fach + "AngabenNichtwohn");
-            if (!string.IsNullOrWhiteSpace(z.LageplanNummer))
-                Feld(nw, fach, ElsterFeld.NichtwohnLageplanNummer, z.LageplanNummer.Trim(), hinweise, 8);
-            if (Gebaeudearten.IstGueltig(z.Gebaeudeart))
-                Feld(nw, fach, ElsterFeld.NichtwohnGebaeudeart, z.Gebaeudeart, hinweise);
-            if (z.BaujahrNichtwohn is not null)
+            if (!string.IsNullOrWhiteSpace(gebaeude.LageplanNummer))
+                Feld(nw, fach, ElsterFeld.NichtwohnLageplanNummer, gebaeude.LageplanNummer.Trim(), hinweise, 8);
+            if (Gebaeudearten.IstGueltig(gebaeude.Gebaeudeart))
+                Feld(nw, fach, ElsterFeld.NichtwohnGebaeudeart, gebaeude.Gebaeudeart, hinweise);
+            if (gebaeude.Baujahr is not null)
                 Feld(nw, fach, ElsterFeld.NichtwohnBaujahr,
-                    ElsterWerte.Jahr(z.BaujahrNichtwohn.Value), hinweise);
-            if (z.KernsanierungNichtwohnJahr is not null)
+                    ElsterWerte.Jahr(gebaeude.Baujahr.Value), hinweise);
+            if (gebaeude.KernsanierungJahr is not null)
                 Feld(nw, fach, ElsterFeld.NichtwohnKernsanierung,
-                    ElsterWerte.Jahr(z.KernsanierungNichtwohnJahr.Value), hinweise);
-            if (z.AbbruchNichtwohnJahr is not null)
+                    ElsterWerte.Jahr(gebaeude.KernsanierungJahr.Value), hinweise);
+            if (gebaeude.AbbruchJahr is not null)
                 Feld(nw, fach, ElsterFeld.NichtwohnAbbruch,
-                    ElsterWerte.Jahr(z.AbbruchNichtwohnJahr.Value), hinweise);
-            if (z.Bruttogrundflaeche is not null)
+                    ElsterWerte.Jahr(gebaeude.AbbruchJahr.Value), hinweise);
+            if (gebaeude.Bruttogrundflaeche is not null)
                 Feld(nw, fach, ElsterFeld.NichtwohnBruttogrundflaeche,
-                    ElsterWerte.Ganzzahl(z.Bruttogrundflaeche.Value), hinweise);
-            if (z.Zivilschutzflaeche is not null)
+                    ElsterWerte.Ganzzahl(gebaeude.Bruttogrundflaeche.Value), hinweise);
+            if (gebaeude.Zivilschutzflaeche is not null)
                 Feld(nw, fach, ElsterFeld.NichtwohnZivilschutz,
-                    ElsterWerte.Ganzzahl(z.Zivilschutzflaeche.Value), hinweise);
+                    ElsterWerte.Ganzzahl(gebaeude.Zivilschutzflaeche.Value), hinweise);
 
             if (nw.HasElements) gw2.Add(nw);
             else hinweise.Add("Nichtwohngebäude ist markiert, aber ohne Gebäudeart und Fläche - "

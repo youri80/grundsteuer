@@ -630,6 +630,35 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void MehrereNichtwohngebaeude_WerdenUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstNichtwohngebaeude = true;
+        meldung.Zusatzangaben.Nichtwohngebaeude.Add(new NichtwohngebaeudeDto
+        {
+            Gebaeudeart = "3",
+            LageplanNummer = "1985",
+            Baujahr = 1985,
+            Bruttogrundflaeche = 1200
+        });
+        meldung.Zusatzangaben.Nichtwohngebaeude.Add(new NichtwohngebaeudeDto
+        {
+            Gebaeudeart = "14",
+            Baujahr = 2005,
+            Bruttogrundflaeche = 800,
+            Zivilschutzflaeche = 50
+        });
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(
+            ergebnis.Xml, "<AngabenNichtwohn>").Count);
+        Assert.Contains("<E7403212>14</E7403212>", ergebnis.Xml);
+        Assert.Contains("<E7403230>800</E7403230>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
