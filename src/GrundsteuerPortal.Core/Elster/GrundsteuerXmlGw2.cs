@@ -140,7 +140,7 @@ public static partial class GrundsteuerXmlBuilder
         }
 
         var wf = z.Wohnflaechen;
-        if (wf.HatKlassen || wf.HatWeitere)
+        if (wf.HatKlassen || wf.HatWeitere || z.KlassenAngaben.Count > 0)
         {
             var durchschnitt = new XElement(fach + "Ang_Durchschn");
             Wohnklasse(durchschnitt, fach, "Wohn_unter60", ElsterFeld.WohnUnter60Anzahl,
@@ -160,6 +160,53 @@ public static partial class GrundsteuerXmlBuilder
                     Feld(weitere, fach, ElsterFeld.WeitereWohnraeumeFlaeche,
                         ElsterWerte.Ganzzahl(wf.FlaecheWeitere.Value), hinweise);
                 durchschnitt.Add(weitere);
+            }
+
+            // Befreiung/Verguenstigung je Flaechenklasse (E7421001, E7421101, E7421201, E7421301, E7421401).
+            foreach (var angabe in z.KlassenAngaben)
+            {
+                var (elementName, basis) = angabe.Klasse switch
+                {
+                    "1" => ("Garagen", 7421001),
+                    "2" => ("Wohn_unter60", 7421101),
+                    "3" => ("Wohn_60bis100", 7421201),
+                    "4" => ("Wohn_ab100", 7421301),
+                    "5" => ("Weitere_Wohn", 7421401),
+                    _ => ((string?)null, 0)
+                };
+                if (elementName is null) continue;
+
+                var eltern = durchschnitt.Element(fach + elementName);
+                if (eltern is null)
+                {
+                    eltern = new XElement(fach + elementName);
+                    if (angabe.Klasse == "1") durchschnitt.AddFirst(eltern);
+                    else durchschnitt.Add(eltern);
+                }
+
+                if (!string.IsNullOrWhiteSpace(angabe.BefreiungBezeichnung) || angabe.BefreiungFlaeche is not null
+                    || Befreiungen.IstGueltig(angabe.BefreiungArt))
+                {
+                    var b = new XElement(fach + "Befreiung");
+                    Feld(b, fach, "E" + basis, angabe.BefreiungBezeichnung, hinweise, 25);
+                    if (angabe.BefreiungFlaeche is not null)
+                        Feld(b, fach, "E" + (basis + 1), ElsterWerte.Ganzzahl(angabe.BefreiungFlaeche.Value), hinweise);
+                    if (Befreiungen.IstGueltig(angabe.BefreiungArt))
+                        Feld(b, fach, "E" + (basis + 2), angabe.BefreiungArt, hinweise);
+                    if (b.HasElements) eltern.Add(b);
+                }
+
+                if (!string.IsNullOrWhiteSpace(angabe.VerguenstigungBezeichnung) || angabe.VerguenstigungFlaeche is not null
+                    || !string.IsNullOrWhiteSpace(angabe.VerguenstigungArt))
+                {
+                    var v = new XElement(fach + "Verguenstigung");
+                    Feld(v, fach, "E" + (basis + 3), angabe.VerguenstigungBezeichnung, hinweise, 25);
+                    if (angabe.VerguenstigungFlaeche is not null)
+                        Feld(v, fach, "E" + (basis + 4), ElsterWerte.Ganzzahl(angabe.VerguenstigungFlaeche.Value), hinweise);
+                    if (!string.IsNullOrWhiteSpace(angabe.VerguenstigungArt))
+                        Feld(v, fach, "E" + (basis + 5), angabe.VerguenstigungArt, hinweise);
+                    if (v.HasElements) eltern.Add(v);
+                }
             }
 
             if (durchschnitt.HasElements) wohn.Add(durchschnitt);

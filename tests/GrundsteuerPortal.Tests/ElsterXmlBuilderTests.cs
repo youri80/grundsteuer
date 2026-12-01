@@ -405,6 +405,29 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void KlassenBefreiung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.KlassenAngaben.Add(new KlassenAngabeDto
+        {
+            Klasse = "2",
+            BefreiungBezeichnung = "Kapelle",
+            BefreiungFlaeche = 40,
+            BefreiungArt = "7",
+            VerguenstigungArt = "1"
+        });
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7421101>Kapelle</E7421101>", ergebnis.Xml);
+        Assert.Contains("<E7421102>40</E7421102>", ergebnis.Xml);
+        Assert.Contains("<E7421103>7</E7421103>", ergebnis.Xml);
+        Assert.Contains("<E7421106>1</E7421106>", ergebnis.Xml);
+        var fehler = Validiere("Grundsteuerwert", ergebnis.Xml);
+        Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

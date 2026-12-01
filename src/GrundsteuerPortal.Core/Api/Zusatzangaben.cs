@@ -145,6 +145,28 @@ public sealed class ZusatzangabenDto
 
     /// <summary>Abgrenzbare steuerbefreite Flächen in BY/HH/NI (Ang_Wohn/Abgrenzbar).</summary>
     public List<AbgrenzbarDto> WohnAbgrenzbar { get; set; } = new();
+
+    /// <summary>Befreiung/Vergünstigung je Wohnflächenklasse (E7421001 ff., Bundesmodell).</summary>
+    public List<KlassenAngabeDto> KlassenAngaben { get; set; } = new();
+}
+
+/// <summary>Befreiung oder Vergünstigung für eine Wohnflächenklasse (Ang_Durchschn).</summary>
+public sealed class KlassenAngabeDto
+{
+    /// <summary>1 = Garagen, 2 = unter 60 m², 3 = 60–100 m², 4 = ab 100 m², 5 = weitere Wohnräume.</summary>
+    public string Klasse { get; set; } = "2";
+
+    public string? BefreiungBezeichnung { get; set; }
+    public decimal? BefreiungFlaeche { get; set; }
+
+    /// <summary>Nutzungsart (Code aus <see cref="Befreiungen"/>, wird zweistellig übermittelt).</summary>
+    public string? BefreiungArt { get; set; }
+
+    public string? VerguenstigungBezeichnung { get; set; }
+    public decimal? VerguenstigungFlaeche { get; set; }
+
+    /// <summary>Art der Vergünstigung (Code 1–5).</summary>
+    public string? VerguenstigungArt { get; set; }
 }
 
 /// <summary>Abgrenzbare steuerbefreite Wohn-/Nutzfläche (BY, HH, NI).</summary>
