@@ -81,6 +81,15 @@ eines konkreten Falls. Die 52 offenen Felder des Bundesmodells sind überwiegend
 `Unterschrift` (10) und `Empfangsv` (7, Verfahrensfelder ohne Eingabe), Auslands-/Postfach­varianten
 und die weitere Nutzflächen-Aufteilung.
 
+## Konsistenzprüfung Dialog ↔ Builder (Stand 01.12.2026)
+
+Alle Eingabefelder des `Zusatzangaben`-Objekts wurden in beide Richtungen geprüft:
+
+- **79 Properties**, keine ohne Referenz in der Maske
+- keine Eigenschaft, die im Dialog erfasst, aber vom Builder nicht ausgegeben wird
+
+Damit gibt es weder tote Eingabefelder noch stille Datenverluste in diesem Objekt.
+
 ### Historische Liste (erledigt)
 
 **Gesetzlicher Vertreter:** `E7415101–5701` (Anrede, Name, Anschrift) je Eigentümer.
