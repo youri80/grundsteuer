@@ -299,6 +299,26 @@ public sealed record BundeslandInfo
     /// <summary>Zusätzlicher Abschlag in Prozent, der nur als Ermäßigung auf die Messzahl wirkt (Hamburg 25 %).</summary>
     public int WohnAbschlagProzent { get; init; }
 
+    /// <summary>
+    /// Titel und Untertitel des Grundstücksschritts. Jedes Modell fragt andere Dinge ab -
+    /// BW nur Grund und Boden, Hessen Flurstücke und Flächen, das Bundesmodell zusätzlich
+    /// Bodenrichtwert und Baujahr.
+    /// </summary>
+    public (string Titel, string Untertitel) GrundstueckSchritt => Modell switch
+    {
+        GrundsteuerModell.ModifiziertesBodenwertmodell =>
+            ("Grund und Boden", "Fläche, Bodenrichtwert, Wohnnutzung"),
+        GrundsteuerModell.WertunabhaengigesFlaechenmodell =>
+            ("Flächen", "Flurstücke, Wohn- und Nutzfläche"),
+        GrundsteuerModell.Wohnlagenmodell =>
+            ("Flächen und Wohnlage", "Flurstücke, Wohn- und Nutzfläche"),
+        GrundsteuerModell.FlaechenFaktorVerfahren =>
+            ("Flurstücke und Flächen", "Gemarkung, Flur, Wohn- und Nutzfläche"),
+        GrundsteuerModell.FlaechenLageModell =>
+            ("Flächen und Lage", "Flurstücke, Flächen, Bodenrichtwerte"),
+        _ => ("Grundstück und Wert", "Flurstücke, Flächen, Bodenrichtwert, Baujahr")
+    };
+
     public bool HatEigenesLandesmodell => Modell != GrundsteuerModell.Bundesmodell;
 
     /// <summary>

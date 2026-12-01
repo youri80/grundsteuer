@@ -83,6 +83,25 @@ public partial class GrundsteuerWizardSchritt2 : ComponentBase, IDisposable
         Sitzung.Meldung.BundeslandInfo.Datenart == "Grundsteuerwert"
         && Sitzung.Meldung.ArtDerEinheit == ArtDerWirtschaftlichenEinheit.Bebaut;
 
+    /// <summary>
+    /// BW erklärt in GW2 nur ein Ja/Nein: „bebaut und überwiegend zu Wohnzwecken" (E7421322).
+    /// Es wird aus der Grundstücksart abgeleitet; der Schalter setzt sie auf EFH bzw. Geschäft.
+    /// </summary>
+    private bool WohnnutzungBw =>
+        Sitzung.Meldung.Grundstuecksart is Grundstuecksart.Einfamilienhaus
+            or Grundstuecksart.Zweifamilienhaus
+            or Grundstuecksart.Mietwohngrundstueck
+            or Grundstuecksart.Wohnungseigentum;
+
+    private void WohnnutzungBwGeaendert(bool wert)
+    {
+        Sitzung.Meldung.Grundstuecksart = wert
+            ? Grundstuecksart.Einfamilienhaus
+            : Grundstuecksart.Geschaeftsgrundstueck;
+
+        Sitzung.NeuValidieren();
+    }
+
     // ---- Adresse ---------------------------------------------------------------------------
     private void StrasseGeaendert(string? wert) { Sitzung.Meldung.Lage.Strasse = wert ?? string.Empty; Sitzung.NeuValidieren(); }
     private void HausnummerGeaendert(string? wert) { Sitzung.Meldung.Lage.Hausnummer = wert ?? string.Empty; Sitzung.NeuValidieren(); }

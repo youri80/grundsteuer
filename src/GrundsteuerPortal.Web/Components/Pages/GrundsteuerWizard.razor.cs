@@ -152,6 +152,21 @@ public partial class GrundsteuerWizard : ComponentBase, IDisposable
     private bool HatFehler(WizardSchritt schritt) =>
         Sitzung.FehlerJeSchritt.TryGetValue(schritt, out var anzahl) && anzahl > 0;
 
+    /// <summary>
+    /// Der zweite Schritt heißt je Modell anders: BW fragt Grund und Boden ab, Hessen die
+    /// Flurstücke, das Bundesmodell zusätzlich Bodenrichtwert und Baujahr. Bei Grundsteuer A
+    /// führt er in den Betrieb (GW3A).
+    /// </summary>
+    private string Schritt2Titel =>
+        Sitzung.Meldung.Steuerart == Grundsteuerart.A
+            ? "Betrieb (GW3/GW3A)"
+            : Sitzung.Meldung.BundeslandInfo.GrundstueckSchritt.Titel;
+
+    private string Schritt2Untertitel =>
+        Sitzung.Meldung.Steuerart == Grundsteuerart.A
+            ? "Flurstücke, Nutzungen, Flächenausstattung"
+            : Sitzung.Meldung.BundeslandInfo.GrundstueckSchritt.Untertitel;
+
     private string FehlerSchritteText() => string.Join(", ",
         Sitzung.FehlerJeSchritt.Keys.OrderBy(k => k).Select(k => k switch
         {
