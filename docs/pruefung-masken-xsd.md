@@ -68,13 +68,13 @@ Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** – jetzt nachgeho
 
 | Modell | Schemafelder | vom Builder referenziert | Quote |
 |---|---:|---:|---:|
-| Bundesmodell | 245 | 193 | 78,8 % |
-| Baden-Württemberg | 182 | 142 | 78,0 % |
-| Bayern | 206 | 151 | 73,3 % |
-| Hessen | 179 | 120 | 67,0 % |
-| Hamburg | 202 | 148 | 73,3 % |
-| Niedersachsen | 209 | 153 | 73,2 % |
-| **Gesamt** | **1223** | **907** | **74,2 %** |
+| Bundesmodell | 245 | 209 | 85,3 % |
+| Baden-Württemberg | 182 | 152 | 83,5 % |
+| Bayern | 206 | 161 | 78,2 % |
+| Hessen | 179 | 122 | 68,2 % |
+| Hamburg | 202 | 158 | 78,2 % |
+| Niedersachsen | 209 | 163 | 78,0 % |
+| **Gesamt** | **1223** | **965** | **78,9 %** |
 
 Die Quote zählt Feldkennungen, die der Builder überhaupt schreiben kann – nicht die Felder
 eines konkreten Falls. Die 52 offenen Felder des Bundesmodells sind überwiegend
