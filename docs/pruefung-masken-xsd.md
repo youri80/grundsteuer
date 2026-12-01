@@ -46,6 +46,8 @@ folgende Liste trennt Standardfall von Sonderfall.
 | Steuerbefreiungen fehlten | Select mit den 15 Codes aus `E7401362` |
 | Erbbaurecht fehlte | Schalter `E7401323`/`E7401324` plus Anschrift des Erbbauverpflichteten |
 | Miteigentumsanteil am Flurstück fehlte in den Landesaufstellungen | `E7423517/18` in Hessen und der Aufstellung (BY/HH/NI); im Bundesmodell `E7410702/03` in GW1 |
+| Gemeinschaften fehlten | Schalter in Schritt 3 mit Name und Anschrift (`E7404591/92`, `E7413501–3703`), Ausgabe in GW1 vor den Eigentümern |
+| Wohnungs-/Teileigentum: Neueintragung fehlte | Datumsfeld `E7423601` (Zus_Angaben) |
 
 Die Gebäudeangaben liegen als zusammenhängendes `Zusatzangaben`-Objekt in einer JSON-Spalte
 der Meldung – dreißig Einzelspalten wären für Felder, die nur im Bundesmodell gelten,
@@ -53,25 +55,19 @@ unverhältnismäßig.
 
 ## Offene Lücken (Stand 01.12.2026)
 
-**Gemeinschaften:** Erbengemeinschaft und Bruchteilsgemeinschaft haben eigene Angaben
-(`E7403301`, `E7404591/92`, `E7413501–3703`). Die Maske erfasst mehrere Eigentümer mit
-Anteilen, aber keine Gemeinschaftsanschrift.
+**Grundsteuer A:** Befreiungen der Anlage GW3 (`E7431362/1364`) fehlen; die Nutzungen und
+der Tierbestand sind vollständig.
 
-**Wohnungs-/Teileigentum:** Antrag auf Neueintragung (`E7421701`, `E7421725`, `E7423601`).
-
-**Befreiungen im Detail:** Die Maske erfasst die Befreiungsnummer, aber nicht die
-abgrenzbaren Flächen (`E7403163/64`, `E7440202`, `E7440801–03`). Für die Erklärung reicht
-die Nummer; die Flächenaufteilung ist nur bei teilweiser Befreiung nötig.
-
-**Wohnraumförderung:** Ablaufdaten der Förderzeiträume (`E7443501/3601`) und
-Wohnbaugesellschaft (`E7443701`) in BY/HH/NI.
+**Wohnraumförderung (BY/HH/NI):** Ablaufdaten der Förderzeiträume (`E7443501/3601`) und
+Wohnbaugesellschaft (`E7443701`).
 
 **Herrichtung begünstigter Zwecke:** `E7441701/1801`.
 
 **Zivilschutzflächen in HE/HH/NI:** `E7422371` (im Bundesmodell über `E7403241` abgedeckt).
 
-**Grundsteuer A:** Befreiungen der Anlage GW3 (`E7431362/1364`) fehlen; die Nutzungen und
-der Tierbestand sind vollständig.
+**Befreiungen im Detail:** Die Maske erfasst die Befreiungsnummer, aber nicht die
+abgrenzbaren Flächen (`E7403163/64`, `E7440202`, `E7440801–03`). Für die Erklärung reicht
+die Nummer; die Flächenaufteilung ist nur bei teilweiser Befreiung nötig.
 
 **Baden-Württemberg GW4:** Denkmal und Vergünstigung werden in BW über den Vordruck GW4
 erklärt, den der Export nicht erzeugt. Die Maske blendet den Schalter dort aus und weist
@@ -81,6 +77,6 @@ darauf hin.
 
 ## Empfehlung
 
-Die verbleibenden Punkte sind Sonderfälle mit Ausnahme der Gemeinschaften (Erbengemeinschaft
-ist praktisch häufig). Reihenfolge: Gemeinschaften, Wohnungseigentum-Zusatz, GW3-Befreiungen,
-danach die Flächenaufteilungen bei teilweiser Befreiung.
+Reihenfolge: GW3-Befreiungen (betrifft jede A-Erklärung mit Befreiung), dann
+Wohnraumförderung/Herrichtung (BY/HH/NI), zuletzt die Flächenaufteilungen bei teilweiser
+Befreiung und der gesetzliche Vertreter.

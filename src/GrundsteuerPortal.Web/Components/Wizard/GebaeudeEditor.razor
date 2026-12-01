@@ -58,6 +58,14 @@
 </MudItem>
 
 @* ---- Wohnflächen nach Größenklassen ------------------------------------------------------ *@
+<MudItem xs="12" sm="6" md="4">
+    <MudDatePicker Date="@Z.AntragNeueintragungAm"
+                   DateChanged="@(wert => { Z.AntragNeueintragungAm = wert; Sitzung.NeuValidieren(); })"
+                   Label="Antrag auf Neueintragung" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   Editable="true"
+                   HelperText="E7423601 – nur bei neu begründetem Wohnungs-/Teileigentum." />
+</MudItem>
+
 <MudItem xs="12">
     <MudText Typo="Typo.subtitle2" Class="mt-2">Wohnflächen nach Größenklassen</MudText>
     <MudText Typo="Typo.caption" Class="text-secondary">

@@ -188,6 +188,10 @@ public static partial class GrundsteuerXmlBuilder
 
         // ---- Eigentumsverhältnisse und Eigentümer -------------------------------------------------
         gw1.Add(BaueEigentumsverhaeltnisse(m, fam, fach, hinweise));
+
+        var gemeinschaft = BaueGemeinschaft(m, fach, hinweise);
+        if (gemeinschaft.HasElements) gw1.Add(gemeinschaft);
+
         foreach (var element in BaueEigentuemer(m, fam, fach, hinweise))
             gw1.Add(element);
 
@@ -196,6 +200,24 @@ public static partial class GrundsteuerXmlBuilder
                          "Anschrift; die Meldung führt nur Name und IdNr - der Block bleibt deshalb leer.");
 
         return gw1;
+    }
+
+    /// <summary>
+    /// Angaben zur Gemeinschaft (Erbengemeinschaft/Bruchteilsgemeinschaft) - GW1, vor den
+    /// Eigentümern. Das Schema führt Name, Anschrift und optional den Anredeschlüssel.
+    /// </summary>
+    private static XElement BaueGemeinschaft(GrundsteuerMeldungDto m, XNamespace fach, List<string> hinweise)
+    {
+        var e = new XElement(fach + "Ang_Gemeinschaften");
+        var z = m.Zusatzangaben;
+        if (!z.IstGemeinschaft) return e;
+
+        Feld(e, fach, "E7404591", z.GemeinschaftName, hinweise, 25);
+        Feld(e, fach, "E7413501", z.GemeinschaftStrasse, hinweise, 25);
+        Feld(e, fach, "E7413601", z.GemeinschaftHausnummer, hinweise, 4);
+        Feld(e, fach, "E7413701", ElsterFormate.NurZiffern(z.GemeinschaftPostleitzahl), hinweise, 5);
+        Feld(e, fach, "E7413703", z.GemeinschaftOrt, hinweise, 25);
+        return e;
     }
 
     /// <summary>Grund der Feststellung aus der Erklärungsart. Nach- und Fortschreibungen sind aus den

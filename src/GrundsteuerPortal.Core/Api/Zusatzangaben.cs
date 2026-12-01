@@ -68,6 +68,18 @@ public sealed class ZusatzangabenDto
     public string? ErbbauVerpflichteterName { get; set; }
     public string? ErbbauVerpflichteterStrasse { get; set; }
     public string? ErbbauVerpflichteterOrt { get; set; }
+
+    // ---- Gemeinschaft (Erbengemeinschaft / Bruchteilsgemeinschaft) -------------------------
+    public bool IstGemeinschaft { get; set; }
+    public string? GemeinschaftName { get; set; }
+    public string? GemeinschaftStrasse { get; set; }
+    public string? GemeinschaftHausnummer { get; set; }
+    public string? GemeinschaftPostleitzahl { get; set; }
+    public string? GemeinschaftOrt { get; set; }
+
+    // ---- Wohnungs-/Teileigentum ------------------------------------------------------------
+    /// <summary>E7423601 - Antrag auf Neueintragung beim Grundbuchamt eingereicht am.</summary>
+    public DateTime? AntragNeueintragungAm { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

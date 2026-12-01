@@ -203,6 +203,50 @@
                OnClick="Hinzufuegen">Weiteren Eigentümer hinzufügen</MudButton>
 </div>
 
+@* Erbengemeinschaft und Bruchteilsgemeinschaft (GW1/Ang_Gemeinschaften). *@
+<MudPaper Class="pa-3 mt-4" Elevation="0" Style="border:1px solid var(--mud-palette-lines-default)">
+    <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.IstGemeinschaft"
+               ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.IstGemeinschaft = wert; Sitzung.NeuValidieren(); })"
+               Color="Color.Primary"
+               Label="Gemeinschaftsangaben (Erbengemeinschaft / Bruchteilsgemeinschaft)" />
+
+    @if (Sitzung.Meldung.Zusatzangaben.IstGemeinschaft)
+    {
+        <MudText Typo="Typo.caption" Class="text-secondary mb-2">
+            Name und Anschrift der Gemeinschaft, wie sie im Grundbuch steht (E7404591/92, E7413501–3703).
+        </MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftName"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftName = wert; Sitzung.NeuValidieren(); })"
+                              Label="Name der Gemeinschaft" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" MaxLength="25"
+                              HelperText="z. B. Erbengemeinschaft Müller" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftStrasse"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftStrasse = wert; Sitzung.NeuValidieren(); })"
+                              Label="Straße" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+            <MudItem xs="4" md="2">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummer"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftHausnummer = wert; Sitzung.NeuValidieren(); })"
+                              Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4" />
+            </MudItem>
+            <MudItem xs="4" md="2">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftPostleitzahl = wert; Sitzung.NeuValidieren(); })"
+                              Label="PLZ" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="5" />
+            </MudItem>
+            <MudItem xs="4" md="4">
+                <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.GemeinschaftOrt"
+                              ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.GemeinschaftOrt = wert; Sitzung.NeuValidieren(); })"
+                              Label="Ort" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="25" />
+            </MudItem>
+        </MudGrid>
+    }
+</MudPaper>
+
 @if (HinweiseFuerSchritt().Count > 0)
 {
     <div class="schritt-hinweise">

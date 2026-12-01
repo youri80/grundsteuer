@@ -210,6 +210,13 @@ public static partial class GrundsteuerXmlBuilder
                               + "der Block bleibt leer.");
         }
 
+        // Zusatzangaben bei neu begründetem Wohnungs-/Teileigentum (E7423601).
+        if (z.AntragNeueintragungAm is not null)
+        {
+            gw2.Add(new XElement(fach + "Zus_Angaben",
+                new XElement(fach + "E7423601", ElsterWerte.Datum(z.AntragNeueintragungAm.Value))));
+        }
+
         // Erbbaurecht (E7401323/1324) und der Erbbauverpflichtete.
         if (z.IstErbbaurecht || z.SindGebaeudeAufFremdemGrund)
         {

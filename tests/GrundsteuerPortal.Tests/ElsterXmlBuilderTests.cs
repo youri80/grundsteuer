@@ -166,6 +166,38 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void Gemeinschaft_WirdInGw1Uebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstGemeinschaft = true;
+        meldung.Zusatzangaben.GemeinschaftName = "Erbengemeinschaft Müller";
+        meldung.Zusatzangaben.GemeinschaftStrasse = "Hauptstraße";
+        meldung.Zusatzangaben.GemeinschaftHausnummer = "12";
+        meldung.Zusatzangaben.GemeinschaftPostleitzahl = "40217";
+        meldung.Zusatzangaben.GemeinschaftOrt = "Düsseldorf";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7404591>Erbengemeinschaft Müller</E7404591>", ergebnis.Xml);
+        Assert.Contains("<E7413501>Hauptstraße</E7413501>", ergebnis.Xml);
+        Assert.Contains("<E7413701>40217</E7413701>", ergebnis.Xml);
+        Assert.Contains("<E7413703>Düsseldorf</E7413703>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
+    public void Neueintragung_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.AntragNeueintragungAm = new DateTime(2026, 5, 12);
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7423601>12.05.2026</E7423601>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();
