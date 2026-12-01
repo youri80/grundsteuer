@@ -294,6 +294,7 @@ public static partial class GrundsteuerXmlBuilder
                 if (!z.ErbbauImAusland)
                     Feld(anschrift, fach, "E7424301",
                         ElsterFormate.NurZiffern(z.ErbbauVerpflichteterPostleitzahl), hinweise, 5);
+                Feld(anschrift, fach, "E7424302", z.ErbbauPostfach, hinweise, 6);
                 Feld(anschrift, fach, "E7424303", z.ErbbauVerpflichteterOrt, hinweise, 25);
                 if (z.ErbbauImAusland)
                 {

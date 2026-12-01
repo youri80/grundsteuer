@@ -494,10 +494,12 @@ public class ElsterXmlBuilderTests
         meldung.Zusatzangaben.ErbbauAuslandsPlz = "75001";
         meldung.Zusatzangaben.ErbbauVerpflichteterOrt = "Paris";
         meldung.Zusatzangaben.ErbbauLand = "001";
+        meldung.Zusatzangaben.ErbbauPostfach = "12345";
 
         var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
 
         Assert.Contains("<E7434401>75001</E7434401>", ergebnis.Xml);
+        Assert.Contains("<E7424302>12345</E7424302>", ergebnis.Xml);
         Assert.Contains("<E7434402>001</E7434402>", ergebnis.Xml);
         Assert.DoesNotContain("<E7424301>", ergebnis.Xml);
         Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));

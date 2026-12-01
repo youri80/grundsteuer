@@ -64,6 +64,12 @@
                    ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauImAusland = wert; Sitzung.NeuValidieren(); })"
                    Color="Color.Primary" Label="Anschrift im Ausland" />
     </MudItem>
+    <MudItem xs="12" sm="4" md="2">
+        <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauPostfach"
+                      ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauPostfach = wert; Sitzung.NeuValidieren(); })"
+                      Label="Postfach" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="6"
+                      HelperText="E7424302" />
+    </MudItem>
     @if (Sitzung.Meldung.Zusatzangaben.ErbbauImAusland)
     {
         <MudItem xs="12" sm="4" md="3">
