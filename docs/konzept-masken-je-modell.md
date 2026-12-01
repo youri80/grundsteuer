@@ -87,6 +87,11 @@ Land ihn aus eigenen Daten bildet; die Eingabe dient der Plausibilität.
 
 ## Grundsteuer A (GW3/GW3A)
 
+**Kein siebtes Modell, sondern eine Steuerart.** Grundsteuer A ist land- und
+forstwirtschaftliches Vermögen und liegt quer zu allen sechs Modellen: Die Anlagen GW3
+(Flurstücke und Nutzungen) und GW3A (Flächen, Tierbestand) sind in **jedem** der sechs
+Fachschemata enthalten und werden im Schema des jeweils gewählten Bundeslandes erzeugt.
+
 Eigener Zweig, sobald GW1 = „Land- und Forstwirtschaft" ist:
 
 - **Schritt 2** heißt „Betrieb (GW3/GW3A)" und zeigt **keine** Grundvermögens-Felder
@@ -126,7 +131,7 @@ Schritt 1 bis 4 mit echten Werten aus `docs/testdaten-bundeslaender.md`:
 | HE | Hessen | 0 Fehler, 2 Hinweise (Bodenrichtwert nur Vorschau) |
 | HH | Hamburg | 0 Fehler, 0 Hinweise |
 | NI | Niedersachsen | 0 Fehler, 2 Hinweise (Bodenrichtwert nur Vorschau) |
-| Grundsteuer A | Niedersachsen | 0 Fehler, 0 Hinweise |
+| Grundsteuer A (Steuerart, kein eigenes Modell) | Niedersachsen (nur Testland) | 0 Fehler, 0 Hinweise |
 
 Damit sind alle Pflichtangaben über die Masken eingebbar; die Hinweise in Hessen und
 Niedersachsen betreffen ausschließlich die Messbetragsvorschau, nicht die Erklärung.
