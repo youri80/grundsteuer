@@ -42,6 +42,7 @@ Der Fall `MehrereEigentuemer` war zunächst rot: `E7404525` (Hausnummer) akzepti
 Buchstaben**. `7a` ist schema-invalid; korrekt ist Hausnummer `7` und Zusatz `a` in `E7404526`.
 Die Testdaten sind entsprechend getrennt.
 
-Nebenbefund: `EigentuemerDto` führt kein Feld für den Hausnummerzusatz – der Auftrag kann ihn
-übergeben, er erreicht das XML beim Eigentümer aber nicht. Für den Empfangsbevollmächtigten ist
-der Zusatz vorhanden.
+Nebenbefund (behoben): `EigentuemerDto` hatte kein Feld für den Hausnummerzusatz – der Auftrag
+konnte ihn übergeben, er erreichte das XML beim Eigentümer aber nicht. Jetzt gibt es
+`HausnummerZusatz` in DTO, Entity (`SchemaNachzug`), Mapper, Auftrag und Maske; der Builder
+schreibt `E7404526`. Test: `EigentuemerHausnummerZusatz_WirdUebermittelt`.

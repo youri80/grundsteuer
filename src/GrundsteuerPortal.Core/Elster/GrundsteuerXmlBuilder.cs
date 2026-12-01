@@ -490,6 +490,7 @@ public static partial class GrundsteuerXmlBuilder
                 [ElsterFeld.EigentuemerGeburtsdatum] = (x.Geburtsdatum is null ? null : ElsterWerte.Datum(x.Geburtsdatum.Value), 0),
                 [ElsterFeld.EigentuemerStrasse] = (x.Strasse, 25),
                 [ElsterFeld.EigentuemerHausnummer] = (x.Hausnummer, 4),
+                [ElsterFeld.EigentuemerHausnummerZusatz] = (x.HausnummerZusatz, 10),
                 [ElsterFeld.EigentuemerPostleitzahl] = (x.ImAusland ? null : ElsterFormate.NurZiffern(x.Postleitzahl), 5),
                 [ElsterFeld.EigentuemerAuslandsPostleitzahl] = (x.ImAusland ? x.AuslandsPostleitzahl : null, 12),
                 [ElsterFeld.EigentuemerPostfach] = (x.Postfach, 6),

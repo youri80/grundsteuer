@@ -104,6 +104,7 @@ public class EigentuemerEntity
     public string? WirtschaftsIdNr { get; set; }
     public string Strasse { get; set; } = string.Empty;
     public string Hausnummer { get; set; } = string.Empty;
+    public string? HausnummerZusatz { get; set; }
     public string Postleitzahl { get; set; } = string.Empty;
 
     /// <summary>Anschrift im Ausland (E7404520 statt E7404540).</summary>

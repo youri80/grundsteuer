@@ -85,6 +85,7 @@ public static class ElsterAuftragBildner
                 {
                     Strasse = e.Strasse,
                     Hausnummer = e.Hausnummer,
+                    HausnummerZusatz = e.HausnummerZusatz,
                     Postleitzahl = e.Postleitzahl,
                     Ort = e.Ort
                 },

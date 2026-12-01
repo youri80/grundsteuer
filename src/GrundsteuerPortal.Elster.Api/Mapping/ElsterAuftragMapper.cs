@@ -119,6 +119,7 @@ public static class ElsterAuftragMapper
                 Steuernummer = e.Steuernummer,
                 Strasse = e.Anschrift.Strasse ?? string.Empty,
                 Hausnummer = e.Anschrift.Hausnummer ?? string.Empty,
+                HausnummerZusatz = e.Anschrift.HausnummerZusatz,
                 Postleitzahl = e.Anschrift.Postleitzahl ?? string.Empty,
                 Ort = e.Anschrift.Ort ?? string.Empty,
                 Geburtsdatum = e.Geburtsdatum?.ToDateTime(TimeOnly.MinValue),

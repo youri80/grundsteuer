@@ -983,6 +983,24 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void EigentuemerHausnummerZusatz_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        foreach (var eigentuemer in meldung.Eigentuemer)
+        {
+            eigentuemer.Hausnummer = "7";
+            eigentuemer.HausnummerZusatz = "a";
+        }
+
+        var xml = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen()).Xml;
+
+        Assert.Contains("<E7404525>7</E7404525>", xml);
+        Assert.Contains("<E7404526>a</E7404526>", xml);
+        var fehler = Validiere("Grundsteuerwert", xml);
+        Assert.True(fehler.Count == 0, string.Join(" | ", fehler));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

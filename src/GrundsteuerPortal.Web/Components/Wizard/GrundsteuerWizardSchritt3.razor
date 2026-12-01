@@ -152,8 +152,15 @@
                 <MudItem xs="6" sm="3" md="1">
                     <MudTextField T="string" Value="eigentuemer.Hausnummer"
                                   ValueChanged="wert => FeldGeaendert(eigentuemer, e => e.Hausnummer = wert ?? string.Empty)"
-                                  Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  Label="Nr." Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="4"
                                   aria-label="@($"Hausnummer Eigentümer {i + 1}")" />
+                </MudItem>
+
+                <MudItem xs="4" sm="2" md="1">
+                    <MudTextField T="string" Value="eigentuemer.HausnummerZusatz"
+                                  ValueChanged="wert => FeldGeaendert(eigentuemer, e => e.HausnummerZusatz = wert)"
+                                  Label="Zusatz" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="10"
+                                  aria-label="@($"Hausnummerzusatz Eigentümer {i + 1}")" />
                 </MudItem>
                 @if (!eigentuemer.ImAusland)
                 {
