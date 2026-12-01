@@ -102,6 +102,13 @@
                       Label="Ort" Variant="Variant.Outlined" aria-label="Ort" />
     </MudItem>
 
+    <MudItem xs="12" sm="6" md="4">
+        <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.BetriebInMehrerenGemeinden"
+                   ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.BetriebInMehrerenGemeinden = wert; Sitzung.NeuValidieren(); })"
+                   Color="Color.Primary"
+                   Label="Erstreckt sich über mehrere Gemeinden (E7401190)" />
+    </MudItem>
+
     @* Grundsteuer A bewertet den Betrieb, nicht das Grundvermögen: Flächen und Wert entfallen,
        die Erfassung läuft über den Landwirtschafts-Editor (GW3A). *@
     @if (Sitzung.Meldung.Steuerart == Grundsteuerart.B)

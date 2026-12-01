@@ -110,6 +110,9 @@ public sealed class ZusatzangabenDto
     public string? VertreterStrasse { get; set; }
     public string? VertreterPostleitzahl { get; set; }
     public string? VertreterOrt { get; set; }
+
+    /// <summary>E7401190 - Grundstück/Betrieb erstreckt sich über mehrere hebeberechtigte Gemeinden.</summary>
+    public bool BetriebInMehrerenGemeinden { get; set; }
 }
 
 /// <summary>Wohnflächen nach den drei Größenklassen des Vordrucks plus weitere Wohnräume.</summary>

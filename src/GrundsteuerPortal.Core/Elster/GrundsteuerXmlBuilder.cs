@@ -179,6 +179,13 @@ public static partial class GrundsteuerXmlBuilder
 
         gw1.Add(lage);
 
+        // Mehrere hebeberechtigte Gemeinden (E7401190) - nach Lage, vor Gemarkungen.
+        if (m.Zusatzangaben.BetriebInMehrerenGemeinden)
+        {
+            gw1.Add(new XElement(fach + "Mehrere_Gemeinden",
+                new XElement(fach + "E7401190", "1")));
+        }
+
         // ---- Gemarkungen/Flurstücke im Hauptvordruck (Bundesmodell und BW) ------------------------
         // Bei Grundsteuer A stehen die Flurstücke vollständig in der Anlage GW3; im Hauptvordruck
         // würden sie doppelt erklärt und die Flächenprüfung von ELSTER gegen GW2 fehlschlagen.
