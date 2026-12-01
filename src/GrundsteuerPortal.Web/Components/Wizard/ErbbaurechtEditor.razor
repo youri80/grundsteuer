@@ -59,4 +59,27 @@
                       Label="Ort" Variant="Variant.Outlined"
                       Margin="Margin.Dense" MaxLength="25" HelperText="E7424303" />
     </MudItem>
+    <MudItem xs="12" sm="4" md="3">
+        <MudSwitch T="bool" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauImAusland"
+                   ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauImAusland = wert; Sitzung.NeuValidieren(); })"
+                   Color="Color.Primary" Label="Anschrift im Ausland" />
+    </MudItem>
+    @if (Sitzung.Meldung.Zusatzangaben.ErbbauImAusland)
+    {
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="string?" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauLand"
+                       ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauLand = wert; Sitzung.NeuValidieren(); })"
+                       Label="Land" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="E7434402">
+                @foreach (var land in GrundsteuerPortal.Core.Api.Laender.Alle)
+                {
+                    <MudSelectItem T="string?" Value="@land.Code">@($"{land.Bezeichnung} ({land.Code})")</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="2">
+            <MudTextField T="string" Value="@Sitzung.Meldung.Zusatzangaben.ErbbauAuslandsPlz"
+                          ValueChanged="@(wert => { Sitzung.Meldung.Zusatzangaben.ErbbauAuslandsPlz = wert; Sitzung.NeuValidieren(); })"
+                          Label="PLZ (Ausland)" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="12" />
+        </MudItem>
+    }
 }

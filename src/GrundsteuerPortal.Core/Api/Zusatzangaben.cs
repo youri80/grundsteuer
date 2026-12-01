@@ -70,6 +70,11 @@ public sealed class ZusatzangabenDto
     public string? ErbbauVerpflichteterStrasse { get; set; }
     public string? ErbbauVerpflichteterHausnummer { get; set; }
     public string? ErbbauVerpflichteterPostleitzahl { get; set; }
+
+    /// <summary>Anschrift des Erbbauverpflichteten im Ausland (E7434401/E7434402).</summary>
+    public bool ErbbauImAusland { get; set; }
+    public string? ErbbauAuslandsPlz { get; set; }
+    public string? ErbbauLand { get; set; }
     public string? ErbbauVerpflichteterOrt { get; set; }
 
     // ---- Gemeinschaft (Erbengemeinschaft / Bruchteilsgemeinschaft) -------------------------

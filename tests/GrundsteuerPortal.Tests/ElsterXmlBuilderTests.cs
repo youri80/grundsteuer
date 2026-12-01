@@ -485,6 +485,25 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void ErbbauverpflichteterAusland_WirdUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.IstErbbaurecht = true;
+        meldung.Zusatzangaben.ErbbauVerpflichteterName = "Dupont";
+        meldung.Zusatzangaben.ErbbauImAusland = true;
+        meldung.Zusatzangaben.ErbbauAuslandsPlz = "75001";
+        meldung.Zusatzangaben.ErbbauVerpflichteterOrt = "Paris";
+        meldung.Zusatzangaben.ErbbauLand = "001";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7434401>75001</E7434401>", ergebnis.Xml);
+        Assert.Contains("<E7434402>001</E7434402>", ergebnis.Xml);
+        Assert.DoesNotContain("<E7424301>", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

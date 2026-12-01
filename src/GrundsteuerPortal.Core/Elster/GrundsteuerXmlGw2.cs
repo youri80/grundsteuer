@@ -291,9 +291,16 @@ public static partial class GrundsteuerXmlBuilder
                 Feld(anschrift, fach, "E7424001", z.ErbbauVerpflichteterName, hinweise, 25);
                 Feld(anschrift, fach, "E7424101", z.ErbbauVerpflichteterStrasse, hinweise, 25);
                 Feld(anschrift, fach, "E7424201", z.ErbbauVerpflichteterHausnummer, hinweise, 4);
-                Feld(anschrift, fach, "E7424301",
-                    ElsterFormate.NurZiffern(z.ErbbauVerpflichteterPostleitzahl), hinweise, 5);
+                if (!z.ErbbauImAusland)
+                    Feld(anschrift, fach, "E7424301",
+                        ElsterFormate.NurZiffern(z.ErbbauVerpflichteterPostleitzahl), hinweise, 5);
                 Feld(anschrift, fach, "E7424303", z.ErbbauVerpflichteterOrt, hinweise, 25);
+                if (z.ErbbauImAusland)
+                {
+                    Feld(anschrift, fach, "E7434401", z.ErbbauAuslandsPlz, hinweise, 12);
+                    if (Laender.IstGueltig(z.ErbbauLand))
+                        Feld(anschrift, fach, "E7434402", z.ErbbauLand, hinweise);
+                }
                 erb.Add(anschrift);
             }
 
