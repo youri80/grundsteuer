@@ -64,6 +64,15 @@ unverhältnismäßig.
 GW4 `E7440202`/`E7403164`/`E7403163`) und die Anlage GW4 in Baden-Württemberg
 (`E7401362`, `E7440401`, `E7421365`, `E7440502`, `E7403165`, `E7403166`).
 
+**Ergänzende Angaben zur Feststellungserklärung** (`E7486500`/`E7411707`/`E7413001` +
+`E7411702`) fehlten vollständig: Der Block war weder im DTO noch im Builder noch im Wizard
+vorhanden – die Felder erschienen nur in der Lückenliste der Quotenmessung, nicht als
+Eingabefeld. Ursache war eine Fehleinschätzung als „Verfahrensangabe"; tatsächlich sind es
+freiwillige Angaben des Steuerpflichtigen. Seit `3d569df` in Schritt 1 erfassbar: Bundesmodell,
+BY und NI mit `E7486500` (Auswahl 1–4), BW und HH mit `E7411707`, HE mit `E7413001` (jeweils
+Ja/Nein), dazu der Freitext `E7411702`. Hessen führt den Block **nach** den Eigentümern, alle
+anderen Modelle davor – eine falsche Position ist ein Schemafehler.
+
 Offen ist nur noch die **Neuvermessung der Schemafeld-Quote** – jetzt nachgeholt:
 
 | Modell | Schemafelder | vom Builder referenziert | Quote |

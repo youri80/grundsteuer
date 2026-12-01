@@ -200,6 +200,22 @@ public static partial class GrundsteuerXmlBuilder
         if (!istLandwirtschaft && fam is Familie.Bundesmodell or Familie.BadenWuerttemberg)
             gw1.Add(BaueGemarkungenHauptvordruck(flurstuecke, m, fam, fach, hinweise));
 
+        // ---- Ergänzende Angaben zur Feststellungserklärung ---------------------------------------
+        // Kopf je Datenart: E7486500 (Auswahl 1-4), E7411707 (BW/HH) oder E7413001 (HE) als Ja/Nein,
+        // danach der Freitext E7411702. Beide Felder sind freiwillig.
+        var ergaenzend = new XElement(fach + "Erg_Angaben");
+        if (m.BundeslandInfo.Datenart is "GrundsteuerBW" or "GrundsteuerHH")
+            Feld(ergaenzend, fach, "E7411707", m.Zusatzangaben.ErgAngabenAbweichend ? "1" : null, hinweise);
+        else if (m.BundeslandInfo.Datenart == "GrundsteuerHE")
+            Feld(ergaenzend, fach, "E7413001", m.Zusatzangaben.ErgAngabenAbweichend ? "1" : null, hinweise);
+        else
+            Feld(ergaenzend, fach, "E7486500", m.Zusatzangaben.ErgAngabenGrund, hinweise);
+        Feld(ergaenzend, fach, "E7411702", m.Zusatzangaben.ErgAngabenText, hinweise, 999);
+
+        // Hessen führt Erg_Angaben erst nach den Eigentümern; alle anderen Modelle davor.
+        var ergNachEigentuemern = m.BundeslandInfo.Datenart == "GrundsteuerHE";
+        if (!ergNachEigentuemern && ergaenzend.HasElements) gw1.Add(ergaenzend);
+
         // ---- Eigentumsverhältnisse und Eigentümer -------------------------------------------------
         gw1.Add(BaueEigentumsverhaeltnisse(m, fam, fach, hinweise));
 
@@ -208,6 +224,8 @@ public static partial class GrundsteuerXmlBuilder
 
         foreach (var element in BaueEigentuemer(m, fam, fach, hinweise))
             gw1.Add(element);
+
+        if (ergNachEigentuemern && ergaenzend.HasElements) gw1.Add(ergaenzend);
 
         if (!string.IsNullOrWhiteSpace(m.BevollmaechtigterName))
             hinweise.Add("Bevollmächtigter: ELSTER verlangt im Empfangsbevollmächtigten-Block eine vollständige " +

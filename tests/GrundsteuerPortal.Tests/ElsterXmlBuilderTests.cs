@@ -659,6 +659,38 @@ public class ElsterXmlBuilderTests
     }
 
     [Fact]
+    public void ErgaenzendeAngaben_WerdenJeModellUebermittelt()
+    {
+        var meldung = Meldung(Bundesland.NordrheinWestfalen);
+        meldung.Zusatzangaben.ErgAngabenGrund = "2";
+        meldung.Zusatzangaben.ErgAngabenText = "Abweichende Auffassung zur Wohnflächenermittlung.";
+
+        var ergebnis = GrundsteuerXmlBuilder.Erzeuge(meldung, Optionen());
+
+        Assert.Contains("<E7486500>2</E7486500>", ergebnis.Xml);
+        Assert.Contains("Abweichende Auffassung zur Wohnflächenermittlung.", ergebnis.Xml);
+        Assert.Empty(Validiere("Grundsteuerwert", ergebnis.Xml));
+    }
+
+    [Fact]
+    public void ErgaenzendeAngabenBwUndHe_NutzenEigeneKennung()
+    {
+        var bw = Meldung(Bundesland.BadenWuerttemberg);
+        bw.Zusatzangaben.ErgAngabenAbweichend = true;
+        bw.Zusatzangaben.ErgAngabenText = "Abweichende Angaben.";
+        var bwXml = GrundsteuerXmlBuilder.Erzeuge(bw, Optionen()).Xml;
+        Assert.Contains("<E7411707>1</E7411707>", bwXml);
+        Assert.Empty(Validiere("GrundsteuerBW", bwXml));
+
+        var he = Meldung(Bundesland.Hessen);
+        he.Zusatzangaben.ErgAngabenAbweichend = true;
+        he.Zusatzangaben.ErgAngabenText = "Abweichende Angaben.";
+        var heXml = GrundsteuerXmlBuilder.Erzeuge(he, Optionen()).Xml;
+        Assert.Contains("<E7413001>1</E7413001>", heXml);
+        Assert.Empty(Validiere("GrundsteuerHE", heXml));
+    }
+
+    [Fact]
     public void AlleBeispielmeldungenSindSchemaValide()
     {
         var saetze = TestdatenFactory.Alle().Concat(TestdatenFactory.MitEndzustaenden()).ToList();

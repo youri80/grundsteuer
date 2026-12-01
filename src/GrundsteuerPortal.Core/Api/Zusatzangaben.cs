@@ -189,6 +189,15 @@ public sealed class ZusatzangabenDto
     /// <summary>Befreiung/Vergünstigung je Wohnflächenklasse (E7421001 ff., Bundesmodell).</summary>
     public List<KlassenAngabeDto> KlassenAngaben { get; set; } = new();
 
+    /// <summary>E7486500 - Grund für ergänzende Angaben (Bundesmodell, BY, NI: 1–4).</summary>
+    public string? ErgAngabenGrund { get; set; }
+
+    /// <summary>E7411707 (BW/HH) bzw. E7413001 (HE) - abweichende Angaben liegen vor.</summary>
+    public bool ErgAngabenAbweichend { get; set; }
+
+    /// <summary>E7411702 - Freitext der ergänzenden Angaben (max. 999 Zeichen).</summary>
+    public string? ErgAngabenText { get; set; }
+
     /// <summary>
     /// Nichtwohngebäude des Bundesmodells - je Gebäude ein eigener <c>AngabenNichtwohn</c>-Block
     /// (E7403210–3241, maxOccurs 99999).
